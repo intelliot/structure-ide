@@ -74,7 +74,8 @@ ExecutionResult PythonRunner::run(const QString& code,
         testResult.expectedOutput = test.expectedOutput;
 
         if (!process.waitForStarted(1000)) {
-            testResult.runtimeStderr = "Python process failed to start.";
+            testResult.runtimeStderr = "Python process failed to start: " + process.errorString();
+            result.ran = false;
             result.passed = false;
         } else {
             process.write(test.input.toUtf8());

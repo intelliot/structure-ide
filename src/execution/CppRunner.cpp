@@ -68,6 +68,12 @@ ExecutionResult CppRunner::run(const QString& code,
     compiler.setWorkingDirectory(tempDir.path());
     compiler.start();
 
+    if (!compiler.waitForStarted(1000)) {
+        result.compilerStderr = "Compiler failed to start: " + compiler.errorString();
+        result.elapsedMs = int(totalTimer.elapsed());
+        return result;
+    }
+
     if (!compiler.waitForFinished(config.compileTimeoutMs)) {
         compiler.kill();
         compiler.waitForFinished();
@@ -104,9 +110,10 @@ ExecutionResult CppRunner::run(const QString& code,
             testResult.name = test.name;
             testResult.input = test.input;
             testResult.expectedOutput = test.expectedOutput;
-            testResult.runtimeStderr = "Executable failed to start.";
+            testResult.runtimeStderr = "Executable failed to start: " + process.errorString();
             testResult.elapsedMs = int(testTimer.elapsed());
             result.testResults.append(testResult);
+            result.ran = false;
             result.passed = false;
             continue;
         }
