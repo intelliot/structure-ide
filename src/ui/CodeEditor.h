@@ -1,0 +1,38 @@
+#pragma once
+
+#include <QCompleter>
+#include <QPlainTextEdit>
+#include <QSyntaxHighlighter>
+
+class LineNumberArea;
+
+class CodeEditor final : public QPlainTextEdit {
+    Q_OBJECT
+
+public:
+    explicit CodeEditor(QWidget* parent = nullptr);
+
+    void setLanguage(const QString& language);
+    QString language() const;
+    int lineNumberAreaWidth() const;
+    void lineNumberAreaPaintEvent(QPaintEvent* event);
+
+protected:
+    void resizeEvent(QResizeEvent* event) override;
+    void keyPressEvent(QKeyEvent* event) override;
+
+private slots:
+    void updateLineNumberAreaWidth(int newBlockCount);
+    void highlightCurrentLine();
+    void updateLineNumberArea(const QRect& rect, int dy);
+    void insertCompletion(const QString& completion);
+
+private:
+    QString textUnderCursor() const;
+    void refreshCompleter();
+
+    QWidget* lineNumberArea_ = nullptr;
+    QSyntaxHighlighter* highlighter_ = nullptr;
+    QCompleter* completer_ = nullptr;
+    QString language_ = "C++";
+};

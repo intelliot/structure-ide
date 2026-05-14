@@ -1,0 +1,76 @@
+#pragma once
+
+#include "ai/TutorEngine.h"
+#include "core/Problem.h"
+#include "execution/CppRunner.h"
+#include "execution/PythonRunner.h"
+#include "storage/AttemptRepository.h"
+#include "storage/Database.h"
+#include "storage/ProblemRepository.h"
+#include "storage/ReviewRepository.h"
+
+#include <QComboBox>
+#include <QLabel>
+#include <QMainWindow>
+#include <QPushButton>
+#include <QTimer>
+#include <memory>
+
+class CodeEditor;
+class DashboardPanel;
+class ProblemPanel;
+class QVBoxLayout;
+class TestOutputPanel;
+class TutorPanel;
+
+class MainWindow final : public QMainWindow {
+    Q_OBJECT
+
+public:
+    explicit MainWindow(QWidget* parent = nullptr);
+
+private:
+    void buildUi();
+    void buildTopBar(QVBoxLayout* root);
+    void loadSettings();
+    void refreshProblems();
+    void selectProblem(const Problem& problem);
+    void resetTimer();
+    void updateTimerLabel();
+    void updateDashboard();
+    void runCurrentCode(bool includeHiddenTests);
+    void submitAttempt();
+    void openSettings();
+    void onLanguageChanged();
+    ExecutionConfig executionConfig() const;
+    LLMSettings llmSettings() const;
+
+    Database database_;
+    std::unique_ptr<ProblemRepository> problemRepository_;
+    std::unique_ptr<AttemptRepository> attemptRepository_;
+    std::unique_ptr<ReviewRepository> reviewRepository_;
+
+    QVector<Problem> problems_;
+    Problem currentProblem_;
+
+    CppRunner cppRunner_;
+    PythonRunner pythonRunner_;
+    TutorEngine tutorEngine_;
+
+    ProblemPanel* problemPanel_ = nullptr;
+    CodeEditor* codeEditor_ = nullptr;
+    TestOutputPanel* outputPanel_ = nullptr;
+    TutorPanel* tutorPanel_ = nullptr;
+    DashboardPanel* dashboardPanel_ = nullptr;
+
+    QComboBox* modeCombo_ = nullptr;
+    QComboBox* languageCombo_ = nullptr;
+    QLabel* timerLabel_ = nullptr;
+    QPushButton* runButton_ = nullptr;
+    QPushButton* submitButton_ = nullptr;
+
+    QTimer timer_;
+    int elapsedSeconds_ = 0;
+    int runCount_ = 0;
+    int hintLevel_ = 0;
+};

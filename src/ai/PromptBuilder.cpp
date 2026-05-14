@@ -1,0 +1,66 @@
+#include "ai/PromptBuilder.h"
+
+#include <QFile>
+#include <QTextStream>
+
+namespace {
+QString promptPathForMode(const QString& mode)
+{
+    const QString normalized = mode.toLower();
+    if (normalized == "learn") {
+        return ":/prompts/learn_system.txt";
+    }
+    if (normalized == "debug") {
+        return ":/prompts/debug_system.txt";
+    }
+    if (normalized == "speedrun") {
+        return ":/prompts/speedrun_system.txt";
+    }
+    if (normalized == "review") {
+        return ":/prompts/review_system.txt";
+    }
+    return ":/prompts/interview_system.txt";
+}
+}
+
+QString PromptBuilder::systemPromptForMode(const QString& mode)
+{
+    QFile file(promptPathForMode(mode));
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return "You are a local C++ interview tutor. Use progressive hints, ask for Big O, and do not give full solutions too early.";
+    }
+    return QString::fromUtf8(file.readAll()).trimmed();
+}
+
+QString PromptBuilder::problemContext(const Problem& problem, const QString& mode, int hintLevel)
+{
+    QString context;
+    QTextStream stream(&context);
+    stream << "Mode: " << mode << "\n";
+    stream << "Problem: " << problem.title << " (" << problem.difficulty << ")\n";
+    stream << "Tags: " << problem.tags.join(", ") << "\n";
+    stream << "Pattern: " << problem.primaryPattern << "\n";
+    stream << "Expected complexity: " << problem.expectedTimeComplexity << " time, "
+           << problem.expectedSpaceComplexity << " space\n";
+    stream << "Current hint level unlocked: " << hintLevel << "\n\n";
+    stream << "Statement:\n" << problem.statement << "\n\n";
+    stream << "Constraints:\n- " << problem.constraints.join("\n- ") << "\n\n";
+    stream << "Rules for your response: do not provide a full solution unless the user explicitly unlocks it or has made a serious attempt. Prefer questions and targeted hints.";
+    return context;
+}
+
+QString PromptBuilder::feedbackContext(const Problem& problem,
+                                       const QString& code,
+                                       const QString& language,
+                                       const QString& runSummary)
+{
+    QString context;
+    QTextStream stream(&context);
+    stream << "Review this " << language << " attempt for " << problem.title << ".\n";
+    stream << "Expected complexity: " << problem.expectedTimeComplexity << " time, "
+           << problem.expectedSpaceComplexity << " space.\n";
+    stream << "Run summary:\n" << runSummary << "\n\n";
+    stream << "User code:\n```" << language.toLower() << "\n" << code << "\n```\n";
+    stream << "Give concise feedback on correctness, bug category, edge cases, Big O, and C++ idioms where relevant. Avoid rewriting the full solution unless it is already solved.";
+    return context;
+}

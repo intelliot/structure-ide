@@ -1,0 +1,7 @@
+build/
+cmake-build-*/
+*.user
+*.sqlite
+*.db
+.DS_Store
+Structure.app/

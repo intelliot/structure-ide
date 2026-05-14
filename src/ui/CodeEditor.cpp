@@ -1,0 +1,331 @@
+#include "ui/CodeEditor.h"
+
+#include <QAbstractItemView>
+#include <QApplication>
+#include <QFrame>
+#include <QPainter>
+#include <QRegularExpression>
+#include <QResizeEvent>
+#include <QScrollBar>
+#include <QStringListModel>
+#include <QTextBlock>
+#include <utility>
+
+class LineNumberArea final : public QWidget {
+public:
+    explicit LineNumberArea(CodeEditor* editor)
+        : QWidget(editor)
+        , editor_(editor)
+    {
+    }
+
+    QSize sizeHint() const override
+    {
+        return QSize(editor_->lineNumberAreaWidth(), 0);
+    }
+
+protected:
+    void paintEvent(QPaintEvent* event) override
+    {
+        editor_->lineNumberAreaPaintEvent(event);
+    }
+
+private:
+    CodeEditor* editor_;
+};
+
+class StructureHighlighter final : public QSyntaxHighlighter {
+public:
+    explicit StructureHighlighter(QTextDocument* parent, QString language)
+        : QSyntaxHighlighter(parent)
+        , language_(std::move(language))
+    {
+        keywordFormat_.setForeground(QColor("#81a1ff"));
+        keywordFormat_.setFontWeight(QFont::DemiBold);
+        typeFormat_.setForeground(QColor("#64d2ff"));
+        stringFormat_.setForeground(QColor("#ffd479"));
+        commentFormat_.setForeground(QColor("#7f8a99"));
+        numberFormat_.setForeground(QColor("#a6e3a1"));
+        functionFormat_.setForeground(QColor("#f5bde6"));
+
+        if (language_ == "Python") {
+            keywords_ = {
+                "and", "as", "assert", "break", "class", "continue", "def", "del", "elif", "else", "except",
+                "False", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "None",
+                "nonlocal", "not", "or", "pass", "raise", "return", "True", "try", "while", "with", "yield",
+            };
+        } else {
+            keywords_ = {
+                "alignas", "auto", "bool", "break", "case", "catch", "class", "const", "constexpr", "continue",
+                "default", "delete", "do", "double", "else", "enum", "explicit", "false", "float", "for", "if",
+                "int", "long", "namespace", "new", "noexcept", "private", "protected", "public", "return",
+                "short", "signed", "sizeof", "static", "struct", "switch", "template", "this", "throw", "true",
+                "try", "typename", "using", "void", "while",
+            };
+            types_ = {
+                "vector", "string", "unordered_map", "unordered_set", "map", "set", "queue", "stack", "deque",
+                "priority_queue", "pair", "tuple", "optional", "size_t",
+            };
+        }
+    }
+
+protected:
+    void highlightBlock(const QString& text) override
+    {
+        for (const QString& keyword : keywords_) {
+            highlightWord(text, keyword, keywordFormat_);
+        }
+        for (const QString& type : types_) {
+            highlightWord(text, type, typeFormat_);
+        }
+
+        QRegularExpression stringPattern(R"("([^"\\]|\\.)*"|'([^'\\]|\\.)*')");
+        auto stringIt = stringPattern.globalMatch(text);
+        while (stringIt.hasNext()) {
+            const auto match = stringIt.next();
+            setFormat(match.capturedStart(), match.capturedLength(), stringFormat_);
+        }
+
+        QRegularExpression numberPattern(R"(\b\d+(\.\d+)?\b)");
+        auto numberIt = numberPattern.globalMatch(text);
+        while (numberIt.hasNext()) {
+            const auto match = numberIt.next();
+            setFormat(match.capturedStart(), match.capturedLength(), numberFormat_);
+        }
+
+        QRegularExpression functionPattern(R"(\b[A-Za-z_][A-Za-z0-9_]*(?=\())");
+        auto functionIt = functionPattern.globalMatch(text);
+        while (functionIt.hasNext()) {
+            const auto match = functionIt.next();
+            setFormat(match.capturedStart(), match.capturedLength(), functionFormat_);
+        }
+
+        const int commentIndex = language_ == "Python" ? text.indexOf('#') : text.indexOf("//");
+        if (commentIndex >= 0) {
+            setFormat(commentIndex, text.size() - commentIndex, commentFormat_);
+        }
+    }
+
+private:
+    void highlightWord(const QString& text, const QString& word, const QTextCharFormat& format)
+    {
+        QRegularExpression pattern("\\b" + QRegularExpression::escape(word) + "\\b");
+        auto it = pattern.globalMatch(text);
+        while (it.hasNext()) {
+            const auto match = it.next();
+            setFormat(match.capturedStart(), match.capturedLength(), format);
+        }
+    }
+
+    QString language_;
+    QStringList keywords_;
+    QStringList types_;
+    QTextCharFormat keywordFormat_;
+    QTextCharFormat typeFormat_;
+    QTextCharFormat stringFormat_;
+    QTextCharFormat commentFormat_;
+    QTextCharFormat numberFormat_;
+    QTextCharFormat functionFormat_;
+};
+
+CodeEditor::CodeEditor(QWidget* parent)
+    : QPlainTextEdit(parent)
+{
+    lineNumberArea_ = new LineNumberArea(this);
+
+    QFont font("SF Mono");
+    font.setStyleHint(QFont::Monospace);
+    font.setPointSize(13);
+    setFont(font);
+    setTabStopDistance(QFontMetricsF(font).horizontalAdvance(' ') * 4);
+    setFrameShape(QFrame::NoFrame);
+    setLineWrapMode(QPlainTextEdit::NoWrap);
+    setStyleSheet("QPlainTextEdit { background: #0b0f14; border: 1px solid #2a3039; color: #e8ecf1; padding: 4px; }");
+
+    completer_ = new QCompleter(this);
+    completer_->setWidget(this);
+    completer_->setCompletionMode(QCompleter::PopupCompletion);
+    completer_->setCaseSensitivity(Qt::CaseInsensitive);
+    completer_->popup()->setStyleSheet("background: #151a21; color: #e8ecf1;");
+    connect(completer_, QOverload<const QString&>::of(&QCompleter::activated), this, &CodeEditor::insertCompletion);
+
+    connect(this, &CodeEditor::blockCountChanged, this, &CodeEditor::updateLineNumberAreaWidth);
+    connect(this, &CodeEditor::updateRequest, this, &CodeEditor::updateLineNumberArea);
+    connect(this, &CodeEditor::cursorPositionChanged, this, &CodeEditor::highlightCurrentLine);
+
+    setLanguage("C++");
+    updateLineNumberAreaWidth(0);
+    highlightCurrentLine();
+}
+
+void CodeEditor::setLanguage(const QString& language)
+{
+    language_ = language;
+    delete highlighter_;
+    highlighter_ = new StructureHighlighter(document(), language_);
+    refreshCompleter();
+}
+
+QString CodeEditor::language() const
+{
+    return language_;
+}
+
+int CodeEditor::lineNumberAreaWidth() const
+{
+    int digits = 1;
+    int max = qMax(1, blockCount());
+    while (max >= 10) {
+        max /= 10;
+        ++digits;
+    }
+    return 14 + fontMetrics().horizontalAdvance(QLatin1Char('9')) * digits;
+}
+
+void CodeEditor::lineNumberAreaPaintEvent(QPaintEvent* event)
+{
+    QPainter painter(lineNumberArea_);
+    painter.fillRect(event->rect(), QColor("#121821"));
+
+    QTextBlock block = firstVisibleBlock();
+    int blockNumber = block.blockNumber();
+    int top = qRound(blockBoundingGeometry(block).translated(contentOffset()).top());
+    int bottom = top + qRound(blockBoundingRect(block).height());
+
+    while (block.isValid() && top <= event->rect().bottom()) {
+        if (block.isVisible() && bottom >= event->rect().top()) {
+            painter.setPen(QColor("#697386"));
+            painter.drawText(0, top, lineNumberArea_->width() - 5, fontMetrics().height(),
+                             Qt::AlignRight, QString::number(blockNumber + 1));
+        }
+
+        block = block.next();
+        top = bottom;
+        bottom = top + qRound(blockBoundingRect(block).height());
+        ++blockNumber;
+    }
+}
+
+void CodeEditor::resizeEvent(QResizeEvent* event)
+{
+    QPlainTextEdit::resizeEvent(event);
+    const QRect cr = contentsRect();
+    lineNumberArea_->setGeometry(QRect(cr.left(), cr.top(), lineNumberAreaWidth(), cr.height()));
+}
+
+void CodeEditor::keyPressEvent(QKeyEvent* event)
+{
+    if (completer_->popup()->isVisible()) {
+        if (event->key() == Qt::Key_Enter || event->key() == Qt::Key_Return || event->key() == Qt::Key_Escape || event->key() == Qt::Key_Tab) {
+            event->ignore();
+            return;
+        }
+    }
+
+    if (event->key() == Qt::Key_Tab) {
+        insertPlainText("    ");
+        return;
+    }
+
+    if (event->text() == "(") {
+        insertPlainText("()");
+        moveCursor(QTextCursor::Left);
+        return;
+    }
+    if (event->text() == "[") {
+        insertPlainText("[]");
+        moveCursor(QTextCursor::Left);
+        return;
+    }
+    if (event->text() == "{") {
+        insertPlainText("{}");
+        moveCursor(QTextCursor::Left);
+        return;
+    }
+
+    const bool shortcut = (event->modifiers() & Qt::ControlModifier) && event->key() == Qt::Key_Space;
+    if (!shortcut) {
+        QPlainTextEdit::keyPressEvent(event);
+    }
+
+    const QString completionPrefix = textUnderCursor();
+    if (completionPrefix.length() < 2 && !shortcut) {
+        completer_->popup()->hide();
+        return;
+    }
+
+    if (completionPrefix != completer_->completionPrefix()) {
+        completer_->setCompletionPrefix(completionPrefix);
+        completer_->popup()->setCurrentIndex(completer_->completionModel()->index(0, 0));
+    }
+    QRect cr = cursorRect();
+    cr.setWidth(completer_->popup()->sizeHintForColumn(0) + completer_->popup()->verticalScrollBar()->sizeHint().width());
+    completer_->complete(cr);
+}
+
+void CodeEditor::updateLineNumberAreaWidth(int)
+{
+    setViewportMargins(lineNumberAreaWidth(), 0, 0, 0);
+}
+
+void CodeEditor::highlightCurrentLine()
+{
+    QList<QTextEdit::ExtraSelection> selections;
+    if (!isReadOnly()) {
+        QTextEdit::ExtraSelection line;
+        line.format.setBackground(QColor("#121821"));
+        line.format.setProperty(QTextFormat::FullWidthSelection, true);
+        line.cursor = textCursor();
+        line.cursor.clearSelection();
+        selections.append(line);
+    }
+    setExtraSelections(selections);
+}
+
+void CodeEditor::updateLineNumberArea(const QRect& rect, int dy)
+{
+    if (dy) {
+        lineNumberArea_->scroll(0, dy);
+    } else {
+        lineNumberArea_->update(0, rect.y(), lineNumberArea_->width(), rect.height());
+    }
+
+    if (rect.contains(viewport()->rect())) {
+        updateLineNumberAreaWidth(0);
+    }
+}
+
+void CodeEditor::insertCompletion(const QString& completion)
+{
+    QTextCursor cursor = textCursor();
+    const int extra = completion.length() - completer_->completionPrefix().length();
+    cursor.movePosition(QTextCursor::Left);
+    cursor.movePosition(QTextCursor::EndOfWord);
+    cursor.insertText(completion.right(extra));
+    setTextCursor(cursor);
+}
+
+QString CodeEditor::textUnderCursor() const
+{
+    QTextCursor cursor = textCursor();
+    cursor.select(QTextCursor::WordUnderCursor);
+    return cursor.selectedText();
+}
+
+void CodeEditor::refreshCompleter()
+{
+    QStringList words;
+    if (language_ == "Python") {
+        words = {
+            "def", "return", "for", "while", "enumerate", "range", "len", "set", "dict", "list", "defaultdict",
+            "deque", "heapq", "sorted", "append", "popleft",
+        };
+    } else {
+        words = {
+            "vector<int>", "string", "unordered_map<int, int>", "unordered_set<int>", "sort", "reverse",
+            "queue<int>", "stack<int>", "priority_queue<int>", "for (int i = 0; i < n; ++i)", "for (const auto& x : xs)",
+            "auto it = seen.find(x)", "if (seen.count(x))", "long long", "size_t",
+        };
+    }
+    completer_->setModel(new QStringListModel(words, completer_));
+}

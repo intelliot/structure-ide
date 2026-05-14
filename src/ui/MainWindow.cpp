@@ -1,0 +1,324 @@
+#include "ui/MainWindow.h"
+
+#include "ai/ComplexityAnalyzer.h"
+#include "ui/CodeEditor.h"
+#include "ui/DashboardPanel.h"
+#include "ui/ProblemPanel.h"
+#include "ui/SettingsDialog.h"
+#include "ui/TestOutputPanel.h"
+#include "ui/TutorPanel.h"
+
+#include <QAction>
+#include <QApplication>
+#include <QHBoxLayout>
+#include <QInputDialog>
+#include <QLineEdit>
+#include <QMenuBar>
+#include <QMessageBox>
+#include <QSignalBlocker>
+#include <QSplitter>
+#include <QTabWidget>
+#include <QToolButton>
+#include <QUuid>
+#include <QVBoxLayout>
+
+MainWindow::MainWindow(QWidget* parent)
+    : QMainWindow(parent)
+{
+    if (!database_.open()) {
+        QMessageBox::critical(this, "Structure", "Could not open Structure database:\n" + database_.lastError());
+    }
+
+    problemRepository_ = std::make_unique<ProblemRepository>(database_);
+    attemptRepository_ = std::make_unique<AttemptRepository>(database_);
+    reviewRepository_ = std::make_unique<ReviewRepository>(database_);
+
+    buildUi();
+    loadSettings();
+    refreshProblems();
+    updateDashboard();
+
+    connect(&timer_, &QTimer::timeout, this, [this] {
+        ++elapsedSeconds_;
+        updateTimerLabel();
+    });
+    timer_.start(1000);
+}
+
+void MainWindow::buildUi()
+{
+    setWindowTitle("Structure");
+
+    auto* fileMenu = menuBar()->addMenu("Structure");
+    auto* settingsAction = fileMenu->addAction("Settings...");
+    connect(settingsAction, &QAction::triggered, this, &MainWindow::openSettings);
+
+    auto* central = new QWidget(this);
+    auto* root = new QVBoxLayout(central);
+    root->setContentsMargins(8, 8, 8, 8);
+    root->setSpacing(8);
+
+    buildTopBar(root);
+
+    auto* mainSplitter = new QSplitter(Qt::Horizontal, central);
+    problemPanel_ = new ProblemPanel(mainSplitter);
+
+    auto* centerSplitter = new QSplitter(Qt::Vertical, mainSplitter);
+    codeEditor_ = new CodeEditor(centerSplitter);
+    outputPanel_ = new TestOutputPanel(centerSplitter);
+    centerSplitter->addWidget(codeEditor_);
+    centerSplitter->addWidget(outputPanel_);
+    centerSplitter->setStretchFactor(0, 3);
+    centerSplitter->setStretchFactor(1, 1);
+
+    auto* rightTabs = new QTabWidget(mainSplitter);
+    tutorPanel_ = new TutorPanel(rightTabs);
+    dashboardPanel_ = new DashboardPanel(rightTabs);
+    rightTabs->addTab(tutorPanel_, "Tutor");
+    rightTabs->addTab(dashboardPanel_, "Progress");
+
+    mainSplitter->addWidget(problemPanel_);
+    mainSplitter->addWidget(centerSplitter);
+    mainSplitter->addWidget(rightTabs);
+    mainSplitter->setStretchFactor(0, 2);
+    mainSplitter->setStretchFactor(1, 4);
+    mainSplitter->setStretchFactor(2, 2);
+    mainSplitter->setSizes({360, 760, 360});
+    root->addWidget(mainSplitter, 1);
+
+    setCentralWidget(central);
+
+    connect(problemPanel_, &ProblemPanel::problemSelected, this, &MainWindow::selectProblem);
+    connect(languageCombo_, &QComboBox::currentTextChanged, this, &MainWindow::onLanguageChanged);
+    connect(modeCombo_, &QComboBox::currentTextChanged, this, [this] {
+        hintLevel_ = 0;
+        tutorPanel_->setHintLevel(hintLevel_);
+        tutorPanel_->resetTranscript(tutorEngine_.initialMessage(currentProblem_, modeCombo_->currentText()));
+    });
+    connect(runButton_, &QPushButton::clicked, this, [this] { runCurrentCode(false); });
+    connect(submitButton_, &QPushButton::clicked, this, &MainWindow::submitAttempt);
+    connect(tutorPanel_, &TutorPanel::hintRequested, this, [this] {
+        const int maxHint = database_.setting("max_hint_level", "6").toInt();
+        const int requested = qMin(hintLevel_, maxHint);
+        tutorPanel_->appendAssistant(tutorEngine_.requestHint(currentProblem_, modeCombo_->currentText(), requested));
+        hintLevel_ = qMin(hintLevel_ + 1, maxHint);
+        tutorPanel_->setHintLevel(hintLevel_);
+    });
+    connect(tutorPanel_, &TutorPanel::messageSubmitted, this, [this](const QString& message) {
+        tutorPanel_->appendUser(message);
+        QApplication::setOverrideCursor(Qt::WaitCursor);
+        tutorPanel_->appendAssistant(tutorEngine_.chat(currentProblem_, modeCombo_->currentText(), hintLevel_, codeEditor_->toPlainText(), message));
+        QApplication::restoreOverrideCursor();
+    });
+}
+
+void MainWindow::buildTopBar(QVBoxLayout* root)
+{
+    auto* top = new QHBoxLayout();
+    auto* name = new QLabel("Structure", this);
+    QFont titleFont = name->font();
+    titleFont.setPointSize(18);
+    titleFont.setBold(true);
+    name->setFont(titleFont);
+
+    modeCombo_ = new QComboBox(this);
+    modeCombo_->addItems({"Learn", "Interview", "Debug", "Speedrun", "Review"});
+
+    languageCombo_ = new QComboBox(this);
+    languageCombo_->addItems({"C++", "Python"});
+
+    runButton_ = new QPushButton("Run", this);
+    submitButton_ = new QPushButton("Submit Attempt", this);
+    timerLabel_ = new QLabel("00:00", this);
+    timerLabel_->setMinimumWidth(70);
+    timerLabel_->setAlignment(Qt::AlignCenter);
+    timerLabel_->setStyleSheet("font-family: 'SF Mono', Menlo, monospace; color: #c9d4e2;");
+
+    auto* settingsButton = new QToolButton(this);
+    settingsButton->setText("Settings");
+    connect(settingsButton, &QToolButton::clicked, this, &MainWindow::openSettings);
+
+    top->addWidget(name);
+    top->addSpacing(12);
+    top->addWidget(modeCombo_);
+    top->addWidget(languageCombo_);
+    top->addWidget(runButton_);
+    top->addWidget(submitButton_);
+    top->addStretch(1);
+    top->addWidget(timerLabel_);
+    top->addWidget(settingsButton);
+    root->addLayout(top);
+}
+
+void MainWindow::loadSettings()
+{
+    modeCombo_->setCurrentText(database_.setting("default_mode", "Interview"));
+    languageCombo_->setCurrentText(database_.setting("default_language", "C++"));
+    tutorEngine_.setLLMSettings(llmSettings());
+}
+
+void MainWindow::refreshProblems()
+{
+    if (!problemRepository_->seedIfEmpty()) {
+        outputPanel_->showMessage("Could not seed built-in problems. Check the resource bundle.");
+    }
+
+    problems_ = problemRepository_->allProblems();
+    problemPanel_->setProblems(problems_);
+    if (!problems_.isEmpty()) {
+        selectProblem(problems_.first());
+    }
+}
+
+void MainWindow::selectProblem(const Problem& problem)
+{
+    if (problem.id.isEmpty()) {
+        return;
+    }
+    currentProblem_ = problem;
+    onLanguageChanged();
+    hintLevel_ = 0;
+    runCount_ = 0;
+    tutorPanel_->setHintLevel(hintLevel_);
+    tutorPanel_->resetTranscript(tutorEngine_.initialMessage(currentProblem_, modeCombo_->currentText()));
+    outputPanel_->showMessage("Ready. Run sample tests when you have a serious attempt.");
+    resetTimer();
+}
+
+void MainWindow::resetTimer()
+{
+    elapsedSeconds_ = 0;
+    updateTimerLabel();
+}
+
+void MainWindow::updateTimerLabel()
+{
+    timerLabel_->setText(QString("%1:%2")
+        .arg(elapsedSeconds_ / 60, 2, 10, QChar('0'))
+        .arg(elapsedSeconds_ % 60, 2, 10, QChar('0')));
+}
+
+void MainWindow::updateDashboard()
+{
+    if (!attemptRepository_ || !reviewRepository_) {
+        return;
+    }
+    dashboardPanel_->setStats(attemptRepository_->solvedCount(),
+                              attemptRepository_->totalAttempts(),
+                              attemptRepository_->averageSolveSeconds(),
+                              attemptRepository_->averageHintLevel(),
+                              reviewRepository_->dueCards().size());
+}
+
+void MainWindow::runCurrentCode(bool includeHiddenTests)
+{
+    if (currentProblem_.id.isEmpty()) {
+        return;
+    }
+
+    ++runCount_;
+    outputPanel_->showMessage(includeHiddenTests ? "Running sample and hidden tests..." : "Running sample tests...");
+    QApplication::processEvents();
+
+    const QString language = languageCombo_->currentText();
+    const ExecutionConfig config = executionConfig();
+    const ExecutionResult result = language == "Python"
+        ? pythonRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, includeHiddenTests)
+        : cppRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, includeHiddenTests);
+
+    outputPanel_->showExecutionResult(result);
+}
+
+void MainWindow::submitAttempt()
+{
+    if (currentProblem_.id.isEmpty()) {
+        return;
+    }
+
+    ++runCount_;
+    outputPanel_->showMessage("Submitting attempt against local hidden tests...");
+    QApplication::processEvents();
+
+    const QString language = languageCombo_->currentText();
+    const ExecutionConfig config = executionConfig();
+    const ExecutionResult result = language == "Python"
+        ? pythonRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, true)
+        : cppRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, true);
+    outputPanel_->showExecutionResult(result);
+
+    bool ok = false;
+    const QString timeGuess = QInputDialog::getText(this, "Big O", "Your time complexity:", QLineEdit::Normal, "", &ok);
+    const QString spaceGuess = ok ? QInputDialog::getText(this, "Big O", "Your space complexity:", QLineEdit::Normal, "", &ok) : QString();
+
+    bool samplePassed = true;
+    for (int i = 0; i < currentProblem_.sampleTests.size() && i < result.testResults.size(); ++i) {
+        samplePassed = samplePassed && result.testResults.at(i).passed;
+    }
+
+    const ComplexityReport complexity = ComplexityAnalyzer::analyze(currentProblem_, timeGuess, spaceGuess);
+    const QString feedback = tutorEngine_.feedback(currentProblem_, modeCombo_->currentText(), language, codeEditor_->toPlainText(), result)
+        + "\n\nBig O: " + complexity.feedback;
+
+    Attempt attempt;
+    attempt.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    attempt.problemId = currentProblem_.id;
+    attempt.language = language;
+    attempt.mode = modeCombo_->currentText();
+    attempt.code = codeEditor_->toPlainText();
+    attempt.elapsedSeconds = elapsedSeconds_;
+    attempt.runCount = runCount_;
+    attempt.hintLevelUsed = hintLevel_;
+    attempt.passedSampleTests = samplePassed;
+    attempt.passedHiddenTests = result.passed;
+    attempt.userTimeComplexity = timeGuess;
+    attempt.userSpaceComplexity = spaceGuess;
+    attempt.aiFeedback = feedback;
+    attempt.createdAt = QDateTime::currentDateTimeUtc();
+    attemptRepository_->save(attempt);
+
+    for (const ReviewCard& card : reviewRepository_->generateCards(currentProblem_, attempt)) {
+        reviewRepository_->save(card);
+    }
+
+    tutorPanel_->appendAssistant(feedback);
+    updateDashboard();
+}
+
+void MainWindow::openSettings()
+{
+    SettingsDialog dialog(database_, this);
+    connect(&dialog, &SettingsDialog::settingsSaved, this, [this] {
+        loadSettings();
+    });
+    dialog.exec();
+}
+
+void MainWindow::onLanguageChanged()
+{
+    if (currentProblem_.id.isEmpty()) {
+        return;
+    }
+
+    const QString language = languageCombo_->currentText();
+    codeEditor_->setLanguage(language);
+    codeEditor_->setPlainText(language == "Python" ? currentProblem_.pythonStarterCode : currentProblem_.cppStarterCode);
+}
+
+ExecutionConfig MainWindow::executionConfig() const
+{
+    ExecutionConfig config;
+    config.compilerPath = database_.setting("compiler_path", "clang++");
+    config.pythonPath = database_.setting("python_path", "python3");
+    config.cppStandard = database_.setting("cpp_standard", "c++17");
+    return config;
+}
+
+LLMSettings MainWindow::llmSettings() const
+{
+    LLMSettings settings;
+    settings.endpointUrl = database_.setting("llm_endpoint", "http://localhost:8080/v1/chat/completions");
+    settings.modelName = database_.setting("llm_model", "gemma-4");
+    settings.temperature = database_.setting("llm_temperature", "0.3").toDouble();
+    settings.maxTokens = database_.setting("llm_max_tokens", "700").toInt();
+    return settings;
+}

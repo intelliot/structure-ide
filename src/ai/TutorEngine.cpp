@@ -1,0 +1,113 @@
+#include "ai/TutorEngine.h"
+
+#include "ai/HintLadder.h"
+#include "ai/PromptBuilder.h"
+#include "execution/Sandbox.h"
+
+#include <QTextStream>
+#include <QtGlobal>
+
+TutorEngine::TutorEngine(QObject* parent)
+    : QObject(parent)
+{
+}
+
+void TutorEngine::setLLMSettings(const LLMSettings& settings)
+{
+    client_.setSettings(settings);
+}
+
+QString TutorEngine::initialMessage(const Problem& problem, const QString& mode) const
+{
+    return HintLadder::initialPromptForMode(problem, mode);
+}
+
+QString TutorEngine::requestHint(const Problem& problem, const QString& mode, int hintLevel)
+{
+    if (hintLevel < 6) {
+        return HintLadder::hintFor(problem, mode, hintLevel);
+    }
+
+    return HintLadder::hintFor(problem, mode, 6);
+}
+
+QString TutorEngine::chat(const Problem& problem,
+                          const QString& mode,
+                          int hintLevel,
+                          const QString& code,
+                          const QString& userMessage)
+{
+    QVector<ChatMessage> messages = {
+        {"user", PromptBuilder::problemContext(problem, mode, hintLevel)},
+        {"user", "Current code:\n```cpp\n" + code.left(6000) + "\n```\n\nUser says: " + userMessage},
+    };
+
+    const ChatResponse response = client_.sendChat(PromptBuilder::systemPromptForMode(mode), messages);
+    if (response.ok) {
+        return response.content;
+    }
+
+    return fallbackChat(problem, mode, hintLevel, userMessage) + "\n\nLocal LLM note: " + response.error;
+}
+
+QString TutorEngine::feedback(const Problem& problem,
+                              const QString& mode,
+                              const QString& language,
+                              const QString& code,
+                              const ExecutionResult& result)
+{
+    const QString runSummary = summarizeResult(result);
+    QVector<ChatMessage> messages = {
+        {"user", PromptBuilder::feedbackContext(problem, code.left(8000), language, runSummary)},
+    };
+
+    const ChatResponse response = client_.sendChat(PromptBuilder::systemPromptForMode(mode), messages);
+    if (response.ok) {
+        return response.content;
+    }
+
+    if (!result.compiled) {
+        return "Compiler focus: read the first compiler error first, then fix that one before chasing follow-on errors.\n\n" + Sandbox::preview(result.compilerStderr);
+    }
+    if (!result.passed) {
+        return "Debug focus: at least one test failed. Start with the smallest failing case, dry-run the invariant, and identify whether this is an edge case, bounds, data structure, or update-order bug.";
+    }
+    return "Nice. Tests passed. Now state why the algorithm is " + problem.expectedTimeComplexity + " time and " + problem.expectedSpaceComplexity + " space without looking at the code.";
+}
+
+QString TutorEngine::fallbackChat(const Problem& problem, const QString& mode, int hintLevel, const QString& userMessage) const
+{
+    Q_UNUSED(userMessage);
+    if (mode == "Review") {
+        return "Quiz mode: say the pattern, Big O, and one common C++ mistake for this problem before asking for an explanation.";
+    }
+    if (mode == "Debug") {
+        return "Name the first input where your code diverges. Then inspect the variable that represents the invariant for " + problem.primaryPattern + ".";
+    }
+    return HintLadder::hintFor(problem, mode, qBound(0, hintLevel, 6));
+}
+
+QString TutorEngine::summarizeResult(const ExecutionResult& result)
+{
+    QString summary;
+    QTextStream stream(&summary);
+    stream << "Compiled: " << (result.compiled ? "yes" : "no") << "\n";
+    stream << "Ran: " << (result.ran ? "yes" : "no") << "\n";
+    stream << "Timed out: " << (result.timedOut ? "yes" : "no") << "\n";
+    stream << "Passed: " << (result.passed ? "yes" : "no") << "\n";
+    stream << "Elapsed ms: " << result.elapsedMs << "\n";
+    if (!result.compilerStderr.isEmpty()) {
+        stream << "Compiler stderr:\n" << Sandbox::preview(result.compilerStderr) << "\n";
+    }
+    for (const TestResult& test : result.testResults) {
+        stream << "\nTest " << test.name << ": " << (test.passed ? "passed" : "failed") << "\n";
+        if (!test.passed) {
+            stream << "Input:\n" << test.input << "\n";
+            stream << "Expected:\n" << test.expectedOutput << "\n";
+            stream << "Actual:\n" << test.actualOutput << "\n";
+            stream << "Runtime stderr:\n" << Sandbox::preview(test.runtimeStderr) << "\n";
+            break;
+        }
+    }
+    return summary;
+}
