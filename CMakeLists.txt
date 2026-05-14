@@ -9,6 +9,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network Sql)
+enable_testing()
 
 add_executable(Structure MACOSX_BUNDLE
     resources.qrc
@@ -72,6 +73,42 @@ add_executable(Structure MACOSX_BUNDLE
 
 target_include_directories(Structure PRIVATE src)
 target_link_libraries(Structure PRIVATE Qt6::Widgets Qt6::Network Qt6::Sql)
+
+add_executable(StructureSmokeTests
+    resources.qrc
+    tests/smoke_tests.cpp
+    src/core/TestCase.h
+    src/core/TestCase.cpp
+    src/core/Problem.h
+    src/core/Problem.cpp
+    src/core/Attempt.h
+    src/core/ReviewCard.h
+    src/execution/CodeRunner.h
+    src/execution/CppRunner.h
+    src/execution/CppRunner.cpp
+    src/execution/PythonRunner.h
+    src/execution/PythonRunner.cpp
+    src/execution/Sandbox.h
+    src/execution/Sandbox.cpp
+    src/ai/PromptBuilder.h
+    src/ai/PromptBuilder.cpp
+    src/ai/HintLadder.h
+    src/ai/HintLadder.cpp
+    src/ai/ComplexityAnalyzer.h
+    src/ai/ComplexityAnalyzer.cpp
+    src/storage/Database.h
+    src/storage/Database.cpp
+    src/storage/ProblemRepository.h
+    src/storage/ProblemRepository.cpp
+    src/storage/AttemptRepository.h
+    src/storage/AttemptRepository.cpp
+    src/storage/ReviewRepository.h
+    src/storage/ReviewRepository.cpp
+)
+
+target_include_directories(StructureSmokeTests PRIVATE src)
+target_link_libraries(StructureSmokeTests PRIVATE Qt6::Widgets Qt6::Network Qt6::Sql)
+add_test(NAME smoke COMMAND StructureSmokeTests)
 
 add_custom_target(setup-local-llm
     COMMAND ${CMAKE_SOURCE_DIR}/scripts/setup-gemma4-local.sh

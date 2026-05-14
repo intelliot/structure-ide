@@ -1,0 +1,300 @@
+#include "ai/ComplexityAnalyzer.h"
+#include "ai/HintLadder.h"
+#include "ai/PromptBuilder.h"
+#include "execution/CppRunner.h"
+#include "execution/PythonRunner.h"
+#include "execution/Sandbox.h"
+#include "storage/AttemptRepository.h"
+#include "storage/Database.h"
+#include "storage/ProblemRepository.h"
+#include "storage/ReviewRepository.h"
+
+#include <QCoreApplication>
+#include <QDate>
+#include <QDateTime>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStandardPaths>
+#include <QString>
+#include <QTemporaryDir>
+#include <QUuid>
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+void require(bool condition, const QString& message)
+{
+    if (!condition) {
+        throw std::runtime_error(message.toStdString());
+    }
+}
+
+QString twoSumCppSolution()
+{
+    return R"CPP(
+#include <iostream>
+#include <unordered_map>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    int target;
+    if (!(cin >> n >> target)) {
+        return 0;
+    }
+
+    vector<int> nums(n);
+    for (int& value : nums) {
+        cin >> value;
+    }
+
+    unordered_map<int, int> seen;
+    for (int i = 0; i < n; ++i) {
+        const int need = target - nums[i];
+        if (seen.count(need)) {
+            cout << seen[need] << ' ' << i << '\n';
+            return 0;
+        }
+        seen[nums[i]] = i;
+    }
+}
+)CPP";
+}
+
+QString twoSumPythonSolution()
+{
+    return R"PY(
+import sys
+
+data = sys.stdin.read().split()
+if not data:
+    raise SystemExit
+
+n = int(data[0])
+target = int(data[1])
+nums = list(map(int, data[2:2 + n]))
+
+seen = {}
+for i, value in enumerate(nums):
+    need = target - value
+    if need in seen:
+        print(seen[need], i)
+        break
+    seen[value] = i
+)PY";
+}
+
+void testProblemJsonDecoding()
+{
+    QJsonObject object;
+    object["id"] = "decode-check";
+    object["title"] = "Decode Check";
+    object["difficulty"] = "Easy";
+    object["tags"] = QJsonArray {"Array"};
+    object["statement"] = "Line one\\nLine two";
+    object["examples"] = QJsonArray {"Input: 1\\nOutput: 1"};
+    object["constraints"] = QJsonArray {"1 <= n <= 10\\titems"};
+    object["cpp_starter_code"] = "int main() {\\n    return 0;\\n}";
+    object["python_starter_code"] = "print(1)\\n";
+    object["sample_tests"] = QJsonArray {QJsonObject {
+        {"name", "sample\\tone"},
+        {"input", "1\\n"},
+        {"expected_output", "1\\n"},
+    }};
+    object["hidden_tests"] = QJsonArray {};
+    object["expected_time_complexity"] = "O(n)";
+    object["expected_space_complexity"] = "O(1)";
+    object["primary_pattern"] = "Parsing";
+
+    const Problem problem = Problem::fromJson(object);
+    require(problem.statement.contains('\n'), "Problem statement did not decode escaped newline");
+    require(!problem.statement.contains(QStringLiteral("\\n")), "Problem statement still contains literal backslash-n");
+    require(problem.examples.first().contains('\n'), "Example did not decode escaped newline");
+    require(problem.constraints.first().contains('\t'), "Constraint did not decode escaped tab");
+    require(problem.cppStarterCode.contains('\n'), "C++ starter did not decode escaped newline");
+    require(problem.sampleTests.first().input.contains('\n'), "Sample test input did not decode escaped newline");
+}
+
+Problem loadTwoSum(Database& database)
+{
+    ProblemRepository repository(database);
+    require(repository.seedIfEmpty(), "Could not seed built-in problems");
+
+    const QVector<Problem> problems = repository.allProblems();
+    require(problems.size() >= 40, "Expected at least 40 built-in problems");
+
+    const Problem twoSum = repository.problemById("two-sum");
+    require(!twoSum.id.isEmpty(), "Could not load two-sum problem");
+    require(twoSum.examples.first().contains('\n'), "Seeded example did not contain a real newline");
+    require(!twoSum.examples.first().contains(QStringLiteral("\\n")), "Seeded example contains literal backslash-n");
+    require(twoSum.cppStarterCode.contains('\n'), "Seeded C++ starter did not contain a real newline");
+    require(!twoSum.cppStarterCode.contains(QStringLiteral("\\n")), "Seeded C++ starter contains literal backslash-n");
+    require(twoSum.sampleTests.first().input.contains('\n'), "Seeded sample input did not contain a real newline");
+    require(!twoSum.sampleTests.first().input.contains(QStringLiteral("\\n")), "Seeded sample input contains literal backslash-n");
+    return twoSum;
+}
+
+void testPromptAndHintLoading(const Problem& problem)
+{
+    require(PromptBuilder::systemPromptForMode("Interview").contains("strict technical interviewer"),
+            "Interview system prompt did not load from resources");
+    require(PromptBuilder::systemPromptForMode("Learn").contains("DSA tutor"),
+            "Learn system prompt did not load from resources");
+    require(PromptBuilder::problemContext(problem, "Interview", 2).contains(problem.title),
+            "Problem context omitted problem title");
+    require(HintLadder::hintFor(problem, "Interview", 6).contains("high dependency"),
+            "Interview full-solution hint did not warn about dependency");
+}
+
+void testComplexityAndSandbox(const Problem& problem)
+{
+    const ComplexityReport correct = ComplexityAnalyzer::analyze(problem, "O(n)", "O(n)");
+    require(correct.isTimeCorrect, "Expected O(n) time answer to be accepted for Two Sum");
+    require(correct.isSpaceCorrect, "Expected O(n) space answer to be accepted for Two Sum");
+
+    const ComplexityReport missing = ComplexityAnalyzer::analyze(problem, "", "");
+    require(missing.feedback.contains("missing", Qt::CaseInsensitive), "Missing Big O answer did not produce guidance");
+
+    require(Sandbox::normalizeOutput(" 1 2 \r\n\n") == "1 2", "Output normalization failed");
+    require(Sandbox::preview(QString(300, 'x'), 20).endsWith("\n..."), "Sandbox preview did not truncate");
+}
+
+void testStorage(Database& database, const Problem& problem)
+{
+    AttemptRepository attempts(database);
+    ReviewRepository reviews(database);
+
+    Attempt attempt;
+    attempt.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    attempt.problemId = problem.id;
+    attempt.language = "C++";
+    attempt.code = twoSumCppSolution();
+    attempt.mode = "Interview";
+    attempt.elapsedSeconds = 120;
+    attempt.runCount = 2;
+    attempt.hintLevelUsed = 1;
+    attempt.passedSampleTests = true;
+    attempt.passedHiddenTests = true;
+    attempt.userTimeComplexity = "O(n)";
+    attempt.userSpaceComplexity = "O(n)";
+    attempt.aiFeedback = "Smoke test feedback";
+    attempt.createdAt = QDateTime::currentDateTimeUtc();
+    require(attempts.save(attempt), "Could not save attempt");
+    require(attempts.totalAttempts() == 1, "Attempt total did not update");
+    require(attempts.solvedCount() == 1, "Solved count did not update");
+    require(int(attempts.averageSolveSeconds()) == 120, "Average solve time did not update");
+
+    const QVector<ReviewCard> generated = reviews.generateCards(problem, attempt);
+    require(generated.size() >= 3, "Review generation produced too few cards");
+    require(generated.first().front.contains(problem.title), "Generated review card omitted problem title");
+
+    ReviewCard due;
+    due.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    due.problemId = problem.id;
+    due.type = "syntax";
+    due.front = "What is unordered_map average lookup?";
+    due.back = "O(1) average.";
+    due.intervalDays = 1;
+    due.easeFactor = 250;
+    due.dueDate = QDate::currentDate();
+    due.createdAt = QDateTime::currentDateTimeUtc();
+    require(reviews.save(due), "Could not save due review card");
+    require(!reviews.dueCards().isEmpty(), "Due review card was not returned");
+}
+
+void testCppRunner(const Problem& problem)
+{
+    ExecutionConfig config;
+    config.compilerPath = qEnvironmentVariable("CXX", "clang++");
+    config.compileTimeoutMs = 10000;
+    config.runTimeoutMs = 1000;
+
+    CppRunner runner;
+    const ExecutionResult passing = runner.run(twoSumCppSolution(), problem, config, true);
+    require(passing.compiled, "C++ solution did not compile: " + passing.compilerStderr);
+    require(passing.ran, "C++ solution did not run");
+    require(passing.passed, "C++ solution did not pass sample and hidden tests");
+    require(passing.testResults.size() == problem.sampleTests.size() + problem.hiddenTests.size(),
+            "C++ runner did not execute all selected tests");
+
+    const ExecutionResult compileError = runner.run("int main() {", problem, config, false);
+    require(!compileError.compiled, "Invalid C++ unexpectedly compiled");
+    require(!compileError.compilerStderr.trimmed().isEmpty(), "Compile error did not include stderr");
+
+    ExecutionConfig missingCompiler = config;
+    missingCompiler.compilerPath = "/definitely/not/a/compiler";
+    const ExecutionResult missing = runner.run(twoSumCppSolution(), problem, missingCompiler, false);
+    require(!missing.compiled, "Missing compiler unexpectedly compiled");
+    require(missing.compilerStderr.contains("failed to start", Qt::CaseInsensitive),
+            "Missing compiler error was not clear");
+
+    ExecutionConfig timeoutConfig = config;
+    timeoutConfig.runTimeoutMs = 200;
+    const QString looping = R"CPP(
+int main() {
+    volatile int value = 0;
+    while (true) {
+        ++value;
+    }
+}
+)CPP";
+    const ExecutionResult timedOut = runner.run(looping, problem, timeoutConfig, false);
+    require(timedOut.compiled, "Timeout fixture did not compile");
+    require(timedOut.timedOut, "Infinite C++ program did not time out");
+    require(!timedOut.passed, "Timed-out C++ run unexpectedly passed");
+}
+
+void testPythonRunner(const Problem& problem)
+{
+    ExecutionConfig config;
+    config.pythonPath = qEnvironmentVariable("PYTHON", "python3");
+    config.runTimeoutMs = 1000;
+
+    PythonRunner runner;
+    const ExecutionResult passing = runner.run(twoSumPythonSolution(), problem, config, true);
+    require(passing.compiled, "Python runner did not mark syntax path as compiled");
+    require(passing.ran, "Python solution did not run");
+    require(passing.passed, "Python solution did not pass sample and hidden tests");
+
+    const ExecutionResult syntaxError = runner.run("def broken(:\n    pass\n", problem, config, false);
+    require(!syntaxError.passed, "Invalid Python unexpectedly passed");
+    require(!syntaxError.runtimeStderr.trimmed().isEmpty(), "Python syntax error did not include stderr");
+}
+}
+
+int main(int argc, char* argv[])
+{
+    QCoreApplication app(argc, argv);
+    QCoreApplication::setOrganizationName("StructureSmokeTests");
+    QCoreApplication::setApplicationName("structure-smoke-" + QString::number(QCoreApplication::applicationPid()));
+    QStandardPaths::setTestModeEnabled(true);
+
+    try {
+        testProblemJsonDecoding();
+
+        QTemporaryDir databaseDir;
+        require(databaseDir.isValid(), "Could not create temporary database directory");
+        qputenv("STRUCTURE_DB_PATH", databaseDir.filePath("structure.sqlite").toUtf8());
+
+        Database database;
+        require(database.open(), "Could not open test database: " + database.lastError());
+        const Problem twoSum = loadTwoSum(database);
+
+        testPromptAndHintLoading(twoSum);
+        testComplexityAndSandbox(twoSum);
+        testStorage(database, twoSum);
+        testCppRunner(twoSum);
+        testPythonRunner(twoSum);
+    } catch (const std::exception& error) {
+        std::cerr << "Smoke test failed: " << error.what() << '\n';
+        return 1;
+    }
+
+    std::cout << "Structure smoke tests passed\n";
+    return 0;
+}

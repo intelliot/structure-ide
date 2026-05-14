@@ -5,6 +5,7 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
+#include <QtGlobal>
 
 Database::Database()
     : connectionName_("structure-main")
@@ -141,6 +142,11 @@ bool Database::ensureSchema()
 
 QString Database::databasePath() const
 {
+    const QString overridePath = qEnvironmentVariable("STRUCTURE_DB_PATH");
+    if (!overridePath.isEmpty()) {
+        return overridePath;
+    }
+
     QString base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (base.isEmpty()) {
         base = QDir::homePath() + "/Library/Application Support/Structure";
