@@ -2,7 +2,25 @@
 
 #include <QFrame>
 #include <QLabel>
+#include <QTextDocument>
 #include <QVBoxLayout>
+
+namespace {
+QString paragraphHtml(const QString& text)
+{
+    QString html;
+    const QStringList paragraphs = text.split("\n\n", Qt::SkipEmptyParts);
+    for (const QString& paragraph : paragraphs) {
+        html += "<p>" + paragraph.toHtmlEscaped().replace("\n", "<br>") + "</p>";
+    }
+    return html;
+}
+
+QString preText(const QString& text)
+{
+    return text.toHtmlEscaped();
+}
+}
 
 ProblemPanel::ProblemPanel(QWidget* parent)
     : QWidget(parent)
@@ -22,7 +40,18 @@ ProblemPanel::ProblemPanel(QWidget* parent)
     details_ = new QTextBrowser(this);
     details_->setOpenExternalLinks(true);
     details_->setFrameShape(QFrame::NoFrame);
-    details_->setStyleSheet("QTextBrowser { background: #10141a; border: 1px solid #2a3039; padding: 10px; }");
+    details_->setStyleSheet("QTextBrowser { background: #10141a; border: 1px solid #2a3039; padding: 12px; }");
+    details_->document()->setDefaultStyleSheet(R"CSS(
+        body { color: #e8ecf1; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; }
+        h2 { margin: 0 0 6px 0; font-size: 21px; color: #ffffff; }
+        h3 { margin: 18px 0 7px 0; font-size: 14px; color: #cbd7e6; text-transform: uppercase; letter-spacing: 0.08em; }
+        p { margin: 7px 0; line-height: 1.42; }
+        ul, ol { margin-top: 6px; margin-bottom: 10px; padding-left: 22px; }
+        li { margin-bottom: 4px; }
+        pre { background: #0b0f14; border: 1px solid #29313b; border-radius: 6px; padding: 10px; margin: 8px 0 12px 0; color: #dbe7f3; font-family: "SF Mono", Menlo, monospace; font-size: 12px; white-space: pre-wrap; }
+        .meta { color: #aeb9c7; }
+        .tag { color: #9dd6ff; }
+    )CSS");
     layout->addWidget(details_, 1);
 
     connect(problemSelector_, &QComboBox::currentIndexChanged, this, [this](int index) {
@@ -70,17 +99,22 @@ Problem ProblemPanel::currentProblem() const
 void ProblemPanel::renderProblem()
 {
     QString html;
-    html += "<h2 style='margin-top:0;'>" + currentProblem_.title.toHtmlEscaped() + "</h2>";
-    html += "<p><b>" + currentProblem_.difficulty.toHtmlEscaped() + "</b> · "
-        + currentProblem_.tags.join(", ").toHtmlEscaped() + "</p>";
-    html += "<p>" + currentProblem_.statement.toHtmlEscaped().replace("\n", "<br>") + "</p>";
+    html += "<h2>" + currentProblem_.title.toHtmlEscaped() + "</h2>";
+    html += "<p class='meta'><b>" + currentProblem_.difficulty.toHtmlEscaped() + "</b> · ";
+    for (int i = 0; i < currentProblem_.tags.size(); ++i) {
+        if (i > 0) {
+            html += " · ";
+        }
+        html += "<span class='tag'>" + currentProblem_.tags.at(i).toHtmlEscaped() + "</span>";
+    }
+    html += "</p>";
+    html += paragraphHtml(currentProblem_.statement);
 
     if (!currentProblem_.examples.isEmpty()) {
-        html += "<h3>Examples</h3><ul>";
+        html += "<h3>Examples</h3>";
         for (const QString& example : currentProblem_.examples) {
-            html += "<li><pre>" + example.toHtmlEscaped() + "</pre></li>";
+            html += "<pre>" + preText(example) + "</pre>";
         }
-        html += "</ul>";
     }
 
     if (!currentProblem_.constraints.isEmpty()) {
@@ -100,8 +134,8 @@ void ProblemPanel::renderProblem()
             "<li>What data structure helps?</li>"
             "</ol>";
 
-    html += "<p><b>Target:</b> " + currentProblem_.expectedTimeComplexity.toHtmlEscaped()
-        + " time, " + currentProblem_.expectedSpaceComplexity.toHtmlEscaped() + " space</p>";
+    html += "<h3>Target</h3><p><b>" + currentProblem_.expectedTimeComplexity.toHtmlEscaped()
+        + "</b> time · <b>" + currentProblem_.expectedSpaceComplexity.toHtmlEscaped() + "</b> space</p>";
 
     details_->setHtml(html);
 }

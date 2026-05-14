@@ -13,6 +13,7 @@ DashboardPanel::DashboardPanel(QWidget* parent)
     layout->setSpacing(12);
 
     auto* title = new QLabel("Progress");
+    title->setObjectName("PanelTitle");
     layout->addWidget(title);
 
     auto* form = new QFormLayout();

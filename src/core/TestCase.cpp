@@ -1,11 +1,21 @@
 #include "core/TestCase.h"
 
+namespace {
+QString decodeSeedText(QString value)
+{
+    value.replace("\\r\\n", "\n");
+    value.replace("\\n", "\n");
+    value.replace("\\t", "\t");
+    return value;
+}
+}
+
 TestCase TestCase::fromJson(const QJsonObject& object)
 {
     TestCase test;
-    test.name = object.value("name").toString();
-    test.input = object.value("input").toString();
-    test.expectedOutput = object.value("expected_output").toString();
+    test.name = decodeSeedText(object.value("name").toString());
+    test.input = decodeSeedText(object.value("input").toString());
+    test.expectedOutput = decodeSeedText(object.value("expected_output").toString());
     test.hidden = object.value("hidden").toBool(false);
     return test;
 }

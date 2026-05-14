@@ -15,6 +15,7 @@
 #include <QLineEdit>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QSignalBlocker>
 #include <QSplitter>
 #include <QTabWidget>
@@ -123,12 +124,16 @@ void MainWindow::buildTopBar(QVBoxLayout* root)
 
     modeCombo_ = new QComboBox(this);
     modeCombo_->addItems({"Learn", "Interview", "Debug", "Speedrun", "Review"});
+    modeCombo_->setMinimumWidth(118);
 
     languageCombo_ = new QComboBox(this);
     languageCombo_->addItems({"C++", "Python"});
+    languageCombo_->setMinimumWidth(86);
 
-    runButton_ = new QPushButton("Run", this);
+    runButton_ = new QPushButton("Run Samples", this);
     submitButton_ = new QPushButton("Submit Attempt", this);
+    runButton_->setToolTip("Compile and run sample tests only.");
+    submitButton_->setToolTip("Run sample and hidden local tests, then save the attempt.");
     timerLabel_ = new QLabel("00:00", this);
     timerLabel_->setMinimumWidth(70);
     timerLabel_->setAlignment(Qt::AlignCenter);
@@ -176,7 +181,7 @@ void MainWindow::selectProblem(const Problem& problem)
         return;
     }
     currentProblem_ = problem;
-    onLanguageChanged();
+    loadStarterForLanguage(languageCombo_->currentText());
     hintLevel_ = 0;
     runCount_ = 0;
     tutorPanel_->setHintLevel(hintLevel_);
@@ -217,6 +222,8 @@ void MainWindow::runCurrentCode(bool includeHiddenTests)
     }
 
     ++runCount_;
+    runButton_->setEnabled(false);
+    submitButton_->setEnabled(false);
     outputPanel_->showMessage(includeHiddenTests ? "Running sample and hidden tests..." : "Running sample tests...");
     QApplication::processEvents();
 
@@ -227,6 +234,8 @@ void MainWindow::runCurrentCode(bool includeHiddenTests)
         : cppRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, includeHiddenTests);
 
     outputPanel_->showExecutionResult(result);
+    runButton_->setEnabled(true);
+    submitButton_->setEnabled(true);
 }
 
 void MainWindow::submitAttempt()
@@ -236,6 +245,8 @@ void MainWindow::submitAttempt()
     }
 
     ++runCount_;
+    runButton_->setEnabled(false);
+    submitButton_->setEnabled(false);
     outputPanel_->showMessage("Submitting attempt against local hidden tests...");
     QApplication::processEvents();
 
@@ -245,6 +256,8 @@ void MainWindow::submitAttempt()
         ? pythonRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, true)
         : cppRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, true);
     outputPanel_->showExecutionResult(result);
+    runButton_->setEnabled(true);
+    submitButton_->setEnabled(true);
 
     bool ok = false;
     const QString timeGuess = QInputDialog::getText(this, "Big O", "Your time complexity:", QLineEdit::Normal, "", &ok);
@@ -300,6 +313,35 @@ void MainWindow::onLanguageChanged()
     }
 
     const QString language = languageCombo_->currentText();
+    if (!codeEditor_->toPlainText().trimmed().isEmpty() && !editorMatchesStarter(language)) {
+        QMessageBox dialog(this);
+        dialog.setWindowTitle("Replace editor contents?");
+        dialog.setText("Switching languages will replace the current editor contents with starter code.");
+        QPushButton* replaceButton = dialog.addButton("Replace", QMessageBox::AcceptRole);
+        dialog.addButton(QMessageBox::Cancel);
+        dialog.setDefaultButton(QMessageBox::Cancel);
+        dialog.exec();
+
+        if (dialog.clickedButton() != replaceButton) {
+            QSignalBlocker blocker(languageCombo_);
+            languageCombo_->setCurrentText(codeEditor_->language());
+            return;
+        }
+    }
+
+    loadStarterForLanguage(language);
+}
+
+bool MainWindow::editorMatchesStarter(const QString& language) const
+{
+    const QString current = codeEditor_->toPlainText().trimmed();
+    return current == currentProblem_.cppStarterCode.trimmed()
+        || current == currentProblem_.pythonStarterCode.trimmed()
+        || current == (language == "Python" ? currentProblem_.pythonStarterCode.trimmed() : currentProblem_.cppStarterCode.trimmed());
+}
+
+void MainWindow::loadStarterForLanguage(const QString& language)
+{
     codeEditor_->setLanguage(language);
     codeEditor_->setPlainText(language == "Python" ? currentProblem_.pythonStarterCode : currentProblem_.cppStarterCode);
 }

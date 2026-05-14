@@ -37,11 +37,19 @@ QJsonArray testsToJson(const QVector<TestCase>& tests)
     return array;
 }
 
+QString decodeStoredText(QString value)
+{
+    value.replace("\\r\\n", "\n");
+    value.replace("\\n", "\n");
+    value.replace("\\t", "\t");
+    return value;
+}
+
 QStringList stringsFromJson(const QString& json)
 {
     QStringList values;
     for (const QJsonValue& value : parseArray(json)) {
-        values.append(value.toString());
+        values.append(decodeStoredText(value.toString()));
     }
     return values;
 }
@@ -63,15 +71,6 @@ ProblemRepository::ProblemRepository(Database& database)
 
 bool ProblemRepository::seedIfEmpty()
 {
-    QSqlQuery countQuery(database_.connection());
-    if (!countQuery.exec("SELECT COUNT(*) FROM problems") || !countQuery.next()) {
-        return false;
-    }
-
-    if (countQuery.value(0).toInt() > 0) {
-        return true;
-    }
-
     QFile seedFile(":/data/seed_problems.json");
     if (!seedFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         return false;
@@ -99,20 +98,20 @@ QVector<Problem> ProblemRepository::allProblems() const
 
     while (query.next()) {
         Problem problem;
-        problem.id = query.value(0).toString();
-        problem.title = query.value(1).toString();
-        problem.difficulty = query.value(2).toString();
+        problem.id = decodeStoredText(query.value(0).toString());
+        problem.title = decodeStoredText(query.value(1).toString());
+        problem.difficulty = decodeStoredText(query.value(2).toString());
         problem.tags = stringsFromJson(query.value(3).toString());
-        problem.statement = query.value(4).toString();
+        problem.statement = decodeStoredText(query.value(4).toString());
         problem.examples = stringsFromJson(query.value(5).toString());
         problem.constraints = stringsFromJson(query.value(6).toString());
-        problem.cppStarterCode = query.value(7).toString();
-        problem.pythonStarterCode = query.value(8).toString();
+        problem.cppStarterCode = decodeStoredText(query.value(7).toString());
+        problem.pythonStarterCode = decodeStoredText(query.value(8).toString());
         problem.sampleTests = testsFromJson(query.value(9).toString());
         problem.hiddenTests = testsFromJson(query.value(10).toString());
-        problem.expectedTimeComplexity = query.value(11).toString();
-        problem.expectedSpaceComplexity = query.value(12).toString();
-        problem.primaryPattern = query.value(13).toString();
+        problem.expectedTimeComplexity = decodeStoredText(query.value(11).toString());
+        problem.expectedSpaceComplexity = decodeStoredText(query.value(12).toString());
+        problem.primaryPattern = decodeStoredText(query.value(13).toString());
         problem.teachingNotes = stringsFromJson(query.value(14).toString());
         problems.append(problem);
     }
@@ -136,7 +135,22 @@ bool ProblemRepository::saveProblem(const Problem& problem)
     query.prepare("INSERT INTO problems(id, title, difficulty, tags_json, statement, examples_json, constraints_json, "
                   "cpp_starter_code, python_starter_code, sample_tests_json, hidden_tests_json, "
                   "expected_time_complexity, expected_space_complexity, primary_pattern, teaching_notes_json) "
-                  "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                  "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                  "ON CONFLICT(id) DO UPDATE SET "
+                  "title = excluded.title, "
+                  "difficulty = excluded.difficulty, "
+                  "tags_json = excluded.tags_json, "
+                  "statement = excluded.statement, "
+                  "examples_json = excluded.examples_json, "
+                  "constraints_json = excluded.constraints_json, "
+                  "cpp_starter_code = excluded.cpp_starter_code, "
+                  "python_starter_code = excluded.python_starter_code, "
+                  "sample_tests_json = excluded.sample_tests_json, "
+                  "hidden_tests_json = excluded.hidden_tests_json, "
+                  "expected_time_complexity = excluded.expected_time_complexity, "
+                  "expected_space_complexity = excluded.expected_space_complexity, "
+                  "primary_pattern = excluded.primary_pattern, "
+                  "teaching_notes_json = excluded.teaching_notes_json");
     query.addBindValue(problem.id);
     query.addBindValue(problem.title);
     query.addBindValue(problem.difficulty);

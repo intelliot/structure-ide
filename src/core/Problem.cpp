@@ -4,11 +4,19 @@
 #include <QJsonValue>
 
 namespace {
+QString decodeSeedText(QString value)
+{
+    value.replace("\\r\\n", "\n");
+    value.replace("\\n", "\n");
+    value.replace("\\t", "\t");
+    return value;
+}
+
 QStringList stringListFromJson(const QJsonArray& array)
 {
     QStringList values;
     for (const QJsonValue& value : array) {
-        values.append(value.toString());
+        values.append(decodeSeedText(value.toString()));
     }
     return values;
 }
@@ -44,20 +52,20 @@ QJsonArray testsToJson(const QVector<TestCase>& tests)
 Problem Problem::fromJson(const QJsonObject& object)
 {
     Problem problem;
-    problem.id = object.value("id").toString();
-    problem.title = object.value("title").toString();
-    problem.difficulty = object.value("difficulty").toString();
+    problem.id = decodeSeedText(object.value("id").toString());
+    problem.title = decodeSeedText(object.value("title").toString());
+    problem.difficulty = decodeSeedText(object.value("difficulty").toString());
     problem.tags = stringListFromJson(object.value("tags").toArray());
-    problem.statement = object.value("statement").toString();
+    problem.statement = decodeSeedText(object.value("statement").toString());
     problem.examples = stringListFromJson(object.value("examples").toArray());
     problem.constraints = stringListFromJson(object.value("constraints").toArray());
-    problem.cppStarterCode = object.value("cpp_starter_code").toString();
-    problem.pythonStarterCode = object.value("python_starter_code").toString();
+    problem.cppStarterCode = decodeSeedText(object.value("cpp_starter_code").toString());
+    problem.pythonStarterCode = decodeSeedText(object.value("python_starter_code").toString());
     problem.sampleTests = testsFromJson(object.value("sample_tests").toArray());
     problem.hiddenTests = testsFromJson(object.value("hidden_tests").toArray());
-    problem.expectedTimeComplexity = object.value("expected_time_complexity").toString();
-    problem.expectedSpaceComplexity = object.value("expected_space_complexity").toString();
-    problem.primaryPattern = object.value("primary_pattern").toString();
+    problem.expectedTimeComplexity = decodeSeedText(object.value("expected_time_complexity").toString());
+    problem.expectedSpaceComplexity = decodeSeedText(object.value("expected_space_complexity").toString());
+    problem.primaryPattern = decodeSeedText(object.value("primary_pattern").toString());
     problem.teachingNotes = stringListFromJson(object.value("teaching_notes").toArray());
     return problem;
 }

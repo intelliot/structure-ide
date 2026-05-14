@@ -42,6 +42,8 @@ private:
     void submitAttempt();
     void openSettings();
     void onLanguageChanged();
+    bool editorMatchesStarter(const QString& language) const;
+    void loadStarterForLanguage(const QString& language);
     ExecutionConfig executionConfig() const;
     LLMSettings llmSettings() const;
 
