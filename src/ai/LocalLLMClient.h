@@ -6,9 +6,9 @@
 #include <QStringList>
 
 struct LLMSettings {
-    QString endpointUrl = "http://localhost:8080/v1/chat/completions";
-    QString modelName = "gemma-4";
-    double temperature = 0.3;
+    QString endpointUrl = "http://127.0.0.1:11434/v1/chat/completions";
+    QString modelName = "gemma4:e4b";
+    double temperature = 1.0;
     int maxTokens = 700;
     int timeoutMs = 20000;
 };

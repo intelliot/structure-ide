@@ -73,6 +73,13 @@ add_executable(Structure MACOSX_BUNDLE
 target_include_directories(Structure PRIVATE src)
 target_link_libraries(Structure PRIVATE Qt6::Widgets Qt6::Network Qt6::Sql)
 
+add_custom_target(setup-local-llm
+    COMMAND ${CMAKE_SOURCE_DIR}/scripts/setup-gemma4-local.sh
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    COMMENT "Install/start Ollama and pull the selected Gemma 4 local model"
+    VERBATIM
+)
+
 set_target_properties(Structure PROPERTIES
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_BUNDLE_NAME "Structure"

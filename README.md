@@ -16,6 +16,7 @@ The primary goal is not to give answers. The primary goal is to help you become 
 - Mode selector for Learn, Interview, Debug, Speedrun, and Review
 - Progressive hint ladder with dependency tracking
 - Local OpenAI-compatible LLM chat endpoint integration
+- One-command local Gemma 4 setup through Ollama
 - Review card generation after each submitted attempt
 - Basic progress dashboard and interview readiness estimate
 
@@ -67,6 +68,53 @@ If you prefer launching the executable directly:
 ./build/Structure.app/Contents/MacOS/Structure
 ```
 
+## Local Gemma 4
+
+Structure defaults to Gemma 4 through Ollama at:
+
+```text
+http://127.0.0.1:11434/v1/chat/completions
+```
+
+The one-command setup installs Ollama if needed, starts the local server, chooses a performant Gemma 4 model for the machine, pulls it, warms it, and updates any existing Structure SQLite settings.
+
+```bash
+scripts/setup-gemma4-local.sh
+```
+
+You can also run it through CMake:
+
+```bash
+cmake --build build --target setup-local-llm
+```
+
+Default model selection:
+
+- `balanced` profile: `gemma4:e4b` on machines with at least 24 GiB RAM, otherwise `gemma4:e2b`
+- `speed` profile: favors the smaller edge models
+- `quality` profile: uses `gemma4:26b` on machines with at least 48 GiB RAM
+
+Override the model or profile:
+
+```bash
+STRUCTURE_GEMMA4_MODEL=gemma4:26b scripts/setup-gemma4-local.sh
+STRUCTURE_MODEL_PROFILE=speed scripts/setup-gemma4-local.sh
+```
+
+Start the local server without pulling a model:
+
+```bash
+scripts/run-gemma4-local.sh
+```
+
+Check local model latency:
+
+```bash
+scripts/check-gemma4-local.sh
+```
+
+The scripts use Ollama on macOS because Ollama supports Apple M-series CPU/GPU execution and exposes an OpenAI-compatible `/v1/chat/completions` endpoint. For this app, that gives the simplest fast local path while preserving the existing local-first HTTP client.
+
 ## Local LLM Server
 
 Structure expects a local OpenAI-compatible chat endpoint.
@@ -74,10 +122,10 @@ Structure expects a local OpenAI-compatible chat endpoint.
 Example endpoint:
 
 ```text
-http://localhost:8080/v1/chat/completions
+http://127.0.0.1:11434/v1/chat/completions
 ```
 
-You may run a local model using llama.cpp, llama-cpp-python, Ollama, or another compatible server. Configure the endpoint and model name in Settings. The default model name is `gemma-4`, and the default endpoint is `http://localhost:8080/v1/chat/completions`.
+You may run a local model using Ollama, llama.cpp, llama-cpp-python, MLX-backed tools, or another compatible server. Configure the endpoint and model name in Settings. The default model name is `gemma4:e4b`, and the default endpoint is `http://127.0.0.1:11434/v1/chat/completions`.
 
 Example llama.cpp-style server shape:
 

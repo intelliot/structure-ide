@@ -316,9 +316,9 @@ ExecutionConfig MainWindow::executionConfig() const
 LLMSettings MainWindow::llmSettings() const
 {
     LLMSettings settings;
-    settings.endpointUrl = database_.setting("llm_endpoint", "http://localhost:8080/v1/chat/completions");
-    settings.modelName = database_.setting("llm_model", "gemma-4");
-    settings.temperature = database_.setting("llm_temperature", "0.3").toDouble();
+    settings.endpointUrl = database_.setting("llm_endpoint", "http://127.0.0.1:11434/v1/chat/completions");
+    settings.modelName = database_.setting("llm_model", "gemma4:e4b");
+    settings.temperature = database_.setting("llm_temperature", "1.0").toDouble();
     settings.maxTokens = database_.setting("llm_max_tokens", "700").toInt();
     return settings;
 }

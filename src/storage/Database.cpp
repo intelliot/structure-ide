@@ -113,9 +113,20 @@ bool Database::ensureSchema()
         }
     }
 
-    setSetting("llm_endpoint", setting("llm_endpoint", "http://localhost:8080/v1/chat/completions"));
-    setSetting("llm_model", setting("llm_model", "gemma-4"));
-    setSetting("llm_temperature", setting("llm_temperature", "0.3"));
+    const QString oldDefaultEndpoint = "http://localhost:8080/v1/chat/completions";
+    const QString oldOllamaEndpoint = "http://localhost:11434/v1/chat/completions";
+    const QString ollamaEndpoint = "http://127.0.0.1:11434/v1/chat/completions";
+    const QString currentEndpoint = setting("llm_endpoint");
+    setSetting("llm_endpoint", currentEndpoint.isEmpty() || currentEndpoint == oldDefaultEndpoint || currentEndpoint == oldOllamaEndpoint
+        ? ollamaEndpoint
+        : currentEndpoint);
+
+    const QString currentModel = setting("llm_model");
+    setSetting("llm_model", currentModel.isEmpty() || currentModel == "gemma-4"
+        ? QStringLiteral("gemma4:e4b")
+        : currentModel);
+
+    setSetting("llm_temperature", setting("llm_temperature", "1.0"));
     setSetting("llm_max_tokens", setting("llm_max_tokens", "700"));
     setSetting("cpp_standard", setting("cpp_standard", "c++17"));
     setSetting("compiler_path", setting("compiler_path", "clang++"));

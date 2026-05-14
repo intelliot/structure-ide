@@ -1,4 +1,5 @@
 build/
+.structure/
 cmake-build-*/
 *.user
 *.sqlite

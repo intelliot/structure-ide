@@ -66,8 +66,8 @@ SettingsDialog::SettingsDialog(Database& database, QWidget* parent)
 
 void SettingsDialog::load()
 {
-    endpoint_->setText(database_.setting("llm_endpoint", "http://localhost:8080/v1/chat/completions"));
-    model_->setText(database_.setting("llm_model", "gemma-4"));
+    endpoint_->setText(database_.setting("llm_endpoint", "http://127.0.0.1:11434/v1/chat/completions"));
+    model_->setText(database_.setting("llm_model", "gemma4:e4b"));
     compiler_->setText(database_.setting("compiler_path", "clang++"));
     python_->setText(database_.setting("python_path", "python3"));
     cppStandard_->setCurrentText(database_.setting("cpp_standard", "c++17"));
