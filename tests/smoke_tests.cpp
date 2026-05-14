@@ -120,23 +120,64 @@ void testProblemJsonDecoding()
     require(problem.sampleTests.first().input.contains('\n'), "Sample test input did not decode escaped newline");
 }
 
-Problem loadTwoSum(Database& database)
+QVector<Problem> loadProblems(Database& database)
 {
     ProblemRepository repository(database);
     require(repository.seedIfEmpty(), "Could not seed built-in problems");
 
     const QVector<Problem> problems = repository.allProblems();
     require(problems.size() >= 40, "Expected at least 40 built-in problems");
+    return problems;
+}
 
-    const Problem twoSum = repository.problemById("two-sum");
-    require(!twoSum.id.isEmpty(), "Could not load two-sum problem");
+Problem findProblem(const QVector<Problem>& problems, const QString& id)
+{
+    for (const Problem& problem : problems) {
+        if (problem.id == id) {
+            return problem;
+        }
+    }
+    return {};
+}
+
+void testSeededProblemFormatting(const Problem& twoSum)
+{
     require(twoSum.examples.first().contains('\n'), "Seeded example did not contain a real newline");
     require(!twoSum.examples.first().contains(QStringLiteral("\\n")), "Seeded example contains literal backslash-n");
     require(twoSum.cppStarterCode.contains('\n'), "Seeded C++ starter did not contain a real newline");
     require(!twoSum.cppStarterCode.contains(QStringLiteral("\\n")), "Seeded C++ starter contains literal backslash-n");
     require(twoSum.sampleTests.first().input.contains('\n'), "Seeded sample input did not contain a real newline");
     require(!twoSum.sampleTests.first().input.contains(QStringLiteral("\\n")), "Seeded sample input contains literal backslash-n");
-    return twoSum;
+}
+
+void testStarterCodeSyntax(const QVector<Problem>& problems)
+{
+    ExecutionConfig cppConfig;
+    cppConfig.compilerPath = qEnvironmentVariable("CXX", "clang++");
+    cppConfig.compileTimeoutMs = 10000;
+    cppConfig.runTimeoutMs = 1000;
+
+    ExecutionConfig pythonConfig;
+    pythonConfig.pythonPath = qEnvironmentVariable("PYTHON", "python3");
+    pythonConfig.runTimeoutMs = 1000;
+
+    CppRunner cppRunner;
+    PythonRunner pythonRunner;
+
+    for (const Problem& problem : problems) {
+        if (!problem.cppStarterCode.trimmed().isEmpty()) {
+            const ExecutionResult cpp = cppRunner.run(problem.cppStarterCode, problem, cppConfig, false);
+            require(cpp.compiled, "C++ starter did not compile for " + problem.title + ":\n" + cpp.compilerStderr);
+            require(cpp.ran, "C++ starter executable did not run for " + problem.title);
+        }
+
+        if (!problem.pythonStarterCode.trimmed().isEmpty()) {
+            const ExecutionResult python = pythonRunner.run(problem.pythonStarterCode, problem, pythonConfig, false);
+            require(python.ran, "Python starter did not run for " + problem.title);
+            require(python.runtimeStderr.trimmed().isEmpty(),
+                    "Python starter produced stderr for " + problem.title + ":\n" + python.runtimeStderr);
+        }
+    }
 }
 
 void testPromptAndHintLoading(const Problem& problem)
@@ -283,8 +324,12 @@ int main(int argc, char* argv[])
 
         Database database;
         require(database.open(), "Could not open test database: " + database.lastError());
-        const Problem twoSum = loadTwoSum(database);
+        const QVector<Problem> problems = loadProblems(database);
+        const Problem twoSum = findProblem(problems, "two-sum");
+        require(!twoSum.id.isEmpty(), "Could not load two-sum problem");
 
+        testSeededProblemFormatting(twoSum);
+        testStarterCodeSyntax(problems);
         testPromptAndHintLoading(twoSum);
         testComplexityAndSandbox(twoSum);
         testStorage(database, twoSum);
