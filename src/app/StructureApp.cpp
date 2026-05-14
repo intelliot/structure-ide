@@ -109,6 +109,16 @@ void StructureApp::applyDefaultStyle()
             background: #27313d;
             border-color: #758397;
         }
+        QPushButton#HintAction {
+            background: #202832;
+            border-color: #526071;
+            color: #f1f5f9;
+            font-weight: 700;
+            min-width: 78px;
+        }
+        QPushButton#CompactAction {
+            min-width: 64px;
+        }
         QToolButton#SettingsAction {
             min-width: 84px;
         }

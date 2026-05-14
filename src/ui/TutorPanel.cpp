@@ -46,10 +46,11 @@ TutorPanel::TutorPanel(QWidget* parent)
 
     auto* row = new QHBoxLayout();
     input_ = new QLineEdit(this);
-    input_->setPlaceholderText("Ask for feedback, not the answer...");
+    input_->setPlaceholderText("Ask feedback...");
     auto* send = new QPushButton("Send", this);
     hintButton_ = new QPushButton("Hint 0", this);
-    hintButton_->setObjectName("SecondaryAction");
+    hintButton_->setObjectName("HintAction");
+    send->setObjectName("CompactAction");
     row->addWidget(input_, 1);
     row->addWidget(hintButton_);
     row->addWidget(send);
