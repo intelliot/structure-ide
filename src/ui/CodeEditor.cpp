@@ -140,7 +140,7 @@ CodeEditor::CodeEditor(QWidget* parent)
     setTabStopDistance(QFontMetricsF(font).horizontalAdvance(' ') * 4);
     setFrameShape(QFrame::NoFrame);
     setLineWrapMode(QPlainTextEdit::NoWrap);
-    setStyleSheet("QPlainTextEdit { background: #0b0f14; border: 1px solid #2a3039; color: #e8ecf1; padding: 4px; }");
+    setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 1px solid #2a3039; border-radius: 8px; color: #e8ecf1; padding: 6px; selection-background-color: #005f3b; }");
 
     completer_ = new QCompleter(this);
     completer_->setWidget(this);

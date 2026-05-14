@@ -22,7 +22,7 @@ TestOutputPanel::TestOutputPanel(QWidget* parent)
     output_->setReadOnly(true);
     output_->setFrameShape(QFrame::NoFrame);
     output_->setLineWrapMode(QPlainTextEdit::NoWrap);
-    output_->setStyleSheet("QPlainTextEdit { background: #0e1116; border: 1px solid #2a3039; color: #e8ecf1; font-family: 'SF Mono', Menlo, monospace; padding: 8px; }");
+    output_->setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 1px solid #2a3039; border-radius: 8px; color: #e8ecf1; font-family: 'SF Mono', Menlo, monospace; padding: 10px; selection-background-color: #005f3b; }");
     layout->addWidget(output_, 1);
 }
 

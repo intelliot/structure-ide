@@ -62,9 +62,11 @@ void MainWindow::buildUi()
     buildTopBar(root);
 
     auto* mainSplitter = new QSplitter(Qt::Horizontal, central);
+    mainSplitter->setHandleWidth(5);
     problemPanel_ = new ProblemPanel(mainSplitter);
 
     auto* centerSplitter = new QSplitter(Qt::Vertical, mainSplitter);
+    centerSplitter->setHandleWidth(5);
     codeEditor_ = new CodeEditor(centerSplitter);
     outputPanel_ = new TestOutputPanel(centerSplitter);
     centerSplitter->addWidget(codeEditor_);
@@ -115,44 +117,54 @@ void MainWindow::buildUi()
 
 void MainWindow::buildTopBar(QVBoxLayout* root)
 {
-    auto* top = new QHBoxLayout();
+    auto* topBar = new QWidget(this);
+    topBar->setObjectName("TopBar");
+    auto* top = new QHBoxLayout(topBar);
+    top->setContentsMargins(12, 10, 12, 10);
+    top->setSpacing(10);
+
     auto* name = new QLabel("Structure", this);
+    name->setObjectName("AppTitle");
     QFont titleFont = name->font();
-    titleFont.setPointSize(18);
+    titleFont.setPointSize(19);
     titleFont.setBold(true);
     name->setFont(titleFont);
 
     modeCombo_ = new QComboBox(this);
     modeCombo_->addItems({"Learn", "Interview", "Debug", "Speedrun", "Review"});
-    modeCombo_->setMinimumWidth(118);
+    modeCombo_->setMinimumWidth(132);
 
     languageCombo_ = new QComboBox(this);
     languageCombo_->addItems({"C++", "Python"});
-    languageCombo_->setMinimumWidth(86);
+    languageCombo_->setMinimumWidth(98);
 
-    runButton_ = new QPushButton("Run Samples", this);
-    submitButton_ = new QPushButton("Submit Attempt", this);
-    runButton_->setToolTip("Compile and run sample tests only.");
+    runButton_ = new QPushButton("Run Code", this);
+    submitButton_ = new QPushButton("Submit Code", this);
+    runButton_->setObjectName("SecondaryAction");
+    submitButton_->setObjectName("PrimaryAction");
+    runButton_->setToolTip("Compile and run sample tests.");
     submitButton_->setToolTip("Run sample and hidden local tests, then save the attempt.");
     timerLabel_ = new QLabel("00:00", this);
-    timerLabel_->setMinimumWidth(70);
+    timerLabel_->setMinimumWidth(78);
     timerLabel_->setAlignment(Qt::AlignCenter);
-    timerLabel_->setStyleSheet("font-family: 'SF Mono', Menlo, monospace; color: #c9d4e2;");
+    timerLabel_->setStyleSheet("font-family: 'SF Mono', Menlo, monospace; color: #d5dee8; font-weight: 700; background: #0e1319; border: 1px solid #2a3039; border-radius: 7px; padding: 7px 10px;");
 
     auto* settingsButton = new QToolButton(this);
     settingsButton->setText("Settings");
+    settingsButton->setObjectName("SettingsAction");
     connect(settingsButton, &QToolButton::clicked, this, &MainWindow::openSettings);
 
     top->addWidget(name);
-    top->addSpacing(12);
+    top->addSpacing(8);
     top->addWidget(modeCombo_);
     top->addWidget(languageCombo_);
+    top->addSpacing(4);
     top->addWidget(runButton_);
     top->addWidget(submitButton_);
     top->addStretch(1);
     top->addWidget(timerLabel_);
     top->addWidget(settingsButton);
-    root->addLayout(top);
+    root->addWidget(topBar);
 }
 
 void MainWindow::loadSettings()

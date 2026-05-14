@@ -33,13 +33,13 @@ TutorPanel::TutorPanel(QWidget* parent)
     transcript_ = new QTextBrowser(this);
     transcript_->setOpenExternalLinks(false);
     transcript_->setFrameShape(QFrame::NoFrame);
-    transcript_->setStyleSheet("QTextBrowser { background: #10141a; border: 1px solid #2a3039; padding: 10px; }");
+    transcript_->setStyleSheet("QTextBrowser { background: #0f141a; border: 1px solid #2a3039; border-radius: 8px; padding: 12px; }");
     transcript_->document()->setDefaultStyleSheet(R"CSS(
         body { color: #e8ecf1; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; }
-        .assistant, .user { border: 1px solid #29313b; border-radius: 6px; margin: 0 0 10px 0; padding: 9px; }
-        .assistant { background: #131a22; }
-        .user { background: #17202b; }
-        .speaker { color: #9dd6ff; font-weight: 700; margin-bottom: 4px; }
+        .assistant, .user { border: 1px solid #29313b; border-radius: 7px; margin: 0 0 10px 0; padding: 10px; }
+        .assistant { background: #121a22; }
+        .user { background: #14251e; border-color: #24563b; }
+        .speaker { color: #51e192; font-weight: 800; margin-bottom: 4px; }
         .message-text { line-height: 1.38; }
     )CSS");
     layout->addWidget(transcript_, 1);
@@ -49,6 +49,7 @@ TutorPanel::TutorPanel(QWidget* parent)
     input_->setPlaceholderText("Ask for feedback, not the answer...");
     auto* send = new QPushButton("Send", this);
     hintButton_ = new QPushButton("Hint 0", this);
+    hintButton_->setObjectName("SecondaryAction");
     row->addWidget(input_, 1);
     row->addWidget(hintButton_);
     row->addWidget(send);

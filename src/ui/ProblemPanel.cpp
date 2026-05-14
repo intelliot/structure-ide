@@ -34,23 +34,23 @@ ProblemPanel::ProblemPanel(QWidget* parent)
     layout->addWidget(title);
 
     problemSelector_ = new QComboBox(this);
-    problemSelector_->setMinimumHeight(32);
+    problemSelector_->setMinimumHeight(38);
     layout->addWidget(problemSelector_);
 
     details_ = new QTextBrowser(this);
     details_->setOpenExternalLinks(true);
     details_->setFrameShape(QFrame::NoFrame);
-    details_->setStyleSheet("QTextBrowser { background: #10141a; border: 1px solid #2a3039; padding: 12px; }");
+    details_->setStyleSheet("QTextBrowser { background: #0f141a; border: 1px solid #2a3039; border-radius: 8px; padding: 14px; }");
     details_->document()->setDefaultStyleSheet(R"CSS(
         body { color: #e8ecf1; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; }
-        h2 { margin: 0 0 6px 0; font-size: 21px; color: #ffffff; }
-        h3 { margin: 18px 0 7px 0; font-size: 14px; color: #cbd7e6; text-transform: uppercase; letter-spacing: 0.08em; }
+        h2 { margin: 0 0 7px 0; font-size: 22px; color: #ffffff; font-weight: 800; }
+        h3 { margin: 18px 0 7px 0; font-size: 13px; color: #8bf0bd; text-transform: uppercase; letter-spacing: 0.08em; }
         p { margin: 7px 0; line-height: 1.42; }
         ul, ol { margin-top: 6px; margin-bottom: 10px; padding-left: 22px; }
         li { margin-bottom: 4px; }
-        pre { background: #0b0f14; border: 1px solid #29313b; border-radius: 6px; padding: 10px; margin: 8px 0 12px 0; color: #dbe7f3; font-family: "SF Mono", Menlo, monospace; font-size: 12px; white-space: pre-wrap; }
+        pre { background: #0a0f14; border: 1px solid #29313b; border-radius: 7px; padding: 11px; margin: 8px 0 12px 0; color: #dbe7f3; font-family: "SF Mono", Menlo, monospace; font-size: 12px; white-space: pre-wrap; }
         .meta { color: #aeb9c7; }
-        .tag { color: #9dd6ff; }
+        .tag { color: #51e192; font-weight: 700; }
     )CSS");
     layout->addWidget(details_, 1);
 

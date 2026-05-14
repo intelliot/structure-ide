@@ -36,21 +36,34 @@ void StructureApp::applyDefaultStyle()
         QWidget {
             font-size: 13px;
         }
+        QWidget#TopBar {
+            background: #151a21;
+            border: 1px solid #2a3039;
+            border-radius: 8px;
+        }
         QLabel#PanelTitle {
             color: #f4f7fb;
             font-weight: 700;
+            letter-spacing: 0.04em;
         }
-        QComboBox, QPushButton, QToolButton {
+        QLabel#AppTitle {
+            color: #ffffff;
+            font-weight: 800;
+        }
+        QComboBox, QPushButton, QToolButton, QLineEdit {
             background: #222832;
             border: 1px solid #3a4350;
-            border-radius: 5px;
+            border-radius: 7px;
             color: #e8ecf1;
-            min-height: 26px;
-            padding: 4px 10px;
+            min-height: 34px;
+            padding: 6px 12px;
         }
-        QComboBox:hover, QPushButton:hover, QToolButton:hover {
+        QComboBox:hover, QPushButton:hover, QToolButton:hover, QLineEdit:hover {
             border-color: #5b6b80;
             background: #28303b;
+        }
+        QComboBox:focus, QPushButton:focus, QToolButton:focus, QLineEdit:focus {
+            border-color: #00b86b;
         }
         QPushButton:pressed, QToolButton:pressed {
             background: #1b212a;
@@ -68,17 +81,47 @@ void StructureApp::applyDefaultStyle()
             background: #151a21;
             border: 1px solid #3a4350;
             color: #e8ecf1;
-            selection-background-color: #2f5f9f;
+            selection-background-color: #006b42;
+        }
+        QPushButton#PrimaryAction {
+            background: #00b86b;
+            border-color: #00b86b;
+            color: #05140c;
+            font-weight: 800;
+            min-width: 124px;
+        }
+        QPushButton#PrimaryAction:hover {
+            background: #00d17a;
+            border-color: #00d17a;
+        }
+        QPushButton#PrimaryAction:pressed {
+            background: #00a35f;
+            border-color: #00a35f;
+        }
+        QPushButton#SecondaryAction {
+            background: #202832;
+            border-color: #526071;
+            color: #f1f5f9;
+            font-weight: 700;
+            min-width: 108px;
+        }
+        QPushButton#SecondaryAction:hover {
+            background: #27313d;
+            border-color: #758397;
+        }
+        QToolButton#SettingsAction {
+            min-width: 84px;
         }
         QTabWidget::pane {
             border: 1px solid #2a3039;
             top: -1px;
+            background: #10141a;
         }
         QTabBar::tab {
             background: #191f27;
             border: 1px solid #2a3039;
             color: #aeb9c7;
-            padding: 7px 14px;
+            padding: 9px 16px;
         }
         QTabBar::tab:selected {
             background: #222832;
