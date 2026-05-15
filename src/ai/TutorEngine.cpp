@@ -102,6 +102,42 @@ QString TutorEngine::feedback(const Problem& problem,
         return response.content;
     }
 
+    return fallbackFeedback(problem, result);
+}
+
+void TutorEngine::feedbackStream(const Problem& problem,
+                                 const QString& mode,
+                                 const QString& language,
+                                 const QString& code,
+                                 const ExecutionResult& result,
+                                 const std::function<void(const QString&)>& onPartial,
+                                 const std::function<void(const QString&)>& onFinished)
+{
+    const QString runSummary = summarizeResult(result);
+    QVector<ChatMessage> messages = {
+        {"user", PromptBuilder::feedbackContext(problem, code.left(3000), language, runSummary)},
+    };
+
+    client_.sendChatStream(PromptBuilder::systemPromptForMode(mode),
+                           messages,
+                           onPartial,
+                           [problem, result, onPartial, onFinished](const ChatResponse& response) {
+                               QString finalText = response.content;
+                               if (!response.ok) {
+                                   finalText = fallbackFeedback(problem, result)
+                                       + "\n\nLocal LLM note: " + response.error;
+                                   if (onPartial) {
+                                       onPartial(finalText);
+                                   }
+                               }
+                               if (onFinished) {
+                                   onFinished(finalText);
+                               }
+                           });
+}
+
+QString TutorEngine::fallbackFeedback(const Problem& problem, const ExecutionResult& result)
+{
     if (!result.compiled) {
         return "Compiler focus: read the first compiler error first, then fix that one before chasing follow-on errors.\n\n" + Sandbox::preview(result.compilerStderr);
     }

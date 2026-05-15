@@ -309,8 +309,6 @@ void MainWindow::submitAttempt()
         ? pythonRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, true)
         : cppRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, true);
     outputPanel_->showExecutionResult(result);
-    runButton_->setEnabled(true);
-    submitButton_->setEnabled(true);
 
     bool ok = false;
     const QString timeGuess = QInputDialog::getText(this, "Big O", "Your time complexity:", QLineEdit::Normal, "", &ok);
@@ -322,9 +320,6 @@ void MainWindow::submitAttempt()
     }
 
     const ComplexityReport complexity = ComplexityAnalyzer::analyze(currentProblem_, timeGuess, spaceGuess);
-    const QString feedback = tutorEngine_.feedback(currentProblem_, modeCombo_->currentText(), language, codeEditor_->toPlainText(), result)
-        + "\n\nBig O: " + complexity.feedback;
-
     Attempt attempt;
     attempt.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
     attempt.problemId = currentProblem_.id;
@@ -338,16 +333,47 @@ void MainWindow::submitAttempt()
     attempt.passedHiddenTests = result.passed;
     attempt.userTimeComplexity = timeGuess;
     attempt.userSpaceComplexity = spaceGuess;
-    attempt.aiFeedback = feedback;
     attempt.createdAt = QDateTime::currentDateTimeUtc();
-    attemptRepository_->save(attempt);
 
-    for (const ReviewCard& card : reviewRepository_->generateCards(currentProblem_, attempt)) {
-        reviewRepository_->save(card);
-    }
+    tutorBusy_ = true;
+    const int requestId = ++tutorRequestId_;
+    tutorPanel_->beginAssistantStream();
+    tutorPanel_->setBusy(true);
+    QApplication::processEvents();
 
-    tutorPanel_->appendAssistant(feedback);
-    updateDashboard();
+    const Problem problem = currentProblem_;
+    const QString mode = modeCombo_->currentText();
+    const QString code = codeEditor_->toPlainText();
+    tutorEngine_.feedbackStream(problem,
+                                mode,
+                                language,
+                                code,
+                                result,
+                                [this, requestId](const QString& partial) {
+                                    if (requestId != tutorRequestId_) {
+                                        return;
+                                    }
+                                    tutorPanel_->updateAssistantStream(partial);
+                                },
+                                [this, requestId, attempt, problem, complexity](const QString& finalText) mutable {
+                                    if (requestId != tutorRequestId_) {
+                                        return;
+                                    }
+                                    const QString feedback = finalText + "\n\nBig O: " + complexity.feedback;
+                                    tutorPanel_->finishAssistantStream(feedback);
+
+                                    attempt.aiFeedback = feedback;
+                                    attemptRepository_->save(attempt);
+                                    for (const ReviewCard& card : reviewRepository_->generateCards(problem, attempt)) {
+                                        reviewRepository_->save(card);
+                                    }
+
+                                    updateDashboard();
+                                    runButton_->setEnabled(true);
+                                    submitButton_->setEnabled(true);
+                                    tutorPanel_->setBusy(false);
+                                    tutorBusy_ = false;
+                                });
 }
 
 void MainWindow::openSettings()

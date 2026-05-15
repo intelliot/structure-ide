@@ -217,6 +217,10 @@ void testPromptAndHintLoading(const Problem& problem)
             "Learn system prompt did not load from resources");
     require(PromptBuilder::problemContext(problem, "Interview", 2).contains(problem.title),
             "Problem context omitted problem title");
+    const QString feedbackContext = PromptBuilder::feedbackContext(problem, "int main() {}", "C++", "Failed hidden test");
+    require(feedbackContext.contains(problem.statement), "Feedback context omitted problem statement");
+    require(feedbackContext.contains("stdin/stdout"), "Feedback context did not clarify local input format");
+    require(feedbackContext.contains("Do not criticize"), "Feedback context did not guard against LeetCode format confusion");
     require(HintLadder::hintFor(problem, "Interview", 6).contains("high dependency"),
             "Interview full-solution hint did not warn about dependency");
 }

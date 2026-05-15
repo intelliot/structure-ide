@@ -57,6 +57,14 @@ QString PromptBuilder::feedbackContext(const Problem& problem,
     QString context;
     QTextStream stream(&context);
     stream << "Review this " << language << " attempt for " << problem.title << ".\n";
+    stream << "Important: Structure runs local stdin/stdout practice problems. The problem statement and examples below are authoritative, even when they differ from the standard LeetCode function signature. Do not criticize the user for following this input format.\n\n";
+    stream << "Statement:\n" << problem.statement << "\n\n";
+    if (!problem.examples.isEmpty()) {
+        stream << "Examples:\n- " << problem.examples.join("\n- ") << "\n\n";
+    }
+    if (!problem.constraints.isEmpty()) {
+        stream << "Constraints:\n- " << problem.constraints.join("\n- ") << "\n\n";
+    }
     stream << "Expected complexity: " << problem.expectedTimeComplexity << " time, "
            << problem.expectedSpaceComplexity << " space.\n";
     stream << "Run summary:\n" << runSummary << "\n\n";
