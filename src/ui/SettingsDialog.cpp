@@ -22,10 +22,10 @@ SettingsDialog::SettingsDialog(Database& database, QWidget* parent)
     llmTemperature_->setSingleStep(0.1);
     llmTemperature_->setDecimals(1);
     llmMaxTokens_ = new QSpinBox(this);
-    llmMaxTokens_->setRange(64, 4096);
+    llmMaxTokens_->setRange(64, 512);
     llmMaxTokens_->setSingleStep(64);
     llmTimeoutSeconds_ = new QSpinBox(this);
-    llmTimeoutSeconds_->setRange(10, 300);
+    llmTimeoutSeconds_->setRange(3, 10);
     llmTimeoutSeconds_->setSuffix(" sec");
     llmKeepAlive_ = new QLineEdit(this);
     warmupOnStart_ = new QCheckBox("Warm local model when Structure opens", this);
@@ -84,10 +84,10 @@ SettingsDialog::SettingsDialog(Database& database, QWidget* parent)
 void SettingsDialog::load()
 {
     endpoint_->setText(database_.setting("llm_endpoint", "http://127.0.0.1:11434/v1/chat/completions"));
-    model_->setText(database_.setting("llm_model", "gemma4:e4b"));
-    llmTemperature_->setValue(database_.setting("llm_temperature", "0.4").toDouble());
-    llmMaxTokens_->setValue(database_.setting("llm_max_tokens", "512").toInt());
-    llmTimeoutSeconds_->setValue(database_.setting("llm_timeout_ms", "120000").toInt() / 1000);
+    model_->setText(database_.setting("llm_model", "gemma4:e2b"));
+    llmTemperature_->setValue(database_.setting("llm_temperature", "0.2").toDouble());
+    llmMaxTokens_->setValue(database_.setting("llm_max_tokens", "256").toInt());
+    llmTimeoutSeconds_->setValue(database_.setting("llm_timeout_ms", "10000").toInt() / 1000);
     llmKeepAlive_->setText(database_.setting("llm_keep_alive", "1h"));
     warmupOnStart_->setChecked(database_.setting("llm_warmup_on_start", "true") == "true");
     compiler_->setText(database_.setting("compiler_path", "clang++"));

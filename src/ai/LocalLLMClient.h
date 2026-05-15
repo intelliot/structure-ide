@@ -7,10 +7,10 @@
 
 struct LLMSettings {
     QString endpointUrl = "http://127.0.0.1:11434/v1/chat/completions";
-    QString modelName = "gemma4:e4b";
-    double temperature = 0.4;
-    int maxTokens = 512;
-    int timeoutMs = 120000;
+    QString modelName = "gemma4:e2b";
+    double temperature = 0.2;
+    int maxTokens = 256;
+    int timeoutMs = 10000;
     QString keepAlive = "1h";
     bool warmupOnStart = true;
 };

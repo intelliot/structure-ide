@@ -45,7 +45,7 @@ QString PromptBuilder::problemContext(const Problem& problem, const QString& mod
     stream << "Current hint level unlocked: " << hintLevel << "\n\n";
     stream << "Statement:\n" << problem.statement << "\n\n";
     stream << "Constraints:\n- " << problem.constraints.join("\n- ") << "\n\n";
-    stream << "Rules for your response: do not provide a full solution unless the user explicitly unlocks it or has made a serious attempt. Prefer questions and targeted hints.";
+    stream << "Rules: respond in 4 concise bullets or fewer. Do not provide a full solution unless explicitly unlocked or after a serious attempt. Prefer questions and targeted hints.";
     return context;
 }
 
@@ -61,6 +61,6 @@ QString PromptBuilder::feedbackContext(const Problem& problem,
            << problem.expectedSpaceComplexity << " space.\n";
     stream << "Run summary:\n" << runSummary << "\n\n";
     stream << "User code:\n```" << language.toLower() << "\n" << code << "\n```\n";
-    stream << "Give concise feedback on correctness, bug category, edge cases, Big O, and C++ idioms where relevant. Avoid rewriting the full solution unless it is already solved.";
+    stream << "Give concise feedback in 5 bullets or fewer on correctness, bug category, edge cases, Big O, and C++ idioms where relevant. Avoid rewriting the full solution unless it is already solved.";
     return context;
 }

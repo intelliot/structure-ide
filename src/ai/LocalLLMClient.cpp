@@ -11,7 +11,7 @@
 #include <algorithm>
 
 namespace {
-QUrl ollamaGenerateUrl(const QString& endpointUrl)
+QUrl ollamaNativeUrl(const QString& endpointUrl, const QString& path)
 {
     QUrl url(endpointUrl);
     if (!url.isValid()) {
@@ -19,7 +19,7 @@ QUrl ollamaGenerateUrl(const QString& endpointUrl)
     }
 
     if (url.port() == 11434) {
-        url.setPath("/api/generate");
+        url.setPath(path);
         url.setQuery({});
         return url;
     }
@@ -61,16 +61,21 @@ void LocalLLMClient::warmup()
         return;
     }
 
-    const QUrl nativeOllamaUrl = ollamaGenerateUrl(settings_.endpointUrl);
+    const QUrl nativeOllamaUrl = ollamaNativeUrl(settings_.endpointUrl, "/api/chat");
     if (nativeOllamaUrl.isValid()) {
         postAndForget(network_, nativeOllamaUrl, QJsonObject{
             {"model", settings_.modelName},
-            {"prompt", "Reply with: ready"},
+            {"messages", QJsonArray{
+                QJsonObject{{"role", "system"}, {"content", "Final answer only."}},
+                QJsonObject{{"role", "user"}, {"content", "Reply with: ready"}},
+            }},
             {"stream", false},
+            {"think", false},
             {"keep_alive", settings_.keepAlive.isEmpty() ? QStringLiteral("1h") : settings_.keepAlive},
             {"options", QJsonObject{
                 {"temperature", 0},
                 {"num_predict", 4},
+                {"num_ctx", 4096},
             }},
         });
         return;
@@ -101,14 +106,33 @@ ChatResponse LocalLLMClient::sendChat(const QString& systemPrompt, const QVector
         jsonMessages.append(QJsonObject{{"role", message.role}, {"content", message.content}});
     }
 
-    QJsonObject payload{
-        {"model", settings_.modelName},
-        {"temperature", settings_.temperature},
-        {"max_tokens", settings_.maxTokens},
-        {"messages", jsonMessages},
-    };
+    QJsonObject payload;
+    QUrl requestUrl = QUrl(settings_.endpointUrl);
+    const bool useNativeOllama = ollamaNativeUrl(settings_.endpointUrl, "/api/chat").isValid();
+    if (useNativeOllama) {
+        requestUrl = ollamaNativeUrl(settings_.endpointUrl, "/api/chat");
+        payload = QJsonObject{
+            {"model", settings_.modelName},
+            {"messages", jsonMessages},
+            {"stream", false},
+            {"think", false},
+            {"keep_alive", settings_.keepAlive.isEmpty() ? QStringLiteral("1h") : settings_.keepAlive},
+            {"options", QJsonObject{
+                {"temperature", settings_.temperature},
+                {"num_predict", settings_.maxTokens},
+                {"num_ctx", 4096},
+            }},
+        };
+    } else {
+        payload = QJsonObject{
+            {"model", settings_.modelName},
+            {"temperature", settings_.temperature},
+            {"max_tokens", settings_.maxTokens},
+            {"messages", jsonMessages},
+        };
+    }
 
-    QNetworkRequest request(QUrl(settings_.endpointUrl));
+    QNetworkRequest request(requestUrl);
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
 
     QNetworkReply* reply = network_.post(request, QJsonDocument(payload).toJson(QJsonDocument::Compact));
@@ -128,7 +152,7 @@ ChatResponse LocalLLMClient::sendChat(const QString& systemPrompt, const QVector
         reply->abort();
         reply->deleteLater();
         response.error = "Local LLM request timed out after " + QString::number(timeoutMs / 1000)
-            + " seconds. The model may still be loading; try again or increase the local LLM timeout in Settings.";
+            + " seconds. Use a smaller local model or shorter response budget in Settings.";
         return response;
     }
 
@@ -141,13 +165,18 @@ ChatResponse LocalLLMClient::sendChat(const QString& systemPrompt, const QVector
     reply->deleteLater();
 
     const QJsonDocument document = QJsonDocument::fromJson(body);
-    const QJsonArray choices = document.object().value("choices").toArray();
-    if (choices.isEmpty()) {
-        response.error = "Local LLM response did not include choices.";
-        return response;
+    const QJsonObject root = document.object();
+    if (useNativeOllama) {
+        response.content = root.value("message").toObject().value("content").toString().trimmed();
+    } else {
+        const QJsonArray choices = root.value("choices").toArray();
+        if (choices.isEmpty()) {
+            response.error = "Local LLM response did not include choices.";
+            return response;
+        }
+        response.content = choices.first().toObject().value("message").toObject().value("content").toString().trimmed();
     }
 
-    response.content = choices.first().toObject().value("message").toObject().value("content").toString().trimmed();
     response.ok = !response.content.isEmpty();
     if (!response.ok) {
         response.error = "Local LLM response was empty.";

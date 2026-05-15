@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MODEL_PROFILE="${STRUCTURE_MODEL_PROFILE:-balanced}"
+MODEL_PROFILE="${STRUCTURE_MODEL_PROFILE:-speed}"
 REQUESTED_MODEL="${STRUCTURE_GEMMA4_MODEL:-auto}"
 OLLAMA_HOST_VALUE="${OLLAMA_HOST:-127.0.0.1:11434}"
 OLLAMA_BASE_URL="http://${OLLAMA_HOST_VALUE}"
@@ -36,22 +36,14 @@ select_model() {
       if (( gb >= 48 )); then
         echo "gemma4:26b"
       else
-        echo "gemma4:e4b"
+        echo "gemma4:e2b"
       fi
       ;;
     speed)
-      if (( gb >= 16 )); then
-        echo "gemma4:e4b"
-      else
-        echo "gemma4:e2b"
-      fi
+      echo "gemma4:e2b"
       ;;
     balanced|*)
-      if (( gb >= 24 )); then
-        echo "gemma4:e4b"
-      else
-        echo "gemma4:e2b"
-      fi
+      echo "gemma4:e2b"
       ;;
   esac
 }
@@ -88,9 +80,9 @@ configure_structure_database() {
       sqlite3 "${db}" \
         "INSERT INTO settings(key, value) VALUES('llm_endpoint', '${OPENAI_ENDPOINT}') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
         "INSERT INTO settings(key, value) VALUES('llm_model', '${model}') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
-        "INSERT INTO settings(key, value) VALUES('llm_temperature', '0.4') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
-        "INSERT INTO settings(key, value) VALUES('llm_max_tokens', '512') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
-        "INSERT INTO settings(key, value) VALUES('llm_timeout_ms', '120000') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
+        "INSERT INTO settings(key, value) VALUES('llm_temperature', '0.2') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
+        "INSERT INTO settings(key, value) VALUES('llm_max_tokens', '256') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
+        "INSERT INTO settings(key, value) VALUES('llm_timeout_ms', '10000') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
         "INSERT INTO settings(key, value) VALUES('llm_keep_alive', '${KEEP_ALIVE}') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
         "INSERT INTO settings(key, value) VALUES('llm_warmup_on_start', 'true') ON CONFLICT(key) DO UPDATE SET value=excluded.value;"
     fi

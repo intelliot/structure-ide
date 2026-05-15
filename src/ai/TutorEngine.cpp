@@ -44,7 +44,7 @@ QString TutorEngine::chat(const Problem& problem,
 {
     QVector<ChatMessage> messages = {
         {"user", PromptBuilder::problemContext(problem, mode, hintLevel)},
-        {"user", "Current code:\n```cpp\n" + code.left(6000) + "\n```\n\nUser says: " + userMessage},
+        {"user", "Current code excerpt:\n```cpp\n" + code.left(2000) + "\n```\n\nUser says: " + userMessage},
     };
 
     const ChatResponse response = client_.sendChat(PromptBuilder::systemPromptForMode(mode), messages);
@@ -63,7 +63,7 @@ QString TutorEngine::feedback(const Problem& problem,
 {
     const QString runSummary = summarizeResult(result);
     QVector<ChatMessage> messages = {
-        {"user", PromptBuilder::feedbackContext(problem, code.left(8000), language, runSummary)},
+        {"user", PromptBuilder::feedbackContext(problem, code.left(3000), language, runSummary)},
     };
 
     const ChatResponse response = client_.sendChat(PromptBuilder::systemPromptForMode(mode), messages);

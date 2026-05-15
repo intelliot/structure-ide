@@ -123,15 +123,16 @@ bool Database::ensureSchema()
         : currentEndpoint);
 
     const QString currentModel = setting("llm_model");
-    setSetting("llm_model", currentModel.isEmpty() || currentModel == "gemma-4"
-        ? QStringLiteral("gemma4:e4b")
+    setSetting("llm_model", currentModel.isEmpty() || currentModel == "gemma-4" || currentModel == "gemma4:e4b"
+        ? QStringLiteral("gemma4:e2b")
         : currentModel);
 
     const QString currentTemperature = setting("llm_temperature");
-    setSetting("llm_temperature", currentTemperature.isEmpty() || currentTemperature == "1.0" ? QStringLiteral("0.4") : currentTemperature);
+    setSetting("llm_temperature", currentTemperature.isEmpty() || currentTemperature == "1.0" || currentTemperature == "0.4" ? QStringLiteral("0.2") : currentTemperature);
     const QString currentMaxTokens = setting("llm_max_tokens");
-    setSetting("llm_max_tokens", currentMaxTokens.isEmpty() || currentMaxTokens == "700" ? QStringLiteral("512") : currentMaxTokens);
-    setSetting("llm_timeout_ms", setting("llm_timeout_ms", "120000"));
+    setSetting("llm_max_tokens", currentMaxTokens.isEmpty() || currentMaxTokens.toInt() > 256 ? QStringLiteral("256") : currentMaxTokens);
+    const QString currentTimeout = setting("llm_timeout_ms");
+    setSetting("llm_timeout_ms", currentTimeout.isEmpty() || currentTimeout.toInt() > 10000 ? QStringLiteral("10000") : currentTimeout);
     setSetting("llm_keep_alive", setting("llm_keep_alive", "1h"));
     setSetting("llm_warmup_on_start", setting("llm_warmup_on_start", "true"));
     setSetting("cpp_standard", setting("cpp_standard", "c++17"));

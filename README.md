@@ -90,9 +90,9 @@ cmake --build build --target setup-local-llm
 
 Default model selection:
 
-- `balanced` profile: `gemma4:e4b` on machines with at least 24 GiB RAM, otherwise `gemma4:e2b`
-- `speed` profile: favors the smaller edge models
-- `quality` profile: uses `gemma4:26b` on machines with at least 48 GiB RAM
+- `speed` profile: `gemma4:e2b`, the default for responsive tutoring
+- `balanced` profile: also uses `gemma4:e2b` until larger models can consistently answer inside the 10-second budget
+- `quality` profile: uses `gemma4:26b` on machines with at least 48 GiB RAM, otherwise `gemma4:e2b`
 
 Override the model or profile:
 
@@ -113,7 +113,7 @@ Check local model latency:
 scripts/check-gemma4-local.sh
 ```
 
-For fast first responses, Structure also warms the configured model once in the background when the app opens. The Ollama path uses the native `/api/generate` warmup call with `keep_alive=1h`, so Ollama keeps the model resident after that one warmup; Tutor chat still uses the OpenAI-compatible `/v1/chat/completions` endpoint. You can adjust timeout, max tokens, temperature, keep-alive, and startup warmup in Settings.
+For fast first responses, Structure also warms the configured model once in the background when the app opens. When the configured endpoint is Ollama on port `11434`, Structure automatically uses Ollama's native `/api/chat` path with `think=false` for tutor responses, plus `keep_alive=1h`, so the Gemma model returns concise final answers instead of spending the whole 10-second budget on reasoning text. Other endpoints continue to use the OpenAI-compatible `/v1/chat/completions` request shape. You can adjust timeout, max tokens, temperature, keep-alive, and startup warmup in Settings.
 
 The scripts use Ollama on macOS because Ollama supports Apple M-series CPU/GPU execution and exposes an OpenAI-compatible `/v1/chat/completions` endpoint. For this app, that gives the simplest fast local path while preserving the existing local-first HTTP client.
 
@@ -127,7 +127,7 @@ Example endpoint:
 http://127.0.0.1:11434/v1/chat/completions
 ```
 
-You may run a local model using Ollama, llama.cpp, llama-cpp-python, MLX-backed tools, or another compatible server. Configure the endpoint and model name in Settings. The default model name is `gemma4:e4b`, the default endpoint is `http://127.0.0.1:11434/v1/chat/completions`, the default max response budget is 512 tokens, and the default timeout is 120 seconds.
+You may run a local model using Ollama, llama.cpp, llama-cpp-python, MLX-backed tools, or another compatible server. Configure the endpoint and model name in Settings. The default model name is `gemma4:e2b`, the default endpoint is `http://127.0.0.1:11434/v1/chat/completions`, the default max response budget is 256 tokens, and the default timeout is 10 seconds.
 
 Example llama.cpp-style server shape:
 

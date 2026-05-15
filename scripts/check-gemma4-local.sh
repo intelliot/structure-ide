@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-MODEL="${STRUCTURE_GEMMA4_MODEL:-gemma4:e4b}"
+MODEL="${STRUCTURE_GEMMA4_MODEL:-gemma4:e2b}"
 OLLAMA_HOST_VALUE="${OLLAMA_HOST:-127.0.0.1:11434}"
 OLLAMA_BASE_URL="http://${OLLAMA_HOST_VALUE}"
 KEEP_ALIVE="${STRUCTURE_LLM_KEEP_ALIVE:-1h}"
@@ -31,13 +31,17 @@ def post_json(path, payload, timeout=180):
         raise
 
 started = time.time()
-result = post_json("/api/generate", {
+result = post_json("/api/chat", {
     "model": model,
-    "prompt": bench_prompt,
+    "messages": [
+        {"role": "system", "content": "Final answer only. Do not include reasoning or thinking."},
+        {"role": "user", "content": bench_prompt},
+    ],
     "stream": False,
+    "think": False,
     "keep_alive": keep_alive,
     "options": {
-        "num_ctx": 8192,
+        "num_ctx": 4096,
         "temperature": 0.2,
         "num_predict": 96,
     },
@@ -55,9 +59,7 @@ if eval_count and eval_duration_ns:
 
 print(f"model={model}")
 print(f"keep_alive={keep_alive}")
-response_preview = result.get("response", "").strip()
-if not response_preview:
-    response_preview = "(native timing request returned no final text; OpenAI chat smoke test below verifies app output)"
+response_preview = result.get("message", {}).get("content", "").strip()
 print(f"response={response_preview}")
 print(f"wall_seconds={wall_seconds:.2f}")
 print(f"generated_tokens={eval_count}")
@@ -65,16 +67,24 @@ print(f"prompt_tokens={prompt_eval_count}")
 print(f"decode_tokens_per_second={tokens_per_second:.2f}")
 print(f"load_seconds={load_duration_ns / 1_000_000_000:.2f}")
 
-chat = post_json("/v1/chat/completions", {
+app_chat_started = time.time()
+chat = post_json("/api/chat", {
     "model": model,
     "messages": [
-        {"role": "system", "content": "You are a concise local smoke test."},
-        {"role": "user", "content": "Reply with: local chat ready"},
+        {"role": "system", "content": "You are a strict technical interviewer. Final answer only. Respond in 4 concise bullets or fewer."},
+        {"role": "user", "content": "Mode: Interview\nProblem: Two Sum (Easy)\nPattern: hash map complement\nExpected complexity: O(n) time, O(n) space\n\nGive one level-1 hint without the full solution."},
     ],
-    "temperature": 0,
-    "max_tokens": 16,
-})
+    "stream": False,
+    "think": False,
+    "keep_alive": keep_alive,
+    "options": {
+        "num_ctx": 4096,
+        "temperature": 0.2,
+        "num_predict": 128,
+    },
+}, timeout=10)
 
-message = chat.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
-print(f"openai_chat_response={message}")
+message = chat.get("message", {}).get("content", "").strip()
+print(f"native_chat_seconds={time.time() - app_chat_started:.2f}")
+print(f"native_chat_response={message}")
 PY
