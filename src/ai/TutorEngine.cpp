@@ -55,6 +55,37 @@ QString TutorEngine::chat(const Problem& problem,
     return fallbackChat(problem, mode, hintLevel, userMessage) + "\n\nLocal LLM note: " + response.error;
 }
 
+void TutorEngine::chatStream(const Problem& problem,
+                             const QString& mode,
+                             int hintLevel,
+                             const QString& code,
+                             const QString& userMessage,
+                             const std::function<void(const QString&)>& onPartial,
+                             const std::function<void(const QString&)>& onFinished)
+{
+    QVector<ChatMessage> messages = {
+        {"user", PromptBuilder::problemContext(problem, mode, hintLevel)},
+        {"user", "Current code excerpt:\n```cpp\n" + code.left(2000) + "\n```\n\nUser says: " + userMessage},
+    };
+
+    client_.sendChatStream(PromptBuilder::systemPromptForMode(mode),
+                           messages,
+                           onPartial,
+                           [this, problem, mode, hintLevel, userMessage, onPartial, onFinished](const ChatResponse& response) {
+                               QString finalText = response.content;
+                               if (!response.ok) {
+                                   finalText = fallbackChat(problem, mode, hintLevel, userMessage)
+                                       + "\n\nLocal LLM note: " + response.error;
+                                   if (onPartial) {
+                                       onPartial(finalText);
+                                   }
+                               }
+                               if (onFinished) {
+                                   onFinished(finalText);
+                               }
+                           });
+}
+
 QString TutorEngine::feedback(const Problem& problem,
                               const QString& mode,
                               const QString& language,

@@ -75,4 +75,6 @@ private:
     int elapsedSeconds_ = 0;
     int runCount_ = 0;
     int hintLevel_ = 0;
+    int tutorRequestId_ = 0;
+    bool tutorBusy_ = false;
 };

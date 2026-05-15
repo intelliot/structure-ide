@@ -438,6 +438,18 @@ void testTutorPanelMarkdownRendering()
     require(!html.contains("**Bold Text**"), "Tutor transcript displayed raw markdown bold markers");
     require(!html.contains("```cpp"), "Tutor transcript displayed raw markdown code-fence markers");
     require(html.contains("First point"), "Rendered tutor transcript omitted markdown list text");
+
+    panel.beginAssistantStream();
+    QApplication::processEvents();
+    require(transcript->toPlainText().contains("thinking", Qt::CaseInsensitive), "Tutor stream did not show a loading state");
+    panel.updateAssistantStream("Partial **streamed** response");
+    QApplication::processEvents();
+    require(transcript->toHtml().contains("Partial"), "Tutor stream did not render partial text");
+    require(!transcript->toHtml().contains("**streamed**"), "Tutor stream displayed raw markdown during partial update");
+    panel.finishAssistantStream("Final **streamed** response");
+    QApplication::processEvents();
+    require(transcript->toHtml().contains("Final"), "Tutor stream did not render final text");
+    require(!transcript->toHtml().contains("**streamed**"), "Tutor stream displayed raw markdown after final update");
 }
 }
 

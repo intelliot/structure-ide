@@ -11,7 +11,22 @@
 namespace {
 QString markdownHtml(const QString& text)
 {
-    return QTextDocumentFragment::fromMarkdown(text).toHtml();
+    const QString html = QTextDocumentFragment::fromMarkdown(text).toHtml();
+    const int bodyStart = html.indexOf("<body");
+    if (bodyStart < 0) {
+        return html;
+    }
+
+    const int contentStart = html.indexOf('>', bodyStart);
+    const int contentEnd = html.lastIndexOf("</body>");
+    if (contentStart < 0 || contentEnd <= contentStart) {
+        return html;
+    }
+
+    QString fragment = html.mid(contentStart + 1, contentEnd - contentStart - 1).trimmed();
+    fragment.remove("<!--StartFragment-->");
+    fragment.remove("<!--EndFragment-->");
+    return fragment;
 }
 
 QString messageHtml(const QString& speaker, const QString& text, const QString& cssClass)
@@ -22,6 +37,11 @@ QString messageHtml(const QString& speaker, const QString& text, const QString& 
     html += "<div class='message-text'>" + markdownHtml(text) + "</div>";
     html += "</div>";
     return html;
+}
+
+QString workingText()
+{
+    return "_Structure is thinking..._";
 }
 }
 
@@ -44,6 +64,7 @@ TutorPanel::TutorPanel(QWidget* parent)
         body { color: #e8ecf1; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; }
         .assistant, .user { border: 1px solid #29313b; border-radius: 7px; margin: 0 0 10px 0; padding: 10px; }
         .assistant { background: #121a22; }
+        .assistant-streaming { border: 1px solid #49657d; border-radius: 7px; margin: 0 0 10px 0; padding: 10px; background: #121d28; }
         .user { background: #14251e; border-color: #24563b; }
         .speaker { color: #51e192; font-weight: 800; margin-bottom: 4px; }
         .message-text { line-height: 1.38; }
@@ -58,16 +79,16 @@ TutorPanel::TutorPanel(QWidget* parent)
     auto* row = new QHBoxLayout();
     input_ = new QLineEdit(this);
     input_->setPlaceholderText("Ask feedback...");
-    auto* send = new QPushButton("Send", this);
+    sendButton_ = new QPushButton("Send", this);
     hintButton_ = new QPushButton("Hint 0", this);
     hintButton_->setObjectName("HintAction");
-    send->setObjectName("CompactAction");
+    sendButton_->setObjectName("CompactAction");
     row->addWidget(input_, 1);
     row->addWidget(hintButton_);
-    row->addWidget(send);
+    row->addWidget(sendButton_);
     layout->addLayout(row);
 
-    connect(send, &QPushButton::clicked, this, [this] {
+    connect(sendButton_, &QPushButton::clicked, this, [this] {
         const QString text = input_->text().trimmed();
         if (text.isEmpty()) {
             return;
@@ -75,25 +96,79 @@ TutorPanel::TutorPanel(QWidget* parent)
         input_->clear();
         emit messageSubmitted(text);
     });
-    connect(input_, &QLineEdit::returnPressed, send, &QPushButton::click);
+    connect(input_, &QLineEdit::returnPressed, sendButton_, &QPushButton::click);
     connect(hintButton_, &QPushButton::clicked, this, &TutorPanel::hintRequested);
 }
 
 void TutorPanel::resetTranscript(const QString& greeting)
 {
-    transcript_->setHtml("");
+    transcriptEntries_.clear();
+    streamingEntryIndex_ = -1;
     appendAssistant(greeting);
 }
 
 void TutorPanel::appendUser(const QString& text)
 {
-    transcript_->append(messageHtml("You", text, "user"));
-    transcript_->verticalScrollBar()->setValue(transcript_->verticalScrollBar()->maximum());
+    appendEntry("You", text, "user");
 }
 
 void TutorPanel::appendAssistant(const QString& text)
 {
-    transcript_->append(messageHtml("Structure", text, "assistant"));
+    appendEntry("Structure", text, "assistant");
+}
+
+void TutorPanel::beginAssistantStream()
+{
+    transcriptEntries_.append({"Structure", workingText(), "assistant-streaming"});
+    streamingEntryIndex_ = transcriptEntries_.size() - 1;
+    renderTranscript();
+}
+
+void TutorPanel::updateAssistantStream(const QString& text)
+{
+    if (streamingEntryIndex_ < 0 || streamingEntryIndex_ >= transcriptEntries_.size()) {
+        beginAssistantStream();
+    }
+
+    transcriptEntries_[streamingEntryIndex_].text = text.trimmed().isEmpty() ? workingText() : text;
+    renderTranscript();
+}
+
+void TutorPanel::finishAssistantStream(const QString& text)
+{
+    if (streamingEntryIndex_ < 0 || streamingEntryIndex_ >= transcriptEntries_.size()) {
+        appendAssistant(text);
+        return;
+    }
+
+    transcriptEntries_[streamingEntryIndex_].text = text.trimmed().isEmpty() ? "No response was returned." : text;
+    transcriptEntries_[streamingEntryIndex_].cssClass = "assistant";
+    streamingEntryIndex_ = -1;
+    renderTranscript();
+}
+
+void TutorPanel::setBusy(bool busy)
+{
+    input_->setEnabled(!busy);
+    sendButton_->setEnabled(!busy);
+    hintButton_->setEnabled(!busy);
+    input_->setPlaceholderText(busy ? "Structure is responding..." : "Ask feedback...");
+}
+
+void TutorPanel::appendEntry(const QString& speaker, const QString& text, const QString& cssClass)
+{
+    transcriptEntries_.append({speaker, text, cssClass});
+    renderTranscript();
+}
+
+void TutorPanel::renderTranscript()
+{
+    QString html = "<html><body>";
+    for (const TranscriptEntry& entry : transcriptEntries_) {
+        html += messageHtml(entry.speaker, entry.text, entry.cssClass);
+    }
+    html += "</body></html>";
+    transcript_->setHtml(html);
     transcript_->verticalScrollBar()->setValue(transcript_->verticalScrollBar()->maximum());
 }
 

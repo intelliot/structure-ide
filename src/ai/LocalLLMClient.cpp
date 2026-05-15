@@ -9,8 +9,15 @@
 #include <QTimer>
 #include <QUrl>
 #include <algorithm>
+#include <memory>
 
 namespace {
+struct StreamState {
+    QByteArray buffer;
+    QString content;
+    bool timedOut = false;
+};
+
 QUrl ollamaNativeUrl(const QString& endpointUrl, const QString& path)
 {
     QUrl url(endpointUrl);
@@ -37,6 +44,115 @@ void postAndForget(QNetworkAccessManager& network, const QUrl& url, const QJsonO
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
     QNetworkReply* reply = network.post(request, QJsonDocument(payload).toJson(QJsonDocument::Compact));
     QObject::connect(reply, &QNetworkReply::finished, reply, &QNetworkReply::deleteLater);
+}
+
+QJsonArray jsonMessagesFor(const QString& systemPrompt, const QVector<ChatMessage>& messages)
+{
+    QJsonArray jsonMessages;
+    jsonMessages.append(QJsonObject{{"role", "system"}, {"content", systemPrompt}});
+    for (const ChatMessage& message : messages) {
+        jsonMessages.append(QJsonObject{{"role", message.role}, {"content", message.content}});
+    }
+    return jsonMessages;
+}
+
+QJsonObject payloadFor(const LLMSettings& settings, const QJsonArray& messages, bool stream, bool nativeOllama)
+{
+    if (nativeOllama) {
+        return QJsonObject{
+            {"model", settings.modelName},
+            {"messages", messages},
+            {"stream", stream},
+            {"think", false},
+            {"keep_alive", settings.keepAlive.isEmpty() ? QStringLiteral("1h") : settings.keepAlive},
+            {"options", QJsonObject{
+                {"temperature", settings.temperature},
+                {"num_predict", settings.maxTokens},
+                {"num_ctx", 4096},
+            }},
+        };
+    }
+
+    QJsonObject payload{
+        {"model", settings.modelName},
+        {"temperature", settings.temperature},
+        {"max_tokens", settings.maxTokens},
+        {"messages", messages},
+    };
+    if (stream) {
+        payload.insert("stream", true);
+    }
+    return payload;
+}
+
+QString openAIChunkFromJson(const QJsonObject& root)
+{
+    const QJsonArray choices = root.value("choices").toArray();
+    if (choices.isEmpty()) {
+        return {};
+    }
+
+    const QJsonObject choice = choices.first().toObject();
+    QString chunk = choice.value("delta").toObject().value("content").toString();
+    if (chunk.isEmpty()) {
+        chunk = choice.value("message").toObject().value("content").toString();
+    }
+    return chunk;
+}
+
+QString streamChunkFromLine(const QByteArray& rawLine, bool nativeOllama)
+{
+    QByteArray line = rawLine.trimmed();
+    if (line.isEmpty()) {
+        return {};
+    }
+
+    if (!nativeOllama) {
+        if (!line.startsWith("data:")) {
+            return {};
+        }
+        line = line.mid(5).trimmed();
+        if (line == "[DONE]") {
+            return {};
+        }
+    }
+
+    const QJsonDocument document = QJsonDocument::fromJson(line);
+    const QJsonObject root = document.object();
+    if (nativeOllama) {
+        return root.value("message").toObject().value("content").toString();
+    }
+    return openAIChunkFromJson(root);
+}
+
+void processStreamBuffer(const std::shared_ptr<StreamState>& state,
+                         bool nativeOllama,
+                         const std::function<void(const QString&)>& onPartial,
+                         bool flushRemainder = false)
+{
+    int newline = -1;
+    while ((newline = state->buffer.indexOf('\n')) >= 0) {
+        const QByteArray line = state->buffer.left(newline);
+        state->buffer.remove(0, newline + 1);
+        const QString chunk = streamChunkFromLine(line, nativeOllama);
+        if (!chunk.isEmpty()) {
+            state->content += chunk;
+            if (onPartial) {
+                onPartial(state->content);
+            }
+        }
+    }
+
+    if (flushRemainder && !state->buffer.trimmed().isEmpty()) {
+        const QString chunk = streamChunkFromLine(state->buffer, nativeOllama);
+        state->buffer.clear();
+        if (!chunk.isEmpty()) {
+            state->content += chunk;
+            if (onPartial) {
+                onPartial(state->content);
+            }
+        }
+    }
 }
 }
 
@@ -100,37 +216,13 @@ ChatResponse LocalLLMClient::sendChat(const QString& systemPrompt, const QVector
         return response;
     }
 
-    QJsonArray jsonMessages;
-    jsonMessages.append(QJsonObject{{"role", "system"}, {"content", systemPrompt}});
-    for (const ChatMessage& message : messages) {
-        jsonMessages.append(QJsonObject{{"role", message.role}, {"content", message.content}});
-    }
-
-    QJsonObject payload;
     QUrl requestUrl = QUrl(settings_.endpointUrl);
     const bool useNativeOllama = ollamaNativeUrl(settings_.endpointUrl, "/api/chat").isValid();
+    QJsonObject payload;
     if (useNativeOllama) {
         requestUrl = ollamaNativeUrl(settings_.endpointUrl, "/api/chat");
-        payload = QJsonObject{
-            {"model", settings_.modelName},
-            {"messages", jsonMessages},
-            {"stream", false},
-            {"think", false},
-            {"keep_alive", settings_.keepAlive.isEmpty() ? QStringLiteral("1h") : settings_.keepAlive},
-            {"options", QJsonObject{
-                {"temperature", settings_.temperature},
-                {"num_predict", settings_.maxTokens},
-                {"num_ctx", 4096},
-            }},
-        };
-    } else {
-        payload = QJsonObject{
-            {"model", settings_.modelName},
-            {"temperature", settings_.temperature},
-            {"max_tokens", settings_.maxTokens},
-            {"messages", jsonMessages},
-        };
     }
+    payload = payloadFor(settings_, jsonMessagesFor(systemPrompt, messages), false, useNativeOllama);
 
     QNetworkRequest request(requestUrl);
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
@@ -182,4 +274,77 @@ ChatResponse LocalLLMClient::sendChat(const QString& systemPrompt, const QVector
         response.error = "Local LLM response was empty.";
     }
     return response;
+}
+
+void LocalLLMClient::sendChatStream(const QString& systemPrompt,
+                                    const QVector<ChatMessage>& messages,
+                                    const std::function<void(const QString&)>& onPartial,
+                                    const std::function<void(const ChatResponse&)>& onFinished)
+{
+    if (settings_.endpointUrl.trimmed().isEmpty()) {
+        ChatResponse response;
+        response.error = "No local LLM endpoint configured.";
+        if (onFinished) {
+            onFinished(response);
+        }
+        return;
+    }
+
+    QUrl requestUrl = QUrl(settings_.endpointUrl);
+    const bool useNativeOllama = ollamaNativeUrl(settings_.endpointUrl, "/api/chat").isValid();
+    if (useNativeOllama) {
+        requestUrl = ollamaNativeUrl(settings_.endpointUrl, "/api/chat");
+    }
+
+    QNetworkRequest request(requestUrl);
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+
+    const QJsonObject payload = payloadFor(settings_, jsonMessagesFor(systemPrompt, messages), true, useNativeOllama);
+    QNetworkReply* reply = network_.post(request, QJsonDocument(payload).toJson(QJsonDocument::Compact));
+    auto state = std::make_shared<StreamState>();
+
+    auto* timer = new QTimer(reply);
+    timer->setSingleShot(true);
+    const int timeoutMs = std::max(settings_.timeoutMs, 1000);
+
+    QObject::connect(reply, &QNetworkReply::readyRead, this, [reply, state, useNativeOllama, onPartial] {
+        state->buffer += reply->readAll();
+        processStreamBuffer(state, useNativeOllama, onPartial);
+    });
+
+    QObject::connect(timer, &QTimer::timeout, reply, [reply, state] {
+        state->timedOut = true;
+        reply->abort();
+    });
+
+    QObject::connect(reply, &QNetworkReply::finished, this, [reply, timer, state, useNativeOllama, onPartial, onFinished, timeoutMs] {
+        if (timer->isActive()) {
+            timer->stop();
+        }
+
+        state->buffer += reply->readAll();
+        processStreamBuffer(state, useNativeOllama, onPartial, true);
+
+        ChatResponse response;
+        response.content = state->content.trimmed();
+        response.ok = !response.content.isEmpty();
+
+        if (state->timedOut) {
+            response.ok = false;
+            response.error = "Local LLM request timed out after " + QString::number(timeoutMs / 1000)
+                + " seconds. Use a smaller local model or shorter response budget in Settings.";
+        } else if (reply->error() != QNetworkReply::NoError) {
+            response.ok = false;
+            response.error = reply->errorString();
+        } else if (!response.ok) {
+            response.error = "Local LLM response was empty.";
+        }
+
+        reply->deleteLater();
+        if (onFinished) {
+            onFinished(response);
+        }
+    });
+
+    timer->start(timeoutMs);
 }

@@ -94,6 +94,9 @@ void MainWindow::buildUi()
     connect(problemPanel_, &ProblemPanel::problemSelected, this, &MainWindow::selectProblem);
     connect(languageCombo_, &QComboBox::currentTextChanged, this, &MainWindow::onLanguageChanged);
     connect(modeCombo_, &QComboBox::currentTextChanged, this, [this] {
+        ++tutorRequestId_;
+        tutorBusy_ = false;
+        tutorPanel_->setBusy(false);
         hintLevel_ = 0;
         tutorPanel_->setHintLevel(hintLevel_);
         tutorPanel_->resetTranscript(tutorEngine_.initialMessage(currentProblem_, modeCombo_->currentText()));
@@ -108,10 +111,40 @@ void MainWindow::buildUi()
         tutorPanel_->setHintLevel(hintLevel_);
     });
     connect(tutorPanel_, &TutorPanel::messageSubmitted, this, [this](const QString& message) {
+        if (tutorBusy_) {
+            return;
+        }
+
+        tutorBusy_ = true;
+        const int requestId = ++tutorRequestId_;
+        const Problem problem = currentProblem_;
+        const QString mode = modeCombo_->currentText();
+        const int hintLevel = hintLevel_;
+        const QString code = codeEditor_->toPlainText();
+
         tutorPanel_->appendUser(message);
-        QApplication::setOverrideCursor(Qt::WaitCursor);
-        tutorPanel_->appendAssistant(tutorEngine_.chat(currentProblem_, modeCombo_->currentText(), hintLevel_, codeEditor_->toPlainText(), message));
-        QApplication::restoreOverrideCursor();
+        tutorPanel_->beginAssistantStream();
+        tutorPanel_->setBusy(true);
+
+        tutorEngine_.chatStream(problem,
+                                mode,
+                                hintLevel,
+                                code,
+                                message,
+                                [this, requestId](const QString& partial) {
+                                    if (requestId != tutorRequestId_) {
+                                        return;
+                                    }
+                                    tutorPanel_->updateAssistantStream(partial);
+                                },
+                                [this, requestId](const QString& finalText) {
+                                    if (requestId != tutorRequestId_) {
+                                        return;
+                                    }
+                                    tutorPanel_->finishAssistantStream(finalText);
+                                    tutorPanel_->setBusy(false);
+                                    tutorBusy_ = false;
+                                });
     });
 }
 
@@ -197,11 +230,14 @@ void MainWindow::selectProblem(const Problem& problem)
     if (problem.id.isEmpty()) {
         return;
     }
+    ++tutorRequestId_;
+    tutorBusy_ = false;
     currentProblem_ = problem;
     loadStarterForLanguage(languageCombo_->currentText());
     hintLevel_ = 0;
     runCount_ = 0;
     tutorPanel_->setHintLevel(hintLevel_);
+    tutorPanel_->setBusy(false);
     tutorPanel_->resetTranscript(tutorEngine_.initialMessage(currentProblem_, modeCombo_->currentText()));
     outputPanel_->showMessage("Ready. Run sample tests when you have a serious attempt.");
     resetTimer();

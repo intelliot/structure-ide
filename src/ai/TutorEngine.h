@@ -5,6 +5,7 @@
 #include "execution/CodeRunner.h"
 
 #include <QObject>
+#include <functional>
 
 class TutorEngine : public QObject {
     Q_OBJECT
@@ -21,6 +22,13 @@ public:
                  int hintLevel,
                  const QString& code,
                  const QString& userMessage);
+    void chatStream(const Problem& problem,
+                    const QString& mode,
+                    int hintLevel,
+                    const QString& code,
+                    const QString& userMessage,
+                    const std::function<void(const QString&)>& onPartial,
+                    const std::function<void(const QString&)>& onFinished);
     QString feedback(const Problem& problem,
                      const QString& mode,
                      const QString& language,

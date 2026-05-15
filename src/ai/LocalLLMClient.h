@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <functional>
 
 struct LLMSettings {
     QString endpointUrl = "http://127.0.0.1:11434/v1/chat/completions";
@@ -37,6 +38,10 @@ public:
 
     void warmup();
     ChatResponse sendChat(const QString& systemPrompt, const QVector<ChatMessage>& messages);
+    void sendChatStream(const QString& systemPrompt,
+                        const QVector<ChatMessage>& messages,
+                        const std::function<void(const QString&)>& onPartial,
+                        const std::function<void(const ChatResponse&)>& onFinished);
 
 private:
     QNetworkAccessManager network_;
