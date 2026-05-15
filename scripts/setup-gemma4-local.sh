@@ -7,6 +7,7 @@ REQUESTED_MODEL="${STRUCTURE_GEMMA4_MODEL:-auto}"
 OLLAMA_HOST_VALUE="${OLLAMA_HOST:-127.0.0.1:11434}"
 OLLAMA_BASE_URL="http://${OLLAMA_HOST_VALUE}"
 OPENAI_ENDPOINT="${STRUCTURE_LLM_ENDPOINT:-${OLLAMA_BASE_URL}/v1/chat/completions}"
+KEEP_ALIVE="${STRUCTURE_LLM_KEEP_ALIVE:-1h}"
 
 mem_gb() {
   if command -v sysctl >/dev/null 2>&1; then
@@ -87,8 +88,11 @@ configure_structure_database() {
       sqlite3 "${db}" \
         "INSERT INTO settings(key, value) VALUES('llm_endpoint', '${OPENAI_ENDPOINT}') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
         "INSERT INTO settings(key, value) VALUES('llm_model', '${model}') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
-        "INSERT INTO settings(key, value) VALUES('llm_temperature', '1.0') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
-        "INSERT INTO settings(key, value) VALUES('llm_max_tokens', '700') ON CONFLICT(key) DO UPDATE SET value=excluded.value;"
+        "INSERT INTO settings(key, value) VALUES('llm_temperature', '0.4') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
+        "INSERT INTO settings(key, value) VALUES('llm_max_tokens', '512') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
+        "INSERT INTO settings(key, value) VALUES('llm_timeout_ms', '120000') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
+        "INSERT INTO settings(key, value) VALUES('llm_keep_alive', '${KEEP_ALIVE}') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
+        "INSERT INTO settings(key, value) VALUES('llm_warmup_on_start', 'true') ON CONFLICT(key) DO UPDATE SET value=excluded.value;"
     fi
   done
 }
@@ -99,6 +103,7 @@ model="$(select_model "${gb}")"
 echo "Detected memory: ${gb} GiB"
 echo "Selected Gemma 4 model: ${model}"
 echo "Ollama endpoint: ${OPENAI_ENDPOINT}"
+echo "Keep alive: ${KEEP_ALIVE}"
 
 install_ollama_if_needed
 
@@ -110,7 +115,7 @@ ollama pull "${model}"
 configure_structure_database "${model}"
 
 echo "Warming and benchmarking ${model}..."
-STRUCTURE_GEMMA4_MODEL="${model}" "${ROOT_DIR}/scripts/check-gemma4-local.sh"
+STRUCTURE_GEMMA4_MODEL="${model}" STRUCTURE_LLM_KEEP_ALIVE="${KEEP_ALIVE}" "${ROOT_DIR}/scripts/check-gemma4-local.sh"
 
 cat <<EOF
 
@@ -119,6 +124,7 @@ Gemma 4 local setup complete.
 Structure settings:
   endpoint: ${OPENAI_ENDPOINT}
   model:    ${model}
+  keepalive:${KEEP_ALIVE}
 
 To use a different model:
   STRUCTURE_GEMMA4_MODEL=gemma4:26b scripts/setup-gemma4-local.sh

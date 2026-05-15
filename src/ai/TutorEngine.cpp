@@ -17,6 +17,11 @@ void TutorEngine::setLLMSettings(const LLMSettings& settings)
     client_.setSettings(settings);
 }
 
+void TutorEngine::warmup()
+{
+    client_.warmup();
+}
+
 QString TutorEngine::initialMessage(const Problem& problem, const QString& mode) const
 {
     return HintLadder::initialPromptForMode(problem, mode);

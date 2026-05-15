@@ -76,7 +76,7 @@ Structure defaults to Gemma 4 through Ollama at:
 http://127.0.0.1:11434/v1/chat/completions
 ```
 
-The one-command setup installs Ollama if needed, starts the local server, chooses a performant Gemma 4 model for the machine, pulls it, warms it, and updates any existing Structure SQLite settings.
+The one-command setup installs Ollama if needed, starts the local server, chooses a performant Gemma 4 model for the machine, pulls it, warms it, keeps it resident, and updates any existing Structure SQLite settings.
 
 ```bash
 scripts/setup-gemma4-local.sh
@@ -113,6 +113,8 @@ Check local model latency:
 scripts/check-gemma4-local.sh
 ```
 
+For fast first responses, Structure also warms the configured model in the background when the app opens and refreshes that warmup periodically while the app is running. The Ollama path uses the native `/api/generate` warmup call with `keep_alive=1h`, while Tutor chat still uses the OpenAI-compatible `/v1/chat/completions` endpoint. You can adjust timeout, max tokens, temperature, keep-alive, and startup warmup in Settings.
+
 The scripts use Ollama on macOS because Ollama supports Apple M-series CPU/GPU execution and exposes an OpenAI-compatible `/v1/chat/completions` endpoint. For this app, that gives the simplest fast local path while preserving the existing local-first HTTP client.
 
 ## Local LLM Server
@@ -125,7 +127,7 @@ Example endpoint:
 http://127.0.0.1:11434/v1/chat/completions
 ```
 
-You may run a local model using Ollama, llama.cpp, llama-cpp-python, MLX-backed tools, or another compatible server. Configure the endpoint and model name in Settings. The default model name is `gemma4:e4b`, and the default endpoint is `http://127.0.0.1:11434/v1/chat/completions`.
+You may run a local model using Ollama, llama.cpp, llama-cpp-python, MLX-backed tools, or another compatible server. Configure the endpoint and model name in Settings. The default model name is `gemma4:e4b`, the default endpoint is `http://127.0.0.1:11434/v1/chat/completions`, the default max response budget is 512 tokens, and the default timeout is 120 seconds.
 
 Example llama.cpp-style server shape:
 

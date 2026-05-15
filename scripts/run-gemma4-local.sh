@@ -36,13 +36,13 @@ echo "Starting Ollama at ${OLLAMA_BASE_URL}"
 
 if [[ "$(uname -s)" == "Darwin" ]] && command -v brew >/dev/null 2>&1 && [[ "${STRUCTURE_OLLAMA_NO_SERVICE:-0}" != "1" ]]; then
   launchctl setenv OLLAMA_HOST "${OLLAMA_HOST_VALUE}" >/dev/null 2>&1 || true
-  launchctl setenv OLLAMA_KEEP_ALIVE "${OLLAMA_KEEP_ALIVE:-30m}" >/dev/null 2>&1 || true
+  launchctl setenv OLLAMA_KEEP_ALIVE "${OLLAMA_KEEP_ALIVE:-1h}" >/dev/null 2>&1 || true
   launchctl setenv OLLAMA_NO_CLOUD "${OLLAMA_NO_CLOUD:-true}" >/dev/null 2>&1 || true
   brew services start ollama >"${LOG_FILE}" 2>&1 || brew services restart ollama >"${LOG_FILE}" 2>&1
 else
   (
     export OLLAMA_HOST="${OLLAMA_HOST_VALUE}"
-    export OLLAMA_KEEP_ALIVE="${OLLAMA_KEEP_ALIVE:-30m}"
+    export OLLAMA_KEEP_ALIVE="${OLLAMA_KEEP_ALIVE:-1h}"
     export OLLAMA_NO_CLOUD="${OLLAMA_NO_CLOUD:-true}"
     exec ollama serve
   ) >"${LOG_FILE}" 2>&1 &

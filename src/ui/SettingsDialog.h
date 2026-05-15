@@ -3,7 +3,9 @@
 #include "storage/Database.h"
 
 #include <QComboBox>
+#include <QCheckBox>
 #include <QDialog>
+#include <QDoubleSpinBox>
 #include <QLineEdit>
 #include <QSpinBox>
 
@@ -23,7 +25,11 @@ private:
     Database& database_;
     QLineEdit* endpoint_ = nullptr;
     QLineEdit* model_ = nullptr;
+    QDoubleSpinBox* llmTemperature_ = nullptr;
+    QSpinBox* llmMaxTokens_ = nullptr;
     QSpinBox* llmTimeoutSeconds_ = nullptr;
+    QLineEdit* llmKeepAlive_ = nullptr;
+    QCheckBox* warmupOnStart_ = nullptr;
     QLineEdit* compiler_ = nullptr;
     QLineEdit* python_ = nullptr;
     QComboBox* cppStandard_ = nullptr;

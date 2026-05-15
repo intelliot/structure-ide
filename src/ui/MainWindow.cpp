@@ -34,6 +34,10 @@ MainWindow::MainWindow(QWidget* parent)
     attemptRepository_ = std::make_unique<AttemptRepository>(database_);
     reviewRepository_ = std::make_unique<ReviewRepository>(database_);
 
+    connect(&llmWarmupTimer_, &QTimer::timeout, this, [this] {
+        tutorEngine_.warmup();
+    });
+
     buildUi();
     loadSettings();
     refreshProblems();
@@ -171,7 +175,15 @@ void MainWindow::loadSettings()
 {
     modeCombo_->setCurrentText(database_.setting("default_mode", "Interview"));
     languageCombo_->setCurrentText(database_.setting("default_language", "C++"));
-    tutorEngine_.setLLMSettings(llmSettings());
+    const LLMSettings settings = llmSettings();
+    tutorEngine_.setLLMSettings(settings);
+
+    if (settings.warmupOnStart) {
+        tutorEngine_.warmup();
+        llmWarmupTimer_.start(30 * 60 * 1000);
+    } else {
+        llmWarmupTimer_.stop();
+    }
 }
 
 void MainWindow::refreshProblems()
@@ -372,8 +384,10 @@ LLMSettings MainWindow::llmSettings() const
     LLMSettings settings;
     settings.endpointUrl = database_.setting("llm_endpoint", "http://127.0.0.1:11434/v1/chat/completions");
     settings.modelName = database_.setting("llm_model", "gemma4:e4b");
-    settings.temperature = database_.setting("llm_temperature", "1.0").toDouble();
-    settings.maxTokens = database_.setting("llm_max_tokens", "700").toInt();
+    settings.temperature = database_.setting("llm_temperature", "0.4").toDouble();
+    settings.maxTokens = database_.setting("llm_max_tokens", "512").toInt();
     settings.timeoutMs = database_.setting("llm_timeout_ms", "120000").toInt();
+    settings.keepAlive = database_.setting("llm_keep_alive", "1h");
+    settings.warmupOnStart = database_.setting("llm_warmup_on_start", "true") == "true";
     return settings;
 }

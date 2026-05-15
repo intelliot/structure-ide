@@ -13,6 +13,7 @@ public:
     explicit TutorEngine(QObject* parent = nullptr);
 
     void setLLMSettings(const LLMSettings& settings);
+    void warmup();
     QString initialMessage(const Problem& problem, const QString& mode) const;
     QString requestHint(const Problem& problem, const QString& mode, int hintLevel);
     QString chat(const Problem& problem,

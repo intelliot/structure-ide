@@ -127,9 +127,13 @@ bool Database::ensureSchema()
         ? QStringLiteral("gemma4:e4b")
         : currentModel);
 
-    setSetting("llm_temperature", setting("llm_temperature", "1.0"));
-    setSetting("llm_max_tokens", setting("llm_max_tokens", "700"));
+    const QString currentTemperature = setting("llm_temperature");
+    setSetting("llm_temperature", currentTemperature.isEmpty() || currentTemperature == "1.0" ? QStringLiteral("0.4") : currentTemperature);
+    const QString currentMaxTokens = setting("llm_max_tokens");
+    setSetting("llm_max_tokens", currentMaxTokens.isEmpty() || currentMaxTokens == "700" ? QStringLiteral("512") : currentMaxTokens);
     setSetting("llm_timeout_ms", setting("llm_timeout_ms", "120000"));
+    setSetting("llm_keep_alive", setting("llm_keep_alive", "1h"));
+    setSetting("llm_warmup_on_start", setting("llm_warmup_on_start", "true"));
     setSetting("cpp_standard", setting("cpp_standard", "c++17"));
     setSetting("compiler_path", setting("compiler_path", "clang++"));
     setSetting("python_path", setting("python_path", "python3"));
