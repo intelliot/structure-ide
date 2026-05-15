@@ -11,6 +11,7 @@
 #include "ui/CodeEditor.h"
 
 #include <QApplication>
+#include <QColor>
 #include <QDate>
 #include <QDateTime>
 #include <QKeyEvent>
@@ -20,7 +21,9 @@
 #include <QStandardPaths>
 #include <QString>
 #include <QTemporaryDir>
+#include <QTextBlock>
 #include <QTextCursor>
+#include <QTextLayout>
 #include <QUuid>
 #include <iostream>
 #include <stdexcept>
@@ -37,6 +40,22 @@ void sendKey(CodeEditor& editor, int key, const QString& text = QString())
 {
     QKeyEvent event(QEvent::KeyPress, key, Qt::NoModifier, text);
     QApplication::sendEvent(&editor, &event);
+}
+
+QColor explicitColorAt(CodeEditor& editor, int blockNumber, int column)
+{
+    QApplication::processEvents();
+    const QTextBlock block = editor.document()->findBlockByNumber(blockNumber);
+    if (!block.isValid() || block.layout() == nullptr) {
+        return {};
+    }
+
+    for (const QTextLayout::FormatRange& range : block.layout()->formats()) {
+        if (column >= range.start && column < range.start + range.length) {
+            return range.format.foreground().color();
+        }
+    }
+    return {};
 }
 
 QString twoSumCppSolution()
@@ -358,6 +377,37 @@ void testCodeEditorSmartEditing()
     sendKey(editor, Qt::Key_Apostrophe, "'");
     require(editor.toPlainText() == "value'", "Apostrophe after a word should not auto-pair");
 }
+
+void testCodeEditorSyntaxHighlighting()
+{
+    CodeEditor editor;
+    editor.setLanguage("C++");
+
+    const QString code = "#include <algorithm>\n"
+                         "#include <deque>\n"
+                         "if (seen.count(need)) {\n"
+                         "    deque<int> window;\n"
+                         "}\n";
+    editor.setPlainText(code);
+
+    const QString algorithmLine = "#include <algorithm>";
+    const QString dequeIncludeLine = "#include <deque>";
+    const QColor algorithmHeader = explicitColorAt(editor, 0, algorithmLine.indexOf("algorithm"));
+    const QColor dequeHeader = explicitColorAt(editor, 1, dequeIncludeLine.indexOf("deque"));
+    require(algorithmHeader.isValid(), "Include header was not highlighted");
+    require(algorithmHeader == dequeHeader, "Different include headers should share the same header color");
+
+    const QString typeLine = "    deque<int> window;";
+    const QColor dequeType = explicitColorAt(editor, 3, typeLine.indexOf("deque"));
+    require(dequeType.isValid(), "STL type was not highlighted in code");
+    require(dequeType != dequeHeader, "STL type color should be distinct from include header color");
+
+    const QString controlLine = "if (seen.count(need)) {";
+    const QColor ifKeyword = explicitColorAt(editor, 2, controlLine.indexOf("if"));
+    const QColor countFunction = explicitColorAt(editor, 2, controlLine.indexOf("count"));
+    require(ifKeyword.isValid() && countFunction.isValid(), "Control flow/function tokens were not highlighted");
+    require(ifKeyword != countFunction, "Control-flow keywords should not be colored as function calls");
+}
 }
 
 int main(int argc, char* argv[])
@@ -394,6 +444,7 @@ int main(int argc, char* argv[])
         testCppRunner(twoSum);
         testPythonRunner(twoSum);
         testCodeEditorSmartEditing();
+        testCodeEditorSyntaxHighlighting();
     } catch (const std::exception& error) {
         std::cerr << "Smoke test failed: " << error.what() << '\n';
         return 1;

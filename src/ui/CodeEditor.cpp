@@ -100,6 +100,9 @@ public:
         commentFormat_.setForeground(QColor("#7f8a99"));
         numberFormat_.setForeground(QColor("#a6e3a1"));
         functionFormat_.setForeground(QColor("#f5bde6"));
+        preprocessorFormat_.setForeground(QColor("#ff9f7a"));
+        preprocessorFormat_.setFontWeight(QFont::DemiBold);
+        includeHeaderFormat_.setForeground(QColor("#7ee787"));
 
         if (language_ == "Python") {
             keywords_ = {
@@ -150,7 +153,15 @@ protected:
         auto functionIt = functionPattern.globalMatch(text);
         while (functionIt.hasNext()) {
             const auto match = functionIt.next();
+            const QString functionName = match.captured(0);
+            if (keywords_.contains(functionName) || types_.contains(functionName)) {
+                continue;
+            }
             setFormat(match.capturedStart(), match.capturedLength(), functionFormat_);
+        }
+
+        if (language_ != "Python") {
+            highlightPreprocessor(text);
         }
 
         const int commentIndex = language_ == "Python" ? text.indexOf('#') : text.indexOf("//");
@@ -160,6 +171,23 @@ protected:
     }
 
 private:
+    void highlightPreprocessor(const QString& text)
+    {
+        static const QRegularExpression includePattern(R"(^(\s*#\s*include)\s*([<"][^>"]+[>"]))");
+        const QRegularExpressionMatch includeMatch = includePattern.match(text);
+        if (includeMatch.hasMatch()) {
+            setFormat(includeMatch.capturedStart(1), includeMatch.capturedLength(1), preprocessorFormat_);
+            setFormat(includeMatch.capturedStart(2), includeMatch.capturedLength(2), includeHeaderFormat_);
+            return;
+        }
+
+        static const QRegularExpression directivePattern(R"(^\s*#\s*[A-Za-z_][A-Za-z0-9_]*)");
+        const QRegularExpressionMatch directiveMatch = directivePattern.match(text);
+        if (directiveMatch.hasMatch()) {
+            setFormat(directiveMatch.capturedStart(), directiveMatch.capturedLength(), preprocessorFormat_);
+        }
+    }
+
     void highlightWord(const QString& text, const QString& word, const QTextCharFormat& format)
     {
         QRegularExpression pattern("\\b" + QRegularExpression::escape(word) + "\\b");
@@ -179,6 +207,8 @@ private:
     QTextCharFormat commentFormat_;
     QTextCharFormat numberFormat_;
     QTextCharFormat functionFormat_;
+    QTextCharFormat preprocessorFormat_;
+    QTextCharFormat includeHeaderFormat_;
 };
 
 CodeEditor::CodeEditor(QWidget* parent)
