@@ -129,6 +129,7 @@ bool Database::ensureSchema()
 
     setSetting("llm_temperature", setting("llm_temperature", "1.0"));
     setSetting("llm_max_tokens", setting("llm_max_tokens", "700"));
+    setSetting("llm_timeout_ms", setting("llm_timeout_ms", "120000"));
     setSetting("cpp_standard", setting("cpp_standard", "c++17"));
     setSetting("compiler_path", setting("compiler_path", "clang++"));
     setSetting("python_path", setting("python_path", "python3"));

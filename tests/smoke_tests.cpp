@@ -324,6 +324,7 @@ int main(int argc, char* argv[])
 
         Database database;
         require(database.open(), "Could not open test database: " + database.lastError());
+        require(database.setting("llm_timeout_ms") == "120000", "Default local LLM timeout was not initialized");
         const QVector<Problem> problems = loadProblems(database);
         const Problem twoSum = findProblem(problems, "two-sum");
         require(!twoSum.id.isEmpty(), "Could not load two-sum problem");

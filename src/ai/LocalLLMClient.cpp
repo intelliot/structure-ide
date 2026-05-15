@@ -8,6 +8,7 @@
 #include <QNetworkRequest>
 #include <QTimer>
 #include <QUrl>
+#include <algorithm>
 
 LocalLLMClient::LocalLLMClient(QObject* parent)
     : QObject(parent)
@@ -55,7 +56,8 @@ ChatResponse LocalLLMClient::sendChat(const QString& systemPrompt, const QVector
     timer.setSingleShot(true);
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
-    timer.start(settings_.timeoutMs);
+    const int timeoutMs = std::max(settings_.timeoutMs, 1000);
+    timer.start(timeoutMs);
     loop.exec();
 
     if (timer.isActive()) {
@@ -63,7 +65,8 @@ ChatResponse LocalLLMClient::sendChat(const QString& systemPrompt, const QVector
     } else {
         reply->abort();
         reply->deleteLater();
-        response.error = "Local LLM request timed out.";
+        response.error = "Local LLM request timed out after " + QString::number(timeoutMs / 1000)
+            + " seconds. The model may still be loading; try again or increase the local LLM timeout in Settings.";
         return response;
     }
 

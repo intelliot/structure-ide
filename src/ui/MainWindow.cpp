@@ -374,5 +374,6 @@ LLMSettings MainWindow::llmSettings() const
     settings.modelName = database_.setting("llm_model", "gemma4:e4b");
     settings.temperature = database_.setting("llm_temperature", "1.0").toDouble();
     settings.maxTokens = database_.setting("llm_max_tokens", "700").toInt();
+    settings.timeoutMs = database_.setting("llm_timeout_ms", "120000").toInt();
     return settings;
 }

@@ -10,7 +10,7 @@ struct LLMSettings {
     QString modelName = "gemma4:e4b";
     double temperature = 1.0;
     int maxTokens = 700;
-    int timeoutMs = 20000;
+    int timeoutMs = 120000;
 };
 
 struct ChatMessage {
