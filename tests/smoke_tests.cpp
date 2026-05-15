@@ -9,6 +9,7 @@
 #include "storage/ProblemRepository.h"
 #include "storage/ReviewRepository.h"
 #include "ui/CodeEditor.h"
+#include "ui/TutorPanel.h"
 
 #include <QApplication>
 #include <QColor>
@@ -423,6 +424,21 @@ void testCodeEditorSyntaxHighlighting()
     require(ifKeyword.isValid() && countFunction.isValid(), "Control flow/function tokens were not highlighted");
     require(ifKeyword != countFunction, "Control-flow keywords should not be colored as function calls");
 }
+
+void testTutorPanelMarkdownRendering()
+{
+    TutorPanel panel;
+    panel.appendAssistant("**Bold Text**\n\n- First point\n- Second point\n\n```cpp\nint x = 1;\n```");
+
+    auto* transcript = panel.findChild<QTextBrowser*>();
+    require(transcript != nullptr, "Tutor transcript was not available for inspection");
+
+    const QString html = transcript->toHtml();
+    require(html.contains("Bold Text"), "Rendered tutor transcript omitted bold text");
+    require(!html.contains("**Bold Text**"), "Tutor transcript displayed raw markdown bold markers");
+    require(!html.contains("```cpp"), "Tutor transcript displayed raw markdown code-fence markers");
+    require(html.contains("First point"), "Rendered tutor transcript omitted markdown list text");
+}
 }
 
 int main(int argc, char* argv[])
@@ -461,6 +477,7 @@ int main(int argc, char* argv[])
         testPythonRunner(twoSum);
         testCodeEditorSmartEditing();
         testCodeEditorSyntaxHighlighting();
+        testTutorPanelMarkdownRendering();
     } catch (const std::exception& error) {
         std::cerr << "Smoke test failed: " << error.what() << '\n';
         return 1;

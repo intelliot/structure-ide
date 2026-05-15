@@ -5,15 +5,21 @@
 #include <QLabel>
 #include <QScrollBar>
 #include <QTextDocument>
+#include <QTextDocumentFragment>
 #include <QVBoxLayout>
 
 namespace {
+QString markdownHtml(const QString& text)
+{
+    return QTextDocumentFragment::fromMarkdown(text).toHtml();
+}
+
 QString messageHtml(const QString& speaker, const QString& text, const QString& cssClass)
 {
     QString html;
     html += "<div class='" + cssClass + "'>";
     html += "<div class='speaker'>" + speaker.toHtmlEscaped() + "</div>";
-    html += "<div class='message-text'>" + text.toHtmlEscaped().replace("\n\n", "<br><br>").replace("\n", "<br>") + "</div>";
+    html += "<div class='message-text'>" + markdownHtml(text) + "</div>";
     html += "</div>";
     return html;
 }
@@ -41,6 +47,11 @@ TutorPanel::TutorPanel(QWidget* parent)
         .user { background: #14251e; border-color: #24563b; }
         .speaker { color: #51e192; font-weight: 800; margin-bottom: 4px; }
         .message-text { line-height: 1.38; }
+        .message-text p { margin: 0 0 8px 0; }
+        .message-text ul, .message-text ol { margin-top: 4px; margin-bottom: 8px; padding-left: 18px; }
+        .message-text li { margin-bottom: 3px; }
+        .message-text code { color: #ffd479; font-family: 'SF Mono', Menlo, monospace; background: #0a0f14; }
+        .message-text pre { background: #0a0f14; border: 1px solid #2a3039; border-radius: 6px; padding: 8px; }
     )CSS");
     layout->addWidget(transcript_, 1);
 
