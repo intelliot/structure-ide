@@ -8,16 +8,19 @@
 #include "storage/Database.h"
 #include "storage/ProblemRepository.h"
 #include "storage/ReviewRepository.h"
+#include "ui/CodeEditor.h"
 
-#include <QCoreApplication>
+#include <QApplication>
 #include <QDate>
 #include <QDateTime>
+#include <QKeyEvent>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
 #include <QString>
 #include <QTemporaryDir>
+#include <QTextCursor>
 #include <QUuid>
 #include <iostream>
 #include <stdexcept>
@@ -28,6 +31,12 @@ void require(bool condition, const QString& message)
     if (!condition) {
         throw std::runtime_error(message.toStdString());
     }
+}
+
+void sendKey(CodeEditor& editor, int key, const QString& text = QString())
+{
+    QKeyEvent event(QEvent::KeyPress, key, Qt::NoModifier, text);
+    QApplication::sendEvent(&editor, &event);
 }
 
 QString twoSumCppSolution()
@@ -306,13 +315,56 @@ void testPythonRunner(const Problem& problem)
     require(!syntaxError.passed, "Invalid Python unexpectedly passed");
     require(!syntaxError.runtimeStderr.trimmed().isEmpty(), "Python syntax error did not include stderr");
 }
+
+void testCodeEditorSmartEditing()
+{
+    CodeEditor editor;
+    editor.setLanguage("C++");
+
+    editor.setPlainText("");
+    sendKey(editor, Qt::Key_ParenLeft, "(");
+    require(editor.toPlainText() == "()", "Opening paren did not insert matching closer");
+    require(editor.textCursor().position() == 1, "Opening paren did not leave cursor inside pair");
+    sendKey(editor, Qt::Key_ParenRight, ")");
+    require(editor.toPlainText() == "()", "Closing paren over existing closer changed text");
+    require(editor.textCursor().position() == 2, "Closing paren did not skip over existing closer");
+
+    editor.setPlainText("{}");
+    QTextCursor cursor = editor.textCursor();
+    cursor.setPosition(1);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Return);
+    require(editor.toPlainText() == "{\n    \n}", "Return inside braces did not split and indent pair");
+    require(editor.textCursor().position() == 6, "Return inside braces did not place cursor on indented line");
+
+    editor.setPlainText("    if (x) {");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Return);
+    require(editor.toPlainText() == "    if (x) {\n        ", "Return after block opener did not preserve and increase indent");
+
+    editor.setPlainText("()");
+    cursor = editor.textCursor();
+    cursor.setPosition(1);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Backspace);
+    require(editor.toPlainText().isEmpty(), "Backspace inside empty pair did not delete both delimiters");
+
+    editor.setPlainText("value");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Apostrophe, "'");
+    require(editor.toPlainText() == "value'", "Apostrophe after a word should not auto-pair");
+}
 }
 
 int main(int argc, char* argv[])
 {
-    QCoreApplication app(argc, argv);
-    QCoreApplication::setOrganizationName("StructureSmokeTests");
-    QCoreApplication::setApplicationName("structure-smoke-" + QString::number(QCoreApplication::applicationPid()));
+    QApplication app(argc, argv);
+    QApplication::setOrganizationName("StructureSmokeTests");
+    QApplication::setApplicationName("structure-smoke-" + QString::number(QApplication::applicationPid()));
     QStandardPaths::setTestModeEnabled(true);
 
     try {
@@ -340,6 +392,7 @@ int main(int argc, char* argv[])
         testStorage(database, twoSum);
         testCppRunner(twoSum);
         testPythonRunner(twoSum);
+        testCodeEditorSmartEditing();
     } catch (const std::exception& error) {
         std::cerr << "Smoke test failed: " << error.what() << '\n';
         return 1;

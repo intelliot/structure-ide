@@ -3,6 +3,7 @@
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QFrame>
+#include <QKeyEvent>
 #include <QPainter>
 #include <QRegularExpression>
 #include <QResizeEvent>
@@ -10,6 +11,58 @@
 #include <QStringListModel>
 #include <QTextBlock>
 #include <utility>
+
+namespace {
+QString closingFor(const QString& opener)
+{
+    if (opener == "(") {
+        return ")";
+    }
+    if (opener == "[") {
+        return "]";
+    }
+    if (opener == "{") {
+        return "}";
+    }
+    if (opener == "\"") {
+        return "\"";
+    }
+    if (opener == "'") {
+        return "'";
+    }
+    return {};
+}
+
+QString openingFor(const QString& closer)
+{
+    if (closer == ")") {
+        return "(";
+    }
+    if (closer == "]") {
+        return "[";
+    }
+    if (closer == "}") {
+        return "{";
+    }
+    if (closer == "\"") {
+        return "\"";
+    }
+    if (closer == "'") {
+        return "'";
+    }
+    return {};
+}
+
+bool isCloser(const QString& text)
+{
+    return text == ")" || text == "]" || text == "}" || text == "\"" || text == "'";
+}
+
+bool isOpener(const QString& text)
+{
+    return text == "(" || text == "[" || text == "{" || text == "\"" || text == "'";
+}
+}
 
 class LineNumberArea final : public QWidget {
 public:
@@ -222,24 +275,22 @@ void CodeEditor::keyPressEvent(QKeyEvent* event)
         }
     }
 
+    if (event->key() == Qt::Key_Backspace && handleSmartBackspace()) {
+        return;
+    }
+
     if (event->key() == Qt::Key_Tab) {
         insertPlainText("    ");
         return;
     }
 
-    if (event->text() == "(") {
-        insertPlainText("()");
-        moveCursor(QTextCursor::Left);
+    if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
+        handleSmartNewline();
         return;
     }
-    if (event->text() == "[") {
-        insertPlainText("[]");
-        moveCursor(QTextCursor::Left);
-        return;
-    }
-    if (event->text() == "{") {
-        insertPlainText("{}");
-        moveCursor(QTextCursor::Left);
+
+    const QString text = event->text();
+    if (handleSmartCloser(text) || handleSmartOpener(text)) {
         return;
     }
 
@@ -293,6 +344,164 @@ void CodeEditor::updateLineNumberArea(const QRect& rect, int dy)
     if (rect.contains(viewport()->rect())) {
         updateLineNumberAreaWidth(0);
     }
+}
+
+bool CodeEditor::handleSmartBackspace()
+{
+    QTextCursor cursor = textCursor();
+    if (cursor.hasSelection() || cursor.position() == 0 || cursor.position() >= document()->characterCount() - 1) {
+        return false;
+    }
+
+    QTextCursor previous = cursor;
+    previous.movePosition(QTextCursor::PreviousCharacter, QTextCursor::KeepAnchor);
+    const QString before = previous.selectedText();
+
+    QTextCursor next = cursor;
+    next.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
+    const QString after = next.selectedText();
+
+    if (closingFor(before) != after) {
+        return false;
+    }
+
+    cursor.beginEditBlock();
+    next.removeSelectedText();
+    cursor.deletePreviousChar();
+    cursor.endEditBlock();
+    setTextCursor(cursor);
+    return true;
+}
+
+bool CodeEditor::handleSmartCloser(const QString& text)
+{
+    if (!isCloser(text)) {
+        return false;
+    }
+
+    QTextCursor cursor = textCursor();
+    if (cursor.hasSelection() || cursor.position() >= document()->characterCount() - 1) {
+        return false;
+    }
+
+    QTextCursor next = cursor;
+    next.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
+    if (next.selectedText() != text) {
+        return false;
+    }
+
+    const QString opener = openingFor(text);
+    if (opener.isEmpty()) {
+        return false;
+    }
+
+    cursor.movePosition(QTextCursor::NextCharacter);
+    setTextCursor(cursor);
+    return true;
+}
+
+bool CodeEditor::handleSmartNewline()
+{
+    QTextCursor cursor = textCursor();
+    if (cursor.hasSelection()) {
+        cursor.removeSelectedText();
+    }
+
+    const QString blockText = cursor.block().text();
+    const int positionInBlock = cursor.positionInBlock();
+    const QString beforeCursor = blockText.left(positionInBlock);
+    const QString afterCursor = blockText.mid(positionInBlock);
+    const QString baseIndent = currentLineIndent();
+
+    QString childIndent = baseIndent;
+    const QString trimmedBefore = beforeCursor.trimmed();
+    const bool opensBlock = trimmedBefore.endsWith("{")
+        || trimmedBefore.endsWith("[")
+        || trimmedBefore.endsWith("(")
+        || (language_ == "Python" && trimmedBefore.endsWith(":"));
+    if (opensBlock) {
+        childIndent += "    ";
+    }
+
+    const bool splitPair = (trimmedBefore.endsWith("{") && afterCursor.trimmed().startsWith("}"))
+        || (trimmedBefore.endsWith("[") && afterCursor.trimmed().startsWith("]"))
+        || (trimmedBefore.endsWith("(") && afterCursor.trimmed().startsWith(")"));
+
+    const int cursorStart = cursor.position();
+    if (splitPair) {
+        const QString insertion = "\n" + childIndent + "\n" + baseIndent;
+        cursor.insertText(insertion);
+        cursor.setPosition(cursorStart + 1 + childIndent.length());
+    } else {
+        const QString insertion = "\n" + childIndent;
+        cursor.insertText(insertion);
+        cursor.setPosition(cursorStart + insertion.length());
+    }
+
+    setTextCursor(cursor);
+    return true;
+}
+
+bool CodeEditor::handleSmartOpener(const QString& text)
+{
+    if (!isOpener(text)) {
+        return false;
+    }
+
+    const QString closer = closingFor(text);
+    if (closer.isEmpty()) {
+        return false;
+    }
+
+    QTextCursor cursor = textCursor();
+    if (cursor.hasSelection()) {
+        const QString selected = cursor.selectedText();
+        cursor.insertText(text + selected + closer);
+        cursor.setPosition(cursor.position() - closer.length());
+        setTextCursor(cursor);
+        return true;
+    }
+
+    if (text == "\"" || text == "'") {
+        if (cursor.position() > 0) {
+            QTextCursor previous = cursor;
+            previous.movePosition(QTextCursor::PreviousCharacter, QTextCursor::KeepAnchor);
+            const QString previousText = previous.selectedText();
+            const QChar previousChar = previousText.isEmpty() ? QChar() : previousText.at(0);
+            if (previousText == "\\" || previousChar.isLetterOrNumber() || previousChar == '_') {
+                return false;
+            }
+        }
+
+        if (cursor.position() < document()->characterCount() - 1) {
+            QTextCursor next = cursor;
+            next.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
+            const QString nextText = next.selectedText();
+            const QChar nextChar = nextText.isEmpty() ? QChar() : nextText.at(0);
+            if (nextChar.isLetterOrNumber() || nextChar == '_') {
+                return false;
+            }
+        }
+    }
+
+    cursor.insertText(text + closer);
+    cursor.movePosition(QTextCursor::PreviousCharacter);
+    setTextCursor(cursor);
+    return true;
+}
+
+QString CodeEditor::currentLineIndent() const
+{
+    const QString blockText = textCursor().block().text();
+    QString indent;
+    for (const QChar ch : blockText) {
+        if (ch == ' ' || ch == '\t') {
+            indent.append(ch);
+        } else {
+            break;
+        }
+    }
+    return indent;
 }
 
 void CodeEditor::insertCompletion(const QString& completion)

@@ -28,6 +28,11 @@ private slots:
     void insertCompletion(const QString& completion);
 
 private:
+    bool handleSmartBackspace();
+    bool handleSmartCloser(const QString& text);
+    bool handleSmartNewline();
+    bool handleSmartOpener(const QString& text);
+    QString currentLineIndent() const;
     QString textUnderCursor() const;
     void refreshCompleter();
 

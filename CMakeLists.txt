@@ -104,6 +104,8 @@ add_executable(StructureSmokeTests
     src/storage/AttemptRepository.cpp
     src/storage/ReviewRepository.h
     src/storage/ReviewRepository.cpp
+    src/ui/CodeEditor.h
+    src/ui/CodeEditor.cpp
 )
 
 target_include_directories(StructureSmokeTests PRIVATE src)
