@@ -279,6 +279,7 @@ void testStorage(Database& database, const Problem& problem)
     require(attempts.save(attempt), "Could not save attempt");
     require(attempts.totalAttempts() == 1, "Attempt total did not update");
     require(attempts.solvedCount() == 1, "Solved count did not update");
+    require(attempts.solvedProblemIds().contains(problem.id), "Solved problem id was not returned");
     require(int(attempts.averageSolveSeconds()) == 120, "Average solve time did not update");
     const QVector<Attempt> recentAttempts = attempts.recentForProblem(problem.id);
     require(recentAttempts.size() == 1, "Recent attempts query did not return saved attempt");

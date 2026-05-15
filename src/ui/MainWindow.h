@@ -39,12 +39,15 @@ private:
     void resetTimer();
     void updateTimerLabel();
     void updateDashboard();
+    void updateNextProblemButton(bool completedCurrentProblem = false);
     void runCurrentCode(bool includeHiddenTests);
     void submitAttempt();
     void openSettings();
     void onLanguageChanged();
     void scheduleAutosave();
     void autosaveCurrentSolution(const QString& source);
+    Problem nextRecommendedProblem(bool completedCurrentProblem = false) const;
+    void openNextRecommendedProblem();
     bool editorMatchesStarter(const QString& language) const;
     void loadStarterForLanguage(const QString& language);
     ExecutionConfig executionConfig() const;
@@ -74,6 +77,7 @@ private:
     QLabel* timerLabel_ = nullptr;
     QPushButton* runButton_ = nullptr;
     QPushButton* submitButton_ = nullptr;
+    QPushButton* nextProblemButton_ = nullptr;
 
     QTimer timer_;
     QTimer autosaveTimer_;
@@ -81,6 +85,7 @@ private:
     int runCount_ = 0;
     int hintLevel_ = 0;
     int tutorRequestId_ = 0;
+    QString nextProblemId_;
     bool tutorBusy_ = false;
     bool loadingCode_ = false;
 };

@@ -20,6 +20,8 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QShortcut>
+#include <QSet>
 #include <QSignalBlocker>
 #include <QSplitter>
 #include <QStringList>
@@ -80,6 +82,24 @@ QString codeMetricsToJson(const QString& code)
         {"uses_using_namespace_std", code.contains(QStringLiteral("using namespace std"))},
     };
     return QString::fromUtf8(QJsonDocument(metrics).toJson(QJsonDocument::Compact));
+}
+
+QString compactProblemTitle(const QString& title)
+{
+    constexpr int maxLength = 24;
+    if (title.size() <= maxLength) {
+        return title;
+    }
+    return title.left(maxLength - 3) + "...";
+}
+
+void setShortcutKeys(QShortcut* shortcut, const QStringList& keys)
+{
+    QList<QKeySequence> sequences;
+    for (const QString& key : keys) {
+        sequences.append(QKeySequence(key));
+    }
+    shortcut->setKeys(sequences);
 }
 }
 
@@ -165,6 +185,32 @@ void MainWindow::buildUi()
     });
     connect(runButton_, &QPushButton::clicked, this, [this] { runCurrentCode(false); });
     connect(submitButton_, &QPushButton::clicked, this, &MainWindow::submitAttempt);
+    connect(nextProblemButton_, &QPushButton::clicked, this, &MainWindow::openNextRecommendedProblem);
+
+    auto* runShortcut = new QShortcut(this);
+    setShortcutKeys(runShortcut, {"Ctrl+Return", "Meta+Return"});
+    connect(runShortcut, &QShortcut::activated, this, [this] {
+        if (runButton_->isEnabled()) {
+            runCurrentCode(false);
+        }
+    });
+
+    auto* submitShortcut = new QShortcut(this);
+    setShortcutKeys(submitShortcut, {"Ctrl+Shift+Return", "Meta+Shift+Return"});
+    connect(submitShortcut, &QShortcut::activated, this, [this] {
+        if (submitButton_->isEnabled()) {
+            submitAttempt();
+        }
+    });
+
+    auto* nextShortcut = new QShortcut(this);
+    setShortcutKeys(nextShortcut, {"Ctrl+Shift+N", "Meta+Shift+N"});
+    connect(nextShortcut, &QShortcut::activated, this, [this] {
+        if (nextProblemButton_->isEnabled()) {
+            openNextRecommendedProblem();
+        }
+    });
+
     autosaveTimer_.setSingleShot(true);
     autosaveTimer_.setInterval(1500);
     connect(&autosaveTimer_, &QTimer::timeout, this, [this] {
@@ -241,10 +287,14 @@ void MainWindow::buildTopBar(QVBoxLayout* root)
 
     runButton_ = new QPushButton("Run Code", this);
     submitButton_ = new QPushButton("Submit Code", this);
+    nextProblemButton_ = new QPushButton("Next Problem", this);
     runButton_->setObjectName("SecondaryAction");
     submitButton_->setObjectName("PrimaryAction");
-    runButton_->setToolTip("Compile and run sample tests.");
-    submitButton_->setToolTip("Run sample and hidden local tests, then save the attempt.");
+    nextProblemButton_->setObjectName("SecondaryAction");
+    nextProblemButton_->setEnabled(false);
+    runButton_->setToolTip("Compile and run sample tests. Shortcut: Cmd/Ctrl+Return.");
+    submitButton_->setToolTip("Run sample and hidden local tests, then save the attempt. Shortcut: Cmd/Ctrl+Shift+Return.");
+    nextProblemButton_->setToolTip("Complete this problem to unlock the next recommended problem.");
     timerLabel_ = new QLabel("00:00", this);
     timerLabel_->setMinimumWidth(78);
     timerLabel_->setAlignment(Qt::AlignCenter);
@@ -262,6 +312,7 @@ void MainWindow::buildTopBar(QVBoxLayout* root)
     top->addSpacing(4);
     top->addWidget(runButton_);
     top->addWidget(submitButton_);
+    top->addWidget(nextProblemButton_);
     top->addStretch(1);
     top->addWidget(timerLabel_);
     top->addWidget(settingsButton);
@@ -310,6 +361,8 @@ void MainWindow::selectProblem(const Problem& problem)
     tutorPanel_->resetTranscript(tutorEngine_.initialMessage(currentProblem_, modeCombo_->currentText()));
     outputPanel_->showMessage("Ready. Run sample tests when you have a serious attempt.");
     resetTimer();
+    updateNextProblemButton();
+    codeEditor_->setFocus();
 }
 
 void MainWindow::resetTimer()
@@ -335,6 +388,33 @@ void MainWindow::updateDashboard()
                               attemptRepository_->averageSolveSeconds(),
                               attemptRepository_->averageHintLevel(),
                               reviewRepository_->dueCards().size());
+}
+
+void MainWindow::updateNextProblemButton(bool completedCurrentProblem)
+{
+    if (!nextProblemButton_) {
+        return;
+    }
+
+    const Problem next = nextRecommendedProblem(completedCurrentProblem);
+    nextProblemId_ = next.id;
+
+    const bool currentSolved = completedCurrentProblem
+        || (attemptRepository_ && attemptRepository_->solvedProblemIds().contains(currentProblem_.id));
+    if (next.id.isEmpty()) {
+        nextProblemButton_->setText(currentSolved ? "All Done" : "Next Problem");
+        nextProblemButton_->setEnabled(false);
+        nextProblemButton_->setToolTip(currentSolved
+                ? "Every built-in problem has a passing submitted attempt."
+                : "Complete this problem to unlock the next recommended problem.");
+        return;
+    }
+
+    nextProblemButton_->setText("Next: " + compactProblemTitle(next.title));
+    nextProblemButton_->setEnabled(currentSolved);
+    nextProblemButton_->setToolTip(currentSolved
+            ? "Open the next recommended unsolved problem: " + next.title + ". Shortcut: Cmd/Ctrl+Shift+N."
+            : "Complete this problem to unlock the next recommended problem: " + next.title + ".");
 }
 
 void MainWindow::runCurrentCode(bool includeHiddenTests)
@@ -450,6 +530,7 @@ void MainWindow::submitAttempt()
                                     }
 
                                     updateDashboard();
+                                    updateNextProblemButton(attempt.passedHiddenTests);
                                     runButton_->setEnabled(true);
                                     submitButton_->setEnabled(true);
                                     tutorPanel_->setBusy(false);
@@ -531,6 +612,52 @@ void MainWindow::autosaveCurrentSolution(const QString& source)
     snapshot.createdAt = now;
     snapshot.updatedAt = now;
     solutionRepository_->save(snapshot);
+}
+
+Problem MainWindow::nextRecommendedProblem(bool completedCurrentProblem) const
+{
+    if (problems_.isEmpty() || currentProblem_.id.isEmpty() || !attemptRepository_) {
+        return {};
+    }
+
+    QSet<QString> solvedIds = attemptRepository_->solvedProblemIds();
+    if (completedCurrentProblem) {
+        solvedIds.insert(currentProblem_.id);
+    }
+
+    int currentIndex = -1;
+    for (int i = 0; i < problems_.size(); ++i) {
+        if (problems_.at(i).id == currentProblem_.id) {
+            currentIndex = i;
+            break;
+        }
+    }
+    if (currentIndex < 0) {
+        return {};
+    }
+
+    for (int offset = 1; offset < problems_.size(); ++offset) {
+        const Problem& candidate = problems_.at((currentIndex + offset) % problems_.size());
+        if (!solvedIds.contains(candidate.id)) {
+            return candidate;
+        }
+    }
+
+    return {};
+}
+
+void MainWindow::openNextRecommendedProblem()
+{
+    if (nextProblemId_.isEmpty()) {
+        return;
+    }
+
+    for (const Problem& problem : problems_) {
+        if (problem.id == nextProblemId_) {
+            selectProblem(problem);
+            return;
+        }
+    }
 }
 
 bool MainWindow::editorMatchesStarter(const QString& language) const

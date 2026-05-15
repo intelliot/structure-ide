@@ -107,6 +107,20 @@ QVector<Attempt> AttemptRepository::recentForProblem(const QString& problemId, i
     return attempts;
 }
 
+QSet<QString> AttemptRepository::solvedProblemIds() const
+{
+    QSet<QString> ids;
+    QSqlQuery query(database_.connection());
+    if (!query.exec("SELECT DISTINCT problem_id FROM attempts WHERE passed_hidden_tests = 1")) {
+        return ids;
+    }
+
+    while (query.next()) {
+        ids.insert(query.value(0).toString());
+    }
+    return ids;
+}
+
 int AttemptRepository::solvedCount() const
 {
     QSqlQuery query(database_.connection());
