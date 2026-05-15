@@ -33,6 +33,7 @@ public:
 private:
     void buildUi();
     void buildTopBar(QVBoxLayout* root);
+    void buildShortcutStatusBar();
     void loadSettings();
     void refreshProblems();
     void selectProblem(const Problem& problem);
@@ -78,6 +79,7 @@ private:
     QPushButton* runButton_ = nullptr;
     QPushButton* submitButton_ = nullptr;
     QPushButton* nextProblemButton_ = nullptr;
+    QLabel* shortcutStatusLabel_ = nullptr;
 
     QTimer timer_;
     QTimer autosaveTimer_;

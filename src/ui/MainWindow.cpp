@@ -24,6 +24,7 @@
 #include <QSet>
 #include <QSignalBlocker>
 #include <QSplitter>
+#include <QStatusBar>
 #include <QStringList>
 #include <QTabWidget>
 #include <QToolButton>
@@ -171,6 +172,7 @@ void MainWindow::buildUi()
     root->addWidget(mainSplitter, 1);
 
     setCentralWidget(central);
+    buildShortcutStatusBar();
 
     connect(problemPanel_, &ProblemPanel::problemSelected, this, &MainWindow::selectProblem);
     connect(languageCombo_, &QComboBox::currentTextChanged, this, &MainWindow::onLanguageChanged);
@@ -317,6 +319,33 @@ void MainWindow::buildTopBar(QVBoxLayout* root)
     top->addWidget(timerLabel_);
     top->addWidget(settingsButton);
     root->addWidget(topBar);
+}
+
+void MainWindow::buildShortcutStatusBar()
+{
+    auto* bar = statusBar();
+    bar->setObjectName("ShortcutStatusBar");
+    bar->setSizeGripEnabled(false);
+    bar->setStyleSheet(
+        "QStatusBar#ShortcutStatusBar {"
+        " background: #0f141a;"
+        " border-top: 1px solid #2a3039;"
+        " color: #8f9aaa;"
+        " padding: 0 8px;"
+        "}"
+        "QLabel#ShortcutReference {"
+        " color: #9aa6b6;"
+        " font-family: 'SF Mono', Menlo, monospace;"
+        " font-size: 12px;"
+        " padding: 3px 2px;"
+        "}");
+
+    shortcutStatusLabel_ = new QLabel(
+            "Shortcuts: Cmd/Ctrl+/ comment  |  Cmd/Ctrl+Return run  |  Cmd/Ctrl+Shift+Return submit  |  Cmd/Ctrl+Shift+N next  |  Tab / Shift+Tab indent",
+            this);
+    shortcutStatusLabel_->setObjectName("ShortcutReference");
+    shortcutStatusLabel_->setTextInteractionFlags(Qt::NoTextInteraction);
+    bar->addWidget(shortcutStatusLabel_, 1);
 }
 
 void MainWindow::loadSettings()
