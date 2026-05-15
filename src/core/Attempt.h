@@ -14,8 +14,18 @@ struct Attempt {
     int hintLevelUsed = 0;
     bool passedSampleTests = false;
     bool passedHiddenTests = false;
+    bool compiled = false;
+    bool ran = false;
+    bool timedOut = false;
+    int executionElapsedMs = 0;
     QString userTimeComplexity;
     QString userSpaceComplexity;
+    QString compilerStdout;
+    QString compilerStderr;
+    QString runtimeStdout;
+    QString runtimeStderr;
+    QString testResultsJson;
+    QString codeMetricsJson;
     QString aiFeedback;
     QDateTime createdAt;
 };

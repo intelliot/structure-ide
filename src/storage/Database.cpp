@@ -5,7 +5,42 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
+#include <QPair>
+#include <QVector>
 #include <QtGlobal>
+
+namespace {
+bool ensureColumn(QSqlDatabase database,
+                  const QString& table,
+                  const QString& column,
+                  const QString& definition,
+                  QString* error)
+{
+    QSqlQuery columns(database);
+    if (!columns.exec(QStringLiteral("PRAGMA table_info(%1)").arg(table))) {
+        if (error) {
+            *error = columns.lastError().text();
+        }
+        return false;
+    }
+
+    while (columns.next()) {
+        if (columns.value(1).toString() == column) {
+            return true;
+        }
+    }
+
+    QSqlQuery alter(database);
+    const QString statement = QStringLiteral("ALTER TABLE %1 ADD COLUMN %2 %3").arg(table, column, definition);
+    if (!alter.exec(statement)) {
+        if (error) {
+            *error = alter.lastError().text();
+        }
+        return false;
+    }
+    return true;
+}
+}
 
 Database::Database()
     : connectionName_("structure-main")
@@ -76,8 +111,18 @@ bool Database::ensureSchema()
             hint_level_used INTEGER,
             passed_sample_tests INTEGER,
             passed_hidden_tests INTEGER,
+            compiled INTEGER,
+            ran INTEGER,
+            timed_out INTEGER,
+            execution_elapsed_ms INTEGER,
             user_time_complexity TEXT,
             user_space_complexity TEXT,
+            compiler_stdout TEXT,
+            compiler_stderr TEXT,
+            runtime_stdout TEXT,
+            runtime_stderr TEXT,
+            test_results_json TEXT,
+            code_metrics_json TEXT,
             ai_feedback TEXT,
             created_at TEXT NOT NULL
         ))SQL",
@@ -110,6 +155,24 @@ bool Database::ensureSchema()
     for (const QString& statement : statements) {
         if (!query.exec(statement)) {
             lastError_ = query.lastError().text();
+            return false;
+        }
+    }
+
+    const QVector<QPair<QString, QString>> attemptColumns = {
+        {"compiled", "INTEGER DEFAULT 0"},
+        {"ran", "INTEGER DEFAULT 0"},
+        {"timed_out", "INTEGER DEFAULT 0"},
+        {"execution_elapsed_ms", "INTEGER DEFAULT 0"},
+        {"compiler_stdout", "TEXT"},
+        {"compiler_stderr", "TEXT"},
+        {"runtime_stdout", "TEXT"},
+        {"runtime_stderr", "TEXT"},
+        {"test_results_json", "TEXT DEFAULT '[]'"},
+        {"code_metrics_json", "TEXT DEFAULT '{}'"},
+    };
+    for (const auto& column : attemptColumns) {
+        if (!ensureColumn(connection(), "attempts", column.first, column.second, &lastError_)) {
             return false;
         }
     }

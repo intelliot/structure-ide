@@ -12,16 +12,76 @@
 #include <QApplication>
 #include <QHBoxLayout>
 #include <QInputDialog>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLineEdit>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSignalBlocker>
 #include <QSplitter>
+#include <QStringList>
 #include <QTabWidget>
 #include <QToolButton>
 #include <QUuid>
 #include <QVBoxLayout>
+
+namespace {
+QString testResultsToJson(const ExecutionResult& result)
+{
+    QJsonArray tests;
+    for (const TestResult& test : result.testResults) {
+        tests.append(QJsonObject {
+            {"name", test.name},
+            {"input", test.input},
+            {"expected_output", test.expectedOutput},
+            {"actual_output", test.actualOutput},
+            {"runtime_stderr", test.runtimeStderr},
+            {"passed", test.passed},
+            {"timed_out", test.timedOut},
+            {"elapsed_ms", test.elapsedMs},
+        });
+    }
+    return QString::fromUtf8(QJsonDocument(tests).toJson(QJsonDocument::Compact));
+}
+
+QString codeMetricsToJson(const QString& code)
+{
+    const QStringList lines = code.split('\n');
+    int nonEmptyLines = 0;
+    int commentLines = 0;
+    QJsonArray includes;
+    static const QRegularExpression includeExpression(QStringLiteral("^\\s*#include\\s*<([^>]+)>"));
+
+    for (const QString& line : lines) {
+        const QString trimmed = line.trimmed();
+        if (!trimmed.isEmpty()) {
+            ++nonEmptyLines;
+        }
+        if (trimmed.startsWith("//")) {
+            ++commentLines;
+        }
+
+        const QRegularExpressionMatch match = includeExpression.match(line);
+        if (match.hasMatch()) {
+            includes.append(match.captured(1));
+        }
+    }
+
+    const QJsonObject metrics {
+        {"characters", code.size()},
+        {"lines", lines.size()},
+        {"non_empty_lines", nonEmptyLines},
+        {"comment_lines", commentLines},
+        {"include_count", includes.size()},
+        {"includes", includes},
+        {"uses_using_namespace_std", code.contains(QStringLiteral("using namespace std"))},
+    };
+    return QString::fromUtf8(QJsonDocument(metrics).toJson(QJsonDocument::Compact));
+}
+}
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -331,8 +391,18 @@ void MainWindow::submitAttempt()
     attempt.hintLevelUsed = hintLevel_;
     attempt.passedSampleTests = samplePassed;
     attempt.passedHiddenTests = result.passed;
+    attempt.compiled = result.compiled;
+    attempt.ran = result.ran;
+    attempt.timedOut = result.timedOut;
+    attempt.executionElapsedMs = result.elapsedMs;
     attempt.userTimeComplexity = timeGuess;
     attempt.userSpaceComplexity = spaceGuess;
+    attempt.compilerStdout = result.compilerStdout;
+    attempt.compilerStderr = result.compilerStderr;
+    attempt.runtimeStdout = result.runtimeStdout;
+    attempt.runtimeStderr = result.runtimeStderr;
+    attempt.testResultsJson = testResultsToJson(result);
+    attempt.codeMetricsJson = codeMetricsToJson(attempt.code);
     attempt.createdAt = QDateTime::currentDateTimeUtc();
 
     tutorBusy_ = true;
