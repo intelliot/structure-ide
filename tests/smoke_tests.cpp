@@ -559,6 +559,8 @@ void testTutorPanelMarkdownRendering()
     panel.beginAssistantStream();
     QApplication::processEvents();
     require(transcript->toPlainText().contains("thinking", Qt::CaseInsensitive), "Tutor stream did not show a loading state");
+    require(!transcript->toHtml().contains("<u>"), "Tutor loading state should not be underlined");
+    require(!transcript->toHtml().contains("text-decoration: underline"), "Tutor loading state should not use underline styling");
     panel.updateAssistantStream("Partial **streamed** response");
     QApplication::processEvents();
     require(transcript->toHtml().contains("Partial"), "Tutor stream did not render partial text");

@@ -41,7 +41,7 @@ QString messageHtml(const QString& speaker, const QString& text, const QString& 
 
 QString workingText()
 {
-    return "_Structure is thinking..._";
+    return "Structure is thinking...";
 }
 }
 
@@ -65,6 +65,7 @@ TutorPanel::TutorPanel(QWidget* parent)
         .assistant, .user { border: 1px solid #29313b; border-radius: 7px; margin: 0 0 10px 0; padding: 10px; }
         .assistant { background: #121a22; }
         .assistant-streaming { border: 1px solid #49657d; border-radius: 7px; margin: 0 0 10px 0; padding: 10px; background: #121d28; }
+        .assistant-streaming .message-text { color: #aeb9c6; font-style: normal; text-decoration: none; }
         .user { background: #14251e; border-color: #24563b; }
         .speaker { color: #51e192; font-weight: 800; margin-bottom: 4px; }
         .message-text { line-height: 1.38; }
