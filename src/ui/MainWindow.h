@@ -72,7 +72,6 @@ private:
     QPushButton* submitButton_ = nullptr;
 
     QTimer timer_;
-    QTimer llmWarmupTimer_;
     int elapsedSeconds_ = 0;
     int runCount_ = 0;
     int hintLevel_ = 0;

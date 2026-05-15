@@ -34,10 +34,6 @@ MainWindow::MainWindow(QWidget* parent)
     attemptRepository_ = std::make_unique<AttemptRepository>(database_);
     reviewRepository_ = std::make_unique<ReviewRepository>(database_);
 
-    connect(&llmWarmupTimer_, &QTimer::timeout, this, [this] {
-        tutorEngine_.warmup();
-    });
-
     buildUi();
     loadSettings();
     refreshProblems();
@@ -180,9 +176,6 @@ void MainWindow::loadSettings()
 
     if (settings.warmupOnStart) {
         tutorEngine_.warmup();
-        llmWarmupTimer_.start(30 * 60 * 1000);
-    } else {
-        llmWarmupTimer_.stop();
     }
 }
 

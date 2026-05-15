@@ -113,7 +113,7 @@ Check local model latency:
 scripts/check-gemma4-local.sh
 ```
 
-For fast first responses, Structure also warms the configured model in the background when the app opens and refreshes that warmup periodically while the app is running. The Ollama path uses the native `/api/generate` warmup call with `keep_alive=1h`, while Tutor chat still uses the OpenAI-compatible `/v1/chat/completions` endpoint. You can adjust timeout, max tokens, temperature, keep-alive, and startup warmup in Settings.
+For fast first responses, Structure also warms the configured model once in the background when the app opens. The Ollama path uses the native `/api/generate` warmup call with `keep_alive=1h`, so Ollama keeps the model resident after that one warmup; Tutor chat still uses the OpenAI-compatible `/v1/chat/completions` endpoint. You can adjust timeout, max tokens, temperature, keep-alive, and startup warmup in Settings.
 
 The scripts use Ollama on macOS because Ollama supports Apple M-series CPU/GPU execution and exposes an OpenAI-compatible `/v1/chat/completions` endpoint. For this app, that gives the simplest fast local path while preserving the existing local-first HTTP client.
 
