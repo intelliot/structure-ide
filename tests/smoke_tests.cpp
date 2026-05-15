@@ -39,9 +39,12 @@ void require(bool condition, const QString& message)
     }
 }
 
-void sendKey(CodeEditor& editor, int key, const QString& text = QString())
+void sendKey(CodeEditor& editor,
+             int key,
+             const QString& text = QString(),
+             Qt::KeyboardModifiers modifiers = Qt::NoModifier)
 {
-    QKeyEvent event(QEvent::KeyPress, key, Qt::NoModifier, text);
+    QKeyEvent event(QEvent::KeyPress, key, modifiers, text);
     QApplication::sendEvent(&editor, &event);
 }
 
@@ -454,6 +457,60 @@ void testCodeEditorSmartEditing()
     require(editor.toPlainText() == "value'", "Apostrophe after a word should not auto-pair");
 }
 
+void testCodeEditorLineShortcuts()
+{
+    CodeEditor editor;
+    editor.setLanguage("C++");
+
+    editor.setPlainText("int a = 1;\nint b = 2;\n");
+    QTextCursor cursor = editor.textCursor();
+    cursor.setPosition(0);
+    cursor.setPosition(editor.toPlainText().indexOf("int b = 2;") + QString("int b = 2;").size(), QTextCursor::KeepAnchor);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Slash, "/", Qt::ControlModifier);
+    require(editor.toPlainText() == "// int a = 1;\n// int b = 2;\n", "Command slash did not comment selected C++ lines");
+    sendKey(editor, Qt::Key_Slash, "/", Qt::ControlModifier);
+    require(editor.toPlainText() == "int a = 1;\nint b = 2;\n", "Command slash did not uncomment selected C++ lines");
+
+    editor.setPlainText("int main();");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Slash, "/", Qt::MetaModifier);
+    require(editor.toPlainText() == "// int main();", "Meta slash did not comment the current C++ line");
+    sendKey(editor, Qt::Key_Slash, "/", Qt::MetaModifier);
+    require(editor.toPlainText() == "int main();", "Meta slash did not uncomment the current C++ line");
+
+    editor.setLanguage("Python");
+    editor.setPlainText("x = 1\nprint(x)\n");
+    cursor = editor.textCursor();
+    cursor.setPosition(0);
+    cursor.setPosition(editor.toPlainText().indexOf("print(x)") + QString("print(x)").size(), QTextCursor::KeepAnchor);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Slash, "/", Qt::ControlModifier);
+    require(editor.toPlainText() == "# x = 1\n# print(x)\n", "Command slash did not use Python comment prefix");
+
+    editor.setLanguage("C++");
+    editor.setPlainText("if (x) {\nreturn 0;\n}\n");
+    cursor = editor.textCursor();
+    cursor.setPosition(0);
+    cursor.setPosition(editor.toPlainText().indexOf("}"), QTextCursor::KeepAnchor);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Tab);
+    require(editor.toPlainText() == "    if (x) {\n    return 0;\n}\n", "Tab did not indent selected lines");
+    sendKey(editor, Qt::Key_Backtab, "", Qt::ShiftModifier);
+    require(editor.toPlainText() == "if (x) {\nreturn 0;\n}\n", "Shift-Tab did not unindent selected lines");
+
+    editor.setPlainText("value\n");
+    cursor = editor.textCursor();
+    cursor.setPosition(2);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_BracketRight, "]", Qt::ControlModifier);
+    require(editor.toPlainText() == "    value\n", "Command bracket-right did not indent current line");
+    sendKey(editor, Qt::Key_BracketLeft, "[", Qt::ControlModifier);
+    require(editor.toPlainText() == "value\n", "Command bracket-left did not unindent current line");
+}
+
 void testCodeEditorSyntaxHighlighting()
 {
     CodeEditor editor;
@@ -576,6 +633,7 @@ int main(int argc, char* argv[])
         testCppRunner(twoSum);
         testPythonRunner(twoSum);
         testCodeEditorSmartEditing();
+        testCodeEditorLineShortcuts();
         testCodeEditorSyntaxHighlighting();
         testTutorPanelMarkdownRendering();
         testTestOutputPanelFailureDetails();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QCompleter>
+#include <QPair>
 #include <QPlainTextEdit>
 #include <QSyntaxHighlighter>
 
@@ -32,7 +33,10 @@ private:
     bool handleSmartCloser(const QString& text);
     bool handleSmartNewline();
     bool handleSmartOpener(const QString& text);
+    void indentSelectedLines(bool indent);
+    void toggleLineComment();
     QString currentLineIndent() const;
+    QPair<int, int> selectedBlockNumbers() const;
     QString textUnderCursor() const;
     void refreshCompleter();
 

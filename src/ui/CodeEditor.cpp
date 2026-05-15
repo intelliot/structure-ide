@@ -62,6 +62,35 @@ bool isOpener(const QString& text)
 {
     return text == "(" || text == "[" || text == "{" || text == "\"" || text == "'";
 }
+
+bool hasPrimaryModifier(const QKeyEvent* event)
+{
+    const Qt::KeyboardModifiers modifiers = event->modifiers();
+    return modifiers.testFlag(Qt::ControlModifier) || modifiers.testFlag(Qt::MetaModifier);
+}
+
+int firstNonWhitespaceColumn(const QString& text)
+{
+    for (int i = 0; i < text.size(); ++i) {
+        if (!text.at(i).isSpace()) {
+            return i;
+        }
+    }
+    return text.size();
+}
+
+int unindentWidth(const QString& text)
+{
+    if (text.startsWith('\t')) {
+        return 1;
+    }
+
+    int spaces = 0;
+    while (spaces < text.size() && spaces < 4 && text.at(spaces) == ' ') {
+        ++spaces;
+    }
+    return spaces;
+}
 }
 
 class LineNumberArea final : public QWidget {
@@ -298,6 +327,21 @@ void CodeEditor::resizeEvent(QResizeEvent* event)
 
 void CodeEditor::keyPressEvent(QKeyEvent* event)
 {
+    if (hasPrimaryModifier(event) && event->key() == Qt::Key_Slash) {
+        toggleLineComment();
+        return;
+    }
+
+    if (hasPrimaryModifier(event) && event->key() == Qt::Key_BracketRight) {
+        indentSelectedLines(true);
+        return;
+    }
+
+    if (hasPrimaryModifier(event) && event->key() == Qt::Key_BracketLeft) {
+        indentSelectedLines(false);
+        return;
+    }
+
     if (completer_->popup()->isVisible()) {
         if (event->key() == Qt::Key_Enter || event->key() == Qt::Key_Return || event->key() == Qt::Key_Escape || event->key() == Qt::Key_Tab) {
             event->ignore();
@@ -309,8 +353,17 @@ void CodeEditor::keyPressEvent(QKeyEvent* event)
         return;
     }
 
+    if (event->key() == Qt::Key_Backtab || (event->key() == Qt::Key_Tab && event->modifiers().testFlag(Qt::ShiftModifier))) {
+        indentSelectedLines(false);
+        return;
+    }
+
     if (event->key() == Qt::Key_Tab) {
-        insertPlainText("    ");
+        if (textCursor().hasSelection()) {
+            indentSelectedLines(true);
+        } else {
+            insertPlainText("    ");
+        }
         return;
     }
 
@@ -520,6 +573,153 @@ bool CodeEditor::handleSmartOpener(const QString& text)
     return true;
 }
 
+void CodeEditor::indentSelectedLines(bool indent)
+{
+    const QTextCursor original = textCursor();
+    const bool hadSelection = original.hasSelection();
+    const int originalBlockNumber = original.block().blockNumber();
+    const int originalColumn = original.positionInBlock();
+    const QPair<int, int> blocks = selectedBlockNumbers();
+    int cursorDelta = 0;
+
+    QTextCursor edit(document());
+    edit.beginEditBlock();
+    for (int blockNumber = blocks.first; blockNumber <= blocks.second; ++blockNumber) {
+        const QTextBlock block = document()->findBlockByNumber(blockNumber);
+        if (!block.isValid()) {
+            continue;
+        }
+
+        if (indent) {
+            edit.setPosition(block.position());
+            edit.insertText("    ");
+            if (blockNumber == originalBlockNumber) {
+                cursorDelta += 4;
+            }
+            continue;
+        }
+
+        const int removeLength = unindentWidth(block.text());
+        if (removeLength <= 0) {
+            continue;
+        }
+
+        edit.setPosition(block.position());
+        edit.setPosition(block.position() + removeLength, QTextCursor::KeepAnchor);
+        edit.removeSelectedText();
+        if (blockNumber == originalBlockNumber) {
+            cursorDelta -= qMin(removeLength, originalColumn);
+        }
+    }
+    edit.endEditBlock();
+
+    if (hadSelection) {
+        const QTextBlock firstBlock = document()->findBlockByNumber(blocks.first);
+        const QTextBlock lastBlock = document()->findBlockByNumber(blocks.second);
+        if (firstBlock.isValid() && lastBlock.isValid()) {
+            QTextCursor selection(firstBlock);
+            selection.setPosition(firstBlock.position());
+            selection.setPosition(qMax(firstBlock.position(), lastBlock.position() + lastBlock.length() - 1),
+                                  QTextCursor::KeepAnchor);
+            setTextCursor(selection);
+        }
+        return;
+    }
+
+    const QTextBlock currentBlock = document()->findBlockByNumber(originalBlockNumber);
+    if (currentBlock.isValid()) {
+        QTextCursor restored(currentBlock);
+        restored.setPosition(currentBlock.position() + qMax(0, originalColumn + cursorDelta));
+        setTextCursor(restored);
+    }
+}
+
+void CodeEditor::toggleLineComment()
+{
+    const QString prefix = language_ == "Python" ? QStringLiteral("#") : QStringLiteral("//");
+    const QTextCursor original = textCursor();
+    const bool hadSelection = original.hasSelection();
+    const int originalBlockNumber = original.block().blockNumber();
+    const int originalColumn = original.positionInBlock();
+    const QPair<int, int> blocks = selectedBlockNumbers();
+
+    int nonEmptyLines = 0;
+    int commentedLines = 0;
+    for (int blockNumber = blocks.first; blockNumber <= blocks.second; ++blockNumber) {
+        const QTextBlock block = document()->findBlockByNumber(blockNumber);
+        if (!block.isValid() || block.text().trimmed().isEmpty()) {
+            continue;
+        }
+
+        ++nonEmptyLines;
+        const int column = firstNonWhitespaceColumn(block.text());
+        if (block.text().mid(column).startsWith(prefix)) {
+            ++commentedLines;
+        }
+    }
+
+    const bool uncomment = nonEmptyLines > 0 && commentedLines == nonEmptyLines;
+    int cursorDelta = 0;
+
+    QTextCursor edit(document());
+    edit.beginEditBlock();
+    for (int blockNumber = blocks.first; blockNumber <= blocks.second; ++blockNumber) {
+        const QTextBlock block = document()->findBlockByNumber(blockNumber);
+        if (!block.isValid() || block.text().trimmed().isEmpty()) {
+            continue;
+        }
+
+        const QString text = block.text();
+        const int column = firstNonWhitespaceColumn(text);
+        edit.setPosition(block.position() + column);
+
+        if (!uncomment) {
+            const QString insertion = prefix + " ";
+            edit.insertText(insertion);
+            if (blockNumber == originalBlockNumber && originalColumn >= column) {
+                cursorDelta += insertion.length();
+            }
+            continue;
+        }
+
+        int removeLength = prefix.length();
+        if (text.mid(column + prefix.length()).startsWith(' ')) {
+            ++removeLength;
+        }
+
+        edit.setPosition(block.position() + column + removeLength, QTextCursor::KeepAnchor);
+        edit.removeSelectedText();
+        if (blockNumber == originalBlockNumber) {
+            if (originalColumn >= column + removeLength) {
+                cursorDelta -= removeLength;
+            } else if (originalColumn >= column) {
+                cursorDelta += column - originalColumn;
+            }
+        }
+    }
+    edit.endEditBlock();
+
+    if (hadSelection) {
+        const QTextBlock firstBlock = document()->findBlockByNumber(blocks.first);
+        const QTextBlock lastBlock = document()->findBlockByNumber(blocks.second);
+        if (firstBlock.isValid() && lastBlock.isValid()) {
+            QTextCursor selection(firstBlock);
+            selection.setPosition(firstBlock.position());
+            selection.setPosition(qMax(firstBlock.position(), lastBlock.position() + lastBlock.length() - 1),
+                                  QTextCursor::KeepAnchor);
+            setTextCursor(selection);
+        }
+        return;
+    }
+
+    const QTextBlock currentBlock = document()->findBlockByNumber(originalBlockNumber);
+    if (currentBlock.isValid()) {
+        QTextCursor restored(currentBlock);
+        restored.setPosition(currentBlock.position() + qMax(0, originalColumn + cursorDelta));
+        setTextCursor(restored);
+    }
+}
+
 QString CodeEditor::currentLineIndent() const
 {
     const QString blockText = textCursor().block().text();
@@ -532,6 +732,26 @@ QString CodeEditor::currentLineIndent() const
         }
     }
     return indent;
+}
+
+QPair<int, int> CodeEditor::selectedBlockNumbers() const
+{
+    const QTextCursor cursor = textCursor();
+    int start = qMin(cursor.anchor(), cursor.position());
+    int end = qMax(cursor.anchor(), cursor.position());
+
+    if (cursor.hasSelection() && end > start) {
+        QTextCursor endCursor(document());
+        endCursor.setPosition(end);
+        if (endCursor.positionInBlock() == 0) {
+            --end;
+        }
+    }
+
+    end = qBound(0, end, document()->characterCount() - 1);
+    const QTextBlock firstBlock = document()->findBlock(start);
+    const QTextBlock lastBlock = document()->findBlock(end);
+    return {firstBlock.blockNumber(), lastBlock.blockNumber()};
 }
 
 void CodeEditor::insertCompletion(const QString& completion)
