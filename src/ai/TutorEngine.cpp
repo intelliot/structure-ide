@@ -176,8 +176,10 @@ QString TutorEngine::summarizeResult(const ExecutionResult& result)
         if (!test.passed) {
             stream << "Input:\n" << test.input << "\n";
             stream << "Expected:\n" << test.expectedOutput << "\n";
-            stream << "Actual:\n" << test.actualOutput << "\n";
-            stream << "Runtime stderr:\n" << Sandbox::preview(test.runtimeStderr) << "\n";
+            stream << "Actual:\n" << (test.actualOutput.isEmpty() ? QStringLiteral("<empty output>") : test.actualOutput) << "\n";
+            stream << "Runtime stderr:\n"
+                   << (test.runtimeStderr.isEmpty() ? QStringLiteral("<empty stderr>") : Sandbox::preview(test.runtimeStderr))
+                   << "\n";
             break;
         }
     }

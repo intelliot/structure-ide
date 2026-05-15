@@ -53,7 +53,7 @@ void TestOutputPanel::showExecutionResult(const ExecutionResult& result)
         if (!test.passed) {
             stream << "Input:\n" << test.input << "\n";
             stream << "Expected:\n" << test.expectedOutput << "\n";
-            stream << "Actual:\n" << test.actualOutput << "\n";
+            stream << "Actual:\n" << (test.actualOutput.isEmpty() ? QStringLiteral("<empty output>") : test.actualOutput) << "\n";
             if (!test.runtimeStderr.trimmed().isEmpty()) {
                 stream << "Runtime stderr:\n" << Sandbox::preview(test.runtimeStderr) << "\n";
             }

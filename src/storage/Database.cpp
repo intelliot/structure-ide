@@ -126,6 +126,27 @@ bool Database::ensureSchema()
             ai_feedback TEXT,
             created_at TEXT NOT NULL
         ))SQL",
+        R"SQL(CREATE TABLE IF NOT EXISTS solutions (
+            id TEXT PRIMARY KEY,
+            problem_id TEXT NOT NULL,
+            language TEXT NOT NULL,
+            mode TEXT NOT NULL,
+            code TEXT NOT NULL,
+            code_hash TEXT NOT NULL,
+            source TEXT NOT NULL,
+            elapsed_seconds INTEGER,
+            run_count INTEGER,
+            hint_level_used INTEGER,
+            code_metrics_json TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        ))SQL",
+        R"SQL(CREATE UNIQUE INDEX IF NOT EXISTS idx_solutions_problem_language_hash
+            ON solutions(problem_id, language, code_hash)
+        )SQL",
+        R"SQL(CREATE INDEX IF NOT EXISTS idx_solutions_problem_updated
+            ON solutions(problem_id, updated_at)
+        )SQL",
         R"SQL(CREATE TABLE IF NOT EXISTS review_cards (
             id TEXT PRIMARY KEY,
             problem_id TEXT,

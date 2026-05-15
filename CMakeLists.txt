@@ -22,6 +22,8 @@ add_executable(Structure MACOSX_BUNDLE
     src/core/Problem.cpp
     src/core/Attempt.h
     src/core/Attempt.cpp
+    src/core/SolutionSnapshot.h
+    src/core/SolutionSnapshot.cpp
     src/core/Session.h
     src/core/Session.cpp
     src/core/ReviewCard.h
@@ -49,6 +51,8 @@ add_executable(Structure MACOSX_BUNDLE
     src/storage/ProblemRepository.cpp
     src/storage/AttemptRepository.h
     src/storage/AttemptRepository.cpp
+    src/storage/SolutionRepository.h
+    src/storage/SolutionRepository.cpp
     src/storage/ReviewRepository.h
     src/storage/ReviewRepository.cpp
     src/analysis/StaticAnalyzer.h
@@ -82,6 +86,8 @@ add_executable(StructureSmokeTests
     src/core/Problem.h
     src/core/Problem.cpp
     src/core/Attempt.h
+    src/core/SolutionSnapshot.h
+    src/core/SolutionSnapshot.cpp
     src/core/ReviewCard.h
     src/execution/CodeRunner.h
     src/execution/CppRunner.h
@@ -102,10 +108,14 @@ add_executable(StructureSmokeTests
     src/storage/ProblemRepository.cpp
     src/storage/AttemptRepository.h
     src/storage/AttemptRepository.cpp
+    src/storage/SolutionRepository.h
+    src/storage/SolutionRepository.cpp
     src/storage/ReviewRepository.h
     src/storage/ReviewRepository.cpp
     src/ui/CodeEditor.h
     src/ui/CodeEditor.cpp
+    src/ui/TestOutputPanel.h
+    src/ui/TestOutputPanel.cpp
     src/ui/TutorPanel.h
     src/ui/TutorPanel.cpp
 )

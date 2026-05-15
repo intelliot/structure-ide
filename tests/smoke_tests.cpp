@@ -8,7 +8,9 @@
 #include "storage/Database.h"
 #include "storage/ProblemRepository.h"
 #include "storage/ReviewRepository.h"
+#include "storage/SolutionRepository.h"
 #include "ui/CodeEditor.h"
+#include "ui/TestOutputPanel.h"
 #include "ui/TutorPanel.h"
 
 #include <QApplication>
@@ -221,6 +223,8 @@ void testPromptAndHintLoading(const Problem& problem)
     require(feedbackContext.contains(problem.statement), "Feedback context omitted problem statement");
     require(feedbackContext.contains("stdin/stdout"), "Feedback context did not clarify local input format");
     require(feedbackContext.contains("Do not criticize"), "Feedback context did not guard against LeetCode format confusion");
+    require(feedbackContext.contains("Ground every correctness claim"), "Feedback context did not require grounded correctness feedback");
+    require(feedbackContext.contains("early return"), "Feedback context did not protect valid early-exit logic");
     require(HintLadder::hintFor(problem, "Interview", 6).contains("high dependency"),
             "Interview full-solution hint did not warn about dependency");
 }
@@ -242,6 +246,7 @@ void testStorage(Database& database, const Problem& problem)
 {
     AttemptRepository attempts(database);
     ReviewRepository reviews(database);
+    SolutionRepository solutions(database);
 
     Attempt attempt;
     attempt.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
@@ -278,6 +283,41 @@ void testStorage(Database& database, const Problem& problem)
     require(recentAttempts.first().executionElapsedMs == 42, "Execution elapsed time was not preserved");
     require(recentAttempts.first().testResultsJson.contains("elapsed_ms"), "Test timing JSON was not preserved");
     require(recentAttempts.first().codeMetricsJson.contains("include_count"), "Code metrics JSON was not preserved");
+
+    SolutionSnapshot draft;
+    draft.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    draft.problemId = problem.id;
+    draft.language = "C++";
+    draft.mode = "Interview";
+    draft.code = twoSumCppSolution();
+    draft.source = "autosave";
+    draft.elapsedSeconds = 10;
+    draft.runCount = 0;
+    draft.hintLevelUsed = 0;
+    draft.codeMetricsJson = R"JSON({"lines":24})JSON";
+    draft.createdAt = QDateTime::currentDateTimeUtc().addSecs(-2);
+    draft.updatedAt = draft.createdAt;
+    require(solutions.save(draft), "Could not autosave solution draft");
+
+    SolutionSnapshot sameCodeRun = draft;
+    sameCodeRun.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    sameCodeRun.source = "run";
+    sameCodeRun.runCount = 1;
+    sameCodeRun.updatedAt = QDateTime::currentDateTimeUtc().addSecs(-1);
+    require(solutions.save(sameCodeRun), "Could not update existing solution snapshot");
+    require(solutions.recentForProblem(problem.id).size() == 1, "Duplicate code snapshot should have been coalesced");
+
+    SolutionSnapshot variant = draft;
+    variant.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    variant.code += "\n// alternate variant\n";
+    variant.codeHash = "";
+    variant.source = "autosave";
+    variant.updatedAt = QDateTime::currentDateTimeUtc();
+    require(solutions.save(variant), "Could not save second solution variant");
+    require(solutions.recentForProblem(problem.id).size() == 2, "Solution variants were not both preserved");
+
+    const SolutionSnapshot latest = solutions.latestForProblemLanguage(problem.id, "C++");
+    require(latest.code.contains("alternate variant"), "Latest solution draft was not returned for resume");
 
     const QVector<ReviewCard> generated = reviews.generateCards(problem, attempt);
     require(generated.size() >= 3, "Review generation produced too few cards");
@@ -471,6 +511,34 @@ void testTutorPanelMarkdownRendering()
     require(transcript->toHtml().contains("Final"), "Tutor stream did not render final text");
     require(!transcript->toHtml().contains("**streamed**"), "Tutor stream displayed raw markdown after final update");
 }
+
+void testTestOutputPanelFailureDetails()
+{
+    TestOutputPanel panel;
+    ExecutionResult result;
+    result.compiled = true;
+    result.ran = true;
+    result.passed = false;
+    result.elapsedMs = 5;
+
+    TestResult unique;
+    unique.name = "unique";
+    unique.input = "5\n1 2 3 4 5\n";
+    unique.expectedOutput = "false\n";
+    unique.actualOutput = "";
+    unique.passed = false;
+    unique.elapsedMs = 1;
+    result.testResults.append(unique);
+
+    panel.showExecutionResult(result);
+    auto* output = panel.findChild<QPlainTextEdit*>();
+    require(output != nullptr, "Test output text area was not available for inspection");
+    const QString text = output->toPlainText();
+    require(text.contains("[FAIL] unique"), "Failed test name was not shown");
+    require(text.contains("5\n1 2 3 4 5"), "Failed test input was not shown");
+    require(text.contains("false"), "Failed test expected output was not shown");
+    require(text.contains("<empty output>"), "Empty actual output was not made explicit");
+}
 }
 
 int main(int argc, char* argv[])
@@ -510,6 +578,7 @@ int main(int argc, char* argv[])
         testCodeEditorSmartEditing();
         testCodeEditorSyntaxHighlighting();
         testTutorPanelMarkdownRendering();
+        testTestOutputPanelFailureDetails();
     } catch (const std::exception& error) {
         std::cerr << "Smoke test failed: " << error.what() << '\n';
         return 1;

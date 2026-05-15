@@ -93,6 +93,7 @@ MainWindow::MainWindow(QWidget* parent)
     problemRepository_ = std::make_unique<ProblemRepository>(database_);
     attemptRepository_ = std::make_unique<AttemptRepository>(database_);
     reviewRepository_ = std::make_unique<ReviewRepository>(database_);
+    solutionRepository_ = std::make_unique<SolutionRepository>(database_);
 
     buildUi();
     loadSettings();
@@ -154,6 +155,7 @@ void MainWindow::buildUi()
     connect(problemPanel_, &ProblemPanel::problemSelected, this, &MainWindow::selectProblem);
     connect(languageCombo_, &QComboBox::currentTextChanged, this, &MainWindow::onLanguageChanged);
     connect(modeCombo_, &QComboBox::currentTextChanged, this, [this] {
+        autosaveCurrentSolution("mode_change");
         ++tutorRequestId_;
         tutorBusy_ = false;
         tutorPanel_->setBusy(false);
@@ -163,6 +165,12 @@ void MainWindow::buildUi()
     });
     connect(runButton_, &QPushButton::clicked, this, [this] { runCurrentCode(false); });
     connect(submitButton_, &QPushButton::clicked, this, &MainWindow::submitAttempt);
+    autosaveTimer_.setSingleShot(true);
+    autosaveTimer_.setInterval(1500);
+    connect(&autosaveTimer_, &QTimer::timeout, this, [this] {
+        autosaveCurrentSolution("autosave");
+    });
+    connect(codeEditor_, &QPlainTextEdit::textChanged, this, &MainWindow::scheduleAutosave);
     connect(tutorPanel_, &TutorPanel::hintRequested, this, [this] {
         const int maxHint = database_.setting("max_hint_level", "6").toInt();
         const int requested = qMin(hintLevel_, maxHint);
@@ -290,6 +298,7 @@ void MainWindow::selectProblem(const Problem& problem)
     if (problem.id.isEmpty()) {
         return;
     }
+    autosaveCurrentSolution("switch_problem");
     ++tutorRequestId_;
     tutorBusy_ = false;
     currentProblem_ = problem;
@@ -335,6 +344,7 @@ void MainWindow::runCurrentCode(bool includeHiddenTests)
     }
 
     ++runCount_;
+    autosaveCurrentSolution(includeHiddenTests ? "hidden_run" : "run");
     runButton_->setEnabled(false);
     submitButton_->setEnabled(false);
     outputPanel_->showMessage(includeHiddenTests ? "Running sample and hidden tests..." : "Running sample tests...");
@@ -358,6 +368,7 @@ void MainWindow::submitAttempt()
     }
 
     ++runCount_;
+    autosaveCurrentSolution("submit");
     runButton_->setEnabled(false);
     submitButton_->setEnabled(false);
     outputPanel_->showMessage("Submitting attempt against local hidden tests...");
@@ -465,7 +476,7 @@ void MainWindow::onLanguageChanged()
     if (!codeEditor_->toPlainText().trimmed().isEmpty() && !editorMatchesStarter(language)) {
         QMessageBox dialog(this);
         dialog.setWindowTitle("Replace editor contents?");
-        dialog.setText("Switching languages will replace the current editor contents with starter code.");
+        dialog.setText("Switching languages will autosave the current editor contents, then load the saved draft or starter for the selected language.");
         QPushButton* replaceButton = dialog.addButton("Replace", QMessageBox::AcceptRole);
         dialog.addButton(QMessageBox::Cancel);
         dialog.setDefaultButton(QMessageBox::Cancel);
@@ -478,7 +489,48 @@ void MainWindow::onLanguageChanged()
         }
     }
 
+    autosaveCurrentSolution("switch_language");
     loadStarterForLanguage(language);
+}
+
+void MainWindow::scheduleAutosave()
+{
+    if (loadingCode_ || currentProblem_.id.isEmpty()) {
+        return;
+    }
+    autosaveTimer_.start();
+}
+
+void MainWindow::autosaveCurrentSolution(const QString& source)
+{
+    if (source != QStringLiteral("autosave")) {
+        autosaveTimer_.stop();
+    }
+
+    if (loadingCode_ || currentProblem_.id.isEmpty() || !solutionRepository_) {
+        return;
+    }
+
+    const QString code = codeEditor_->toPlainText();
+    if (code.trimmed().isEmpty()) {
+        return;
+    }
+
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    SolutionSnapshot snapshot;
+    snapshot.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    snapshot.problemId = currentProblem_.id;
+    snapshot.language = codeEditor_->language();
+    snapshot.mode = modeCombo_->currentText();
+    snapshot.code = code;
+    snapshot.source = source;
+    snapshot.elapsedSeconds = elapsedSeconds_;
+    snapshot.runCount = runCount_;
+    snapshot.hintLevelUsed = hintLevel_;
+    snapshot.codeMetricsJson = codeMetricsToJson(code);
+    snapshot.createdAt = now;
+    snapshot.updatedAt = now;
+    solutionRepository_->save(snapshot);
 }
 
 bool MainWindow::editorMatchesStarter(const QString& language) const
@@ -491,8 +543,15 @@ bool MainWindow::editorMatchesStarter(const QString& language) const
 
 void MainWindow::loadStarterForLanguage(const QString& language)
 {
+    loadingCode_ = true;
     codeEditor_->setLanguage(language);
-    codeEditor_->setPlainText(language == "Python" ? currentProblem_.pythonStarterCode : currentProblem_.cppStarterCode);
+    const SolutionSnapshot saved = solutionRepository_
+        ? solutionRepository_->latestForProblemLanguage(currentProblem_.id, language)
+        : SolutionSnapshot {};
+    codeEditor_->setPlainText(saved.id.isEmpty()
+            ? (language == "Python" ? currentProblem_.pythonStarterCode : currentProblem_.cppStarterCode)
+            : saved.code);
+    loadingCode_ = false;
 }
 
 ExecutionConfig MainWindow::executionConfig() const

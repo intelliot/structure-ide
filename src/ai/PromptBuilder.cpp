@@ -69,6 +69,11 @@ QString PromptBuilder::feedbackContext(const Problem& problem,
            << problem.expectedSpaceComplexity << " space.\n";
     stream << "Run summary:\n" << runSummary << "\n\n";
     stream << "User code:\n```" << language.toLower() << "\n" << code << "\n```\n";
-    stream << "Give concise feedback in 5 bullets or fewer on correctness, bug category, edge cases, Big O, and C++ idioms where relevant. Avoid rewriting the full solution unless it is already solved.";
+    stream << "Feedback rules:\n";
+    stream << "- Ground every correctness claim in the run summary. Name the failed test and compare expected vs actual output.\n";
+    stream << "- If an early return is valid for the stated condition, do not call it a bug.\n";
+    stream << "- Do not speculate about input stream endings, interrupted flow, or hidden constraints unless stderr or expected/actual output proves it.\n";
+    stream << "- If all tests passed, do not invent a correctness bug.\n";
+    stream << "- Give concise feedback in 5 bullets or fewer on correctness, bug category, edge cases, Big O, and C++ idioms where relevant. Avoid rewriting the full solution unless it is already solved.";
     return context;
 }

@@ -8,6 +8,7 @@
 #include "storage/Database.h"
 #include "storage/ProblemRepository.h"
 #include "storage/ReviewRepository.h"
+#include "storage/SolutionRepository.h"
 
 #include <QComboBox>
 #include <QLabel>
@@ -42,6 +43,8 @@ private:
     void submitAttempt();
     void openSettings();
     void onLanguageChanged();
+    void scheduleAutosave();
+    void autosaveCurrentSolution(const QString& source);
     bool editorMatchesStarter(const QString& language) const;
     void loadStarterForLanguage(const QString& language);
     ExecutionConfig executionConfig() const;
@@ -51,6 +54,7 @@ private:
     std::unique_ptr<ProblemRepository> problemRepository_;
     std::unique_ptr<AttemptRepository> attemptRepository_;
     std::unique_ptr<ReviewRepository> reviewRepository_;
+    std::unique_ptr<SolutionRepository> solutionRepository_;
 
     QVector<Problem> problems_;
     Problem currentProblem_;
@@ -72,9 +76,11 @@ private:
     QPushButton* submitButton_ = nullptr;
 
     QTimer timer_;
+    QTimer autosaveTimer_;
     int elapsedSeconds_ = 0;
     int runCount_ = 0;
     int hintLevel_ = 0;
     int tutorRequestId_ = 0;
     bool tutorBusy_ = false;
+    bool loadingCode_ = false;
 };
