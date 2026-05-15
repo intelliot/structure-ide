@@ -368,7 +368,7 @@ ExecutionConfig MainWindow::executionConfig() const
     ExecutionConfig config;
     config.compilerPath = database_.setting("compiler_path", "clang++");
     config.pythonPath = database_.setting("python_path", "python3");
-    config.cppStandard = database_.setting("cpp_standard", "c++17");
+    config.cppStandard = database_.setting("cpp_standard", "c++20");
     return config;
 }
 

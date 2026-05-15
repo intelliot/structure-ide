@@ -135,7 +135,8 @@ bool Database::ensureSchema()
     setSetting("llm_timeout_ms", currentTimeout.isEmpty() || currentTimeout.toInt() > 10000 ? QStringLiteral("10000") : currentTimeout);
     setSetting("llm_keep_alive", setting("llm_keep_alive", "1h"));
     setSetting("llm_warmup_on_start", setting("llm_warmup_on_start", "true"));
-    setSetting("cpp_standard", setting("cpp_standard", "c++17"));
+    const QString currentCppStandard = setting("cpp_standard");
+    setSetting("cpp_standard", currentCppStandard.isEmpty() || currentCppStandard == "c++17" ? QStringLiteral("c++20") : currentCppStandard);
     setSetting("compiler_path", setting("compiler_path", "clang++"));
     setSetting("python_path", setting("python_path", "python3"));
     setSetting("default_mode", setting("default_mode", "Interview"));

@@ -9,7 +9,7 @@
 struct ExecutionConfig {
     QString compilerPath = "clang++";
     QString pythonPath = "python3";
-    QString cppStandard = "c++17";
+    QString cppStandard = "c++20";
     int compileTimeoutMs = 10000;
     int runTimeoutMs = 3000;
 };

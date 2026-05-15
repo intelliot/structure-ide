@@ -57,7 +57,7 @@ ExecutionResult CppRunner::run(const QString& code,
     QProcess compiler;
     compiler.setProgram(config.compilerPath.isEmpty() ? "clang++" : config.compilerPath);
     compiler.setArguments({
-        "-std=" + (config.cppStandard.isEmpty() ? QStringLiteral("c++17") : config.cppStandard),
+        "-std=" + (config.cppStandard.isEmpty() ? QStringLiteral("c++20") : config.cppStandard),
         "-O2",
         "-Wall",
         "-Wextra",

@@ -295,6 +295,21 @@ void testCppRunner(const Problem& problem)
     require(!compileError.compiled, "Invalid C++ unexpectedly compiled");
     require(!compileError.compilerStderr.trimmed().isEmpty(), "Compile error did not include stderr");
 
+    ExecutionConfig defaultStandardConfig;
+    defaultStandardConfig.compilerPath = config.compilerPath;
+    defaultStandardConfig.runTimeoutMs = 1000;
+    const ExecutionResult cxx20Api = runner.run(R"CPP(
+#include <unordered_map>
+int main() {
+    std::unordered_map<int, int> indexByValue;
+    return indexByValue.contains(42) ? 1 : 0;
+}
+)CPP",
+                                               problem,
+                                               defaultStandardConfig,
+                                               false);
+    require(cxx20Api.compiled, "Default C++ standard did not compile unordered_map::contains: " + cxx20Api.compilerStderr);
+
     ExecutionConfig missingCompiler = config;
     missingCompiler.compilerPath = "/definitely/not/a/compiler";
     const ExecutionResult missing = runner.run(twoSumCppSolution(), problem, missingCompiler, false);
@@ -432,6 +447,7 @@ int main(int argc, char* argv[])
         require(database.setting("llm_timeout_ms") == "10000", "Default local LLM timeout was not initialized");
         require(database.setting("llm_keep_alive") == "1h", "Default local LLM keep alive was not initialized");
         require(database.setting("llm_warmup_on_start") == "true", "Default local LLM warmup was not initialized");
+        require(database.setting("cpp_standard") == "c++20", "Default C++ standard was not initialized to C++20");
         const QVector<Problem> problems = loadProblems(database);
         const Problem twoSum = findProblem(problems, "two-sum");
         require(!twoSum.id.isEmpty(), "Could not load two-sum problem");

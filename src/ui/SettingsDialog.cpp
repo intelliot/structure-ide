@@ -92,7 +92,7 @@ void SettingsDialog::load()
     warmupOnStart_->setChecked(database_.setting("llm_warmup_on_start", "true") == "true");
     compiler_->setText(database_.setting("compiler_path", "clang++"));
     python_->setText(database_.setting("python_path", "python3"));
-    cppStandard_->setCurrentText(database_.setting("cpp_standard", "c++17"));
+    cppStandard_->setCurrentText(database_.setting("cpp_standard", "c++20"));
     defaultMode_->setCurrentText(database_.setting("default_mode", "Interview"));
     defaultLanguage_->setCurrentText(database_.setting("default_language", "C++"));
     maxHint_->setValue(database_.setting("max_hint_level", "6").toInt());
