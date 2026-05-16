@@ -100,6 +100,24 @@ int unindentWidth(const QString& text)
     return remainder == 0 ? qMin(4, spaces) : remainder;
 }
 
+bool isCppIncludePrefix(const QString& text)
+{
+    static const QRegularExpression includePrefixPattern(QStringLiteral(R"(^\s*#\s*include\s*$)"));
+    return includePrefixPattern.match(text).hasMatch();
+}
+
+bool isCppIncludeAngleBody(const QString& text)
+{
+    static const QRegularExpression includeAnglePattern(QStringLiteral(R"(^\s*#\s*include\s*<[^>]*$)"));
+    return includeAnglePattern.match(text).hasMatch();
+}
+
+bool isCppSwitchLabel(const QString& text)
+{
+    static const QRegularExpression switchLabelPattern(QStringLiteral(R"(^(case\b.+|default)\s*:\s*$)"));
+    return switchLabelPattern.match(text).hasMatch();
+}
+
 QString pythonSyntaxMessage(const QString& diagnosticsText, int matchEnd)
 {
     static const QRegularExpression syntaxPattern(QStringLiteral(R"((SyntaxError|IndentationError|NameError|TypeError):\s*([^\n]+))"));
@@ -506,7 +524,11 @@ void CodeEditor::keyPressEvent(QKeyEvent* event)
     }
 
     const QString text = event->text();
-    if (handleSmartCloser(text) || handleSmartOpener(text)) {
+    if (handleSmartBlockComment(text)
+        || handleSmartAngleCloser(text)
+        || handleSmartCloser(text)
+        || handleSmartAngleOpener(text)
+        || handleSmartOpener(text)) {
         return;
     }
 
@@ -581,26 +603,128 @@ void CodeEditor::updateLineNumberArea(const QRect& rect, int dy)
 bool CodeEditor::handleSmartBackspace()
 {
     QTextCursor cursor = textCursor();
-    if (cursor.hasSelection() || cursor.position() == 0 || cursor.position() >= document()->characterCount() - 1) {
+    if (cursor.hasSelection() || cursor.position() == 0) {
+        return false;
+    }
+
+    if (cursor.position() < document()->characterCount() - 1) {
+        QTextCursor previous = cursor;
+        previous.movePosition(QTextCursor::PreviousCharacter, QTextCursor::KeepAnchor);
+        const QString before = previous.selectedText();
+
+        QTextCursor next = cursor;
+        next.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
+        const QString after = next.selectedText();
+
+        if (closingFor(before) == after) {
+            cursor.beginEditBlock();
+            next.removeSelectedText();
+            cursor.deletePreviousChar();
+            cursor.endEditBlock();
+            setTextCursor(cursor);
+            return true;
+        }
+    }
+
+    return handleSmartIndentBackspace();
+}
+
+bool CodeEditor::handleSmartIndentBackspace()
+{
+    QTextCursor cursor = textCursor();
+    const int column = cursor.positionInBlock();
+    if (cursor.hasSelection() || column <= 0) {
+        return false;
+    }
+
+    const QString beforeCursor = cursor.block().text().left(column);
+    if (!beforeCursor.trimmed().isEmpty()) {
+        return false;
+    }
+
+    int removeLength = 1;
+    if (beforeCursor.endsWith('\t')) {
+        removeLength = 1;
+    } else {
+        const int targetColumn = column % 4 == 0 ? column - 4 : column - (column % 4);
+        removeLength = column - qMax(0, targetColumn);
+    }
+
+    cursor.setPosition(cursor.position() - removeLength, QTextCursor::KeepAnchor);
+    cursor.removeSelectedText();
+    setTextCursor(cursor);
+    return true;
+}
+
+bool CodeEditor::handleSmartAngleCloser(const QString& text)
+{
+    if (text != ">" || language_ == "Python") {
+        return false;
+    }
+
+    QTextCursor cursor = textCursor();
+    if (cursor.hasSelection() || cursor.position() >= document()->characterCount() - 1) {
+        return false;
+    }
+
+    QTextCursor next = cursor;
+    next.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
+    if (next.selectedText() != ">") {
+        return false;
+    }
+
+    const QString beforeCursor = cursor.block().text().left(cursor.positionInBlock());
+    if (!isCppIncludeAngleBody(beforeCursor)) {
+        return false;
+    }
+
+    cursor.movePosition(QTextCursor::NextCharacter);
+    setTextCursor(cursor);
+    return true;
+}
+
+bool CodeEditor::handleSmartAngleOpener(const QString& text)
+{
+    if (text != "<" || language_ == "Python") {
+        return false;
+    }
+
+    QTextCursor cursor = textCursor();
+    if (cursor.hasSelection()) {
+        return false;
+    }
+
+    const QString beforeCursor = cursor.block().text().left(cursor.positionInBlock());
+    if (!isCppIncludePrefix(beforeCursor)) {
+        return false;
+    }
+
+    cursor.insertText("<>");
+    cursor.movePosition(QTextCursor::PreviousCharacter);
+    setTextCursor(cursor);
+    return true;
+}
+
+bool CodeEditor::handleSmartBlockComment(const QString& text)
+{
+    if (text != "*" || language_ == "Python") {
+        return false;
+    }
+
+    QTextCursor cursor = textCursor();
+    if (cursor.hasSelection() || cursor.position() == 0) {
         return false;
     }
 
     QTextCursor previous = cursor;
     previous.movePosition(QTextCursor::PreviousCharacter, QTextCursor::KeepAnchor);
-    const QString before = previous.selectedText();
-
-    QTextCursor next = cursor;
-    next.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
-    const QString after = next.selectedText();
-
-    if (closingFor(before) != after) {
+    if (previous.selectedText() != "/") {
         return false;
     }
 
-    cursor.beginEditBlock();
-    next.removeSelectedText();
-    cursor.deletePreviousChar();
-    cursor.endEditBlock();
+    const int cursorStart = cursor.position();
+    cursor.insertText("*  */");
+    cursor.setPosition(cursorStart + 2);
     setTextCursor(cursor);
     return true;
 }
@@ -612,7 +736,25 @@ bool CodeEditor::handleSmartCloser(const QString& text)
     }
 
     QTextCursor cursor = textCursor();
-    if (cursor.hasSelection() || cursor.position() >= document()->characterCount() - 1) {
+    if (cursor.hasSelection()) {
+        return false;
+    }
+
+    if (text == "}") {
+        const QString beforeCursor = cursor.block().text().left(cursor.positionInBlock());
+        const QString afterCursor = cursor.block().text().mid(cursor.positionInBlock());
+        if (beforeCursor.trimmed().isEmpty() && afterCursor.trimmed().isEmpty()) {
+            const int removeLength = unindentWidth(beforeCursor);
+            if (removeLength > 0) {
+                cursor.setPosition(cursor.position() - removeLength, QTextCursor::KeepAnchor);
+                cursor.removeSelectedText();
+                setTextCursor(cursor);
+                cursor = textCursor();
+            }
+        }
+    }
+
+    if (cursor.position() >= document()->characterCount() - 1) {
         return false;
     }
 
@@ -737,6 +879,7 @@ bool CodeEditor::handleSmartNewline()
     const bool opensBlock = trimmedBefore.endsWith("{")
         || trimmedBefore.endsWith("[")
         || trimmedBefore.endsWith("(")
+        || (language_ != "Python" && isCppSwitchLabel(trimmedBefore))
         || (language_ == "Python" && trimmedBefore.endsWith(":"));
     if (opensBlock) {
         childIndent += "    ";

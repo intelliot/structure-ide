@@ -558,6 +558,45 @@ void testCodeEditorSmartEditing()
     require(editor.textCursor().position() == editor.toPlainText().size() - 1,
             "Balanced closing paren skip should move cursor over the current closer");
 
+    editor.setPlainText("x + y");
+    cursor = editor.textCursor();
+    cursor.setPosition(0);
+    cursor.setPosition(editor.toPlainText().size(), QTextCursor::KeepAnchor);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_ParenLeft, "(");
+    require(editor.toPlainText() == "(x + y)", "Opening paren should wrap selected text");
+    require(editor.textCursor().position() == editor.toPlainText().size() - 1,
+            "Wrapping selected text should leave cursor before the inserted closer");
+
+    editor.setPlainText("#include ");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Less, "<");
+    require(editor.toPlainText() == "#include <>", "Include angle opener should insert matching closer");
+    require(editor.textCursor().position() == editor.toPlainText().size() - 1,
+            "Include angle opener should leave cursor inside the pair");
+    editor.insertPlainText("vector");
+    sendKey(editor, Qt::Key_Greater, ">");
+    require(editor.toPlainText() == "#include <vector>", "Include angle closer should skip existing closer");
+    require(editor.textCursor().position() == editor.toPlainText().size(),
+            "Include angle closer should move cursor after the existing closer");
+
+    editor.setPlainText("if (a ");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Less, "<");
+    require(editor.toPlainText() == "if (a <", "Less-than operator should not auto-pair outside include directives");
+
+    editor.setPlainText("/");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Asterisk, "*");
+    require(editor.toPlainText() == "/*  */", "Typing /* should complete a block comment");
+    require(editor.textCursor().position() == 3, "Block comment completion should place cursor inside the comment");
+
     editor.setPlainText("{}");
     cursor = editor.textCursor();
     cursor.setPosition(1);
@@ -573,12 +612,35 @@ void testCodeEditorSmartEditing()
     sendKey(editor, Qt::Key_Return);
     require(editor.toPlainText() == "    if (x) {\n        ", "Return after block opener did not preserve and increase indent");
 
+    editor.setPlainText("    case 1:");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Return);
+    require(editor.toPlainText() == "    case 1:\n        ", "Return after a C++ case label should indent the next line");
+
+    editor.setPlainText("    ");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_BraceRight, "}");
+    require(editor.toPlainText() == "}", "Typing } on a blank indented line should outdent first");
+    require(editor.textCursor().position() == 1, "Outdented closing brace should leave cursor after the brace");
+
     editor.setPlainText("()");
     cursor = editor.textCursor();
     cursor.setPosition(1);
     editor.setTextCursor(cursor);
     sendKey(editor, Qt::Key_Backspace);
     require(editor.toPlainText().isEmpty(), "Backspace inside empty pair did not delete both delimiters");
+
+    editor.setPlainText("        value");
+    cursor = editor.textCursor();
+    cursor.setPosition(8);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Backspace);
+    require(editor.toPlainText() == "    value", "Backspace in leading indentation should remove one tab stop");
+    require(editor.textCursor().position() == 4, "Smart indentation backspace should keep cursor at the new tab stop");
 
     editor.setPlainText("value");
     cursor = editor.textCursor();

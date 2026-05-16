@@ -42,6 +42,10 @@ private:
     };
 
     bool handleSmartBackspace();
+    bool handleSmartIndentBackspace();
+    bool handleSmartAngleCloser(const QString& text);
+    bool handleSmartAngleOpener(const QString& text);
+    bool handleSmartBlockComment(const QString& text);
     bool handleSmartCloser(const QString& text);
     int unmatchedOpenersBeforeCursor(const QString& opener, const QString& closer) const;
     int consecutiveClosersFromCursor(const QString& closer) const;
