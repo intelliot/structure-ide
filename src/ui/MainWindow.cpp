@@ -390,6 +390,7 @@ void MainWindow::selectProblem(const Problem& problem)
     tutorPanel_->setBusy(false);
     tutorPanel_->resetTranscript(tutorEngine_.initialMessage(currentProblem_, modeCombo_->currentText()));
     outputPanel_->showMessage("Ready. Run sample tests when you have a serious attempt.");
+    outputPanel_->showProblemTests(currentProblem_);
     resetTimer();
     updateNextProblemButton();
     codeEditor_->setFocus();

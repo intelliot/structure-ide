@@ -18,17 +18,59 @@ TestOutputPanel::TestOutputPanel(QWidget* parent)
     title->setObjectName("PanelTitle");
     layout->addWidget(title);
 
+    tabs_ = new QTabWidget(this);
+    tabs_->setDocumentMode(true);
+
     output_ = new QPlainTextEdit(this);
+    output_->setObjectName("test-output-text");
     output_->setReadOnly(true);
     output_->setFrameShape(QFrame::NoFrame);
     output_->setLineWrapMode(QPlainTextEdit::NoWrap);
     output_->setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 1px solid #2a3039; border-radius: 8px; color: #e8ecf1; font-family: 'SF Mono', Menlo, monospace; padding: 10px; selection-background-color: #005f3b; }");
-    layout->addWidget(output_, 1);
+
+    tests_ = new QPlainTextEdit(this);
+    tests_->setObjectName("sample-tests-text");
+    tests_->setReadOnly(true);
+    tests_->setFrameShape(QFrame::NoFrame);
+    tests_->setLineWrapMode(QPlainTextEdit::NoWrap);
+    tests_->setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 1px solid #2a3039; border-radius: 8px; color: #e8ecf1; font-family: 'SF Mono', Menlo, monospace; padding: 10px; selection-background-color: #005f3b; }");
+
+    tabs_->addTab(output_, "Output");
+    tabs_->addTab(tests_, "Sample Tests");
+    layout->addWidget(tabs_, 1);
 }
 
 void TestOutputPanel::showMessage(const QString& message)
 {
     output_->setPlainText(message);
+    tabs_->setCurrentWidget(output_);
+}
+
+void TestOutputPanel::showProblemTests(const Problem& problem)
+{
+    QString text;
+    QTextStream stream(&text);
+
+    if (problem.sampleTests.isEmpty()) {
+        stream << "No visible sample tests for this problem yet.\n";
+    } else {
+        for (int i = 0; i < problem.sampleTests.size(); ++i) {
+            const TestCase& test = problem.sampleTests.at(i);
+            stream << "Sample Testcase " << i + 1;
+            if (!test.name.trimmed().isEmpty()) {
+                stream << " - " << test.name;
+            }
+            stream << "\n";
+            stream << "Input (stdin):\n" << test.input.trimmed() << "\n\n";
+            stream << "Expected Output:\n" << test.expectedOutput.trimmed() << "\n\n";
+        }
+    }
+
+    stream << "Hidden tests: " << problem.hiddenTests.size()
+           << " local case" << (problem.hiddenTests.size() == 1 ? "" : "s")
+           << " reserved for Submit Code.\n";
+    tests_->setPlainText(text);
+    tabs_->setCurrentWidget(tests_);
 }
 
 void TestOutputPanel::showExecutionResult(const ExecutionResult& result)
@@ -62,4 +104,5 @@ void TestOutputPanel::showExecutionResult(const ExecutionResult& result)
     }
 
     output_->setPlainText(text);
+    tabs_->setCurrentWidget(output_);
 }

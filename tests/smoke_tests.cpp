@@ -728,13 +728,36 @@ void testTestOutputPanelFailureDetails()
     result.testResults.append(unique);
 
     panel.showExecutionResult(result);
-    auto* output = panel.findChild<QPlainTextEdit*>();
+    auto* output = panel.findChild<QPlainTextEdit*>("test-output-text");
     require(output != nullptr, "Test output text area was not available for inspection");
     const QString text = output->toPlainText();
     require(text.contains("[FAIL] unique"), "Failed test name was not shown");
     require(text.contains("5\n1 2 3 4 5"), "Failed test input was not shown");
     require(text.contains("false"), "Failed test expected output was not shown");
     require(text.contains("<empty output>"), "Empty actual output was not made explicit");
+
+    Problem problem;
+    problem.title = "Visible Tests";
+    TestCase sample;
+    sample.name = "sample";
+    sample.input = "3 9\n2 7 11\n";
+    sample.expectedOutput = "0 1\n";
+    problem.sampleTests.append(sample);
+    TestCase hidden;
+    hidden.name = "hidden";
+    hidden.input = "2 3\n1 2\n";
+    hidden.expectedOutput = "0 1\n";
+    problem.hiddenTests.append(hidden);
+
+    panel.showProblemTests(problem);
+    auto* tests = panel.findChild<QPlainTextEdit*>("sample-tests-text");
+    require(tests != nullptr, "Sample tests text area was not available for inspection");
+    const QString cases = tests->toPlainText();
+    require(cases.contains("Sample Testcase 1"), "Visible sample test heading was not shown");
+    require(cases.contains("Input (stdin):\n3 9\n2 7 11"), "Visible sample input was not shown");
+    require(cases.contains("Expected Output:\n0 1"), "Visible expected output was not shown");
+    require(cases.contains("Hidden tests: 1 local case"), "Hidden test count was not summarized");
+    require(!cases.contains("2 3\n1 2"), "Hidden test input should not be displayed");
 }
 }
 
