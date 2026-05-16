@@ -31,6 +31,7 @@ private slots:
 private:
     bool handleSmartBackspace();
     bool handleSmartCloser(const QString& text);
+    bool handleCompletionPopupKey(QKeyEvent* event);
     bool handleSmartNewline();
     bool handleSmartOpener(const QString& text);
     void indentSelectedLines(bool indent);

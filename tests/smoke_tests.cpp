@@ -16,6 +16,8 @@
 #include "ui/TutorPanel.h"
 
 #include <QApplication>
+#include <QAbstractItemModel>
+#include <QAbstractItemView>
 #include <QColor>
 #include <QComboBox>
 #include <QDate>
@@ -51,6 +53,23 @@ void sendKey(CodeEditor& editor,
 {
     QKeyEvent event(QEvent::KeyPress, key, modifiers, text);
     QApplication::sendEvent(&editor, &event);
+}
+
+QCompleter* editorCompleter(CodeEditor& editor)
+{
+    auto* completer = editor.findChild<QCompleter*>();
+    require(completer != nullptr, "CodeEditor completer was not available for inspection");
+    return completer;
+}
+
+void showCompletionPopup(CodeEditor& editor, const QString& prefix)
+{
+    QCompleter* completer = editorCompleter(editor);
+    completer->setCompletionPrefix(prefix);
+    completer->popup()->setCurrentIndex(completer->completionModel()->index(0, 0));
+    completer->complete(editor.cursorRect());
+    QApplication::processEvents();
+    require(completer->popup()->isVisible(), "Completion popup did not open for test");
 }
 
 QColor explicitColorAt(CodeEditor& editor, int blockNumber, int column)
@@ -576,6 +595,45 @@ void testCodeEditorLineShortcuts()
     require(editor.toPlainText() == "    partial\n    full\n", "Shift-Tab should remove one full indentation level");
 }
 
+void testCodeEditorCompletionKeyBehavior()
+{
+    if (QApplication::screens().isEmpty()) {
+        return;
+    }
+
+    CodeEditor editor;
+    editor.resize(480, 240);
+    editor.show();
+    editor.setLanguage("C++");
+
+    editor.setPlainText("alpha\nve");
+    QTextCursor cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    showCompletionPopup(editor, "ve");
+    sendKey(editor, Qt::Key_Up);
+    require(!editorCompleter(editor)->popup()->isVisible(), "Up arrow should dismiss completion popup");
+    require(editor.textCursor().blockNumber() == 0, "Up arrow should move editor cursor to the previous line");
+
+    editor.setPlainText("ve");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    showCompletionPopup(editor, "ve");
+    sendKey(editor, Qt::Key_Return);
+    require(!editorCompleter(editor)->popup()->isVisible(), "Return should dismiss completion popup after accepting");
+    require(editor.toPlainText() == "vector<int>", "Return should accept the current completion");
+
+    editor.setPlainText("ve");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    showCompletionPopup(editor, "ve");
+    sendKey(editor, Qt::Key_Escape);
+    require(!editorCompleter(editor)->popup()->isVisible(), "Escape should dismiss completion popup");
+    require(editor.toPlainText() == "ve", "Escape should not edit text while dismissing completion");
+}
+
 void testCodeEditorSyntaxHighlighting()
 {
     CodeEditor editor;
@@ -703,6 +761,7 @@ int main(int argc, char* argv[])
         testPythonRunner(twoSum);
         testCodeEditorSmartEditing();
         testCodeEditorLineShortcuts();
+        testCodeEditorCompletionKeyBehavior();
         testCodeEditorSyntaxHighlighting();
         testTutorPanelMarkdownRendering();
         testTestOutputPanelFailureDetails();

@@ -332,6 +332,10 @@ void CodeEditor::resizeEvent(QResizeEvent* event)
 
 void CodeEditor::keyPressEvent(QKeyEvent* event)
 {
+    if (handleCompletionPopupKey(event)) {
+        return;
+    }
+
     if (hasPrimaryModifier(event) && event->key() == Qt::Key_Slash) {
         toggleLineComment();
         return;
@@ -345,13 +349,6 @@ void CodeEditor::keyPressEvent(QKeyEvent* event)
     if (hasPrimaryModifier(event) && event->key() == Qt::Key_BracketLeft) {
         indentSelectedLines(false);
         return;
-    }
-
-    if (completer_->popup()->isVisible()) {
-        if (event->key() == Qt::Key_Enter || event->key() == Qt::Key_Return || event->key() == Qt::Key_Escape || event->key() == Qt::Key_Tab) {
-            event->ignore();
-            return;
-        }
     }
 
     if (event->key() == Qt::Key_Backspace && handleSmartBackspace()) {
@@ -486,6 +483,49 @@ bool CodeEditor::handleSmartCloser(const QString& text)
     cursor.movePosition(QTextCursor::NextCharacter);
     setTextCursor(cursor);
     return true;
+}
+
+bool CodeEditor::handleCompletionPopupKey(QKeyEvent* event)
+{
+    if (!completer_->popup()->isVisible()) {
+        return false;
+    }
+
+    switch (event->key()) {
+    case Qt::Key_Escape:
+        completer_->popup()->hide();
+        return true;
+    case Qt::Key_Return:
+    case Qt::Key_Enter:
+    case Qt::Key_Tab: {
+        if (event->key() == Qt::Key_Tab && event->modifiers().testFlag(Qt::ShiftModifier)) {
+            completer_->popup()->hide();
+            indentSelectedLines(false);
+            return true;
+        }
+
+        const QString completion = completer_->currentCompletion();
+        completer_->popup()->hide();
+        if (!completion.isEmpty()) {
+            insertCompletion(completion);
+            return true;
+        }
+        return false;
+    }
+    case Qt::Key_Up:
+    case Qt::Key_Down:
+    case Qt::Key_Left:
+    case Qt::Key_Right:
+    case Qt::Key_Home:
+    case Qt::Key_End:
+    case Qt::Key_PageUp:
+    case Qt::Key_PageDown:
+        completer_->popup()->hide();
+        QPlainTextEdit::keyPressEvent(event);
+        return true;
+    default:
+        return false;
+    }
 }
 
 bool CodeEditor::handleSmartNewline()
