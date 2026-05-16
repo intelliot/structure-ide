@@ -627,9 +627,53 @@ bool CodeEditor::handleSmartCloser(const QString& text)
         return false;
     }
 
+    if (opener != text && unmatchedOpenersBeforeCursor(opener, text) > consecutiveClosersFromCursor(text)) {
+        return false;
+    }
+
     cursor.movePosition(QTextCursor::NextCharacter);
     setTextCursor(cursor);
     return true;
+}
+
+int CodeEditor::unmatchedOpenersBeforeCursor(const QString& opener, const QString& closer) const
+{
+    if (opener.size() != 1 || closer.size() != 1) {
+        return 0;
+    }
+
+    const QString text = document()->toPlainText();
+    const int cursorPosition = qMin(textCursor().position(), text.size());
+    const QChar openerChar = opener.at(0);
+    const QChar closerChar = closer.at(0);
+
+    int depth = 0;
+    for (int i = 0; i < cursorPosition; ++i) {
+        const QChar ch = text.at(i);
+        if (ch == openerChar) {
+            ++depth;
+        } else if (ch == closerChar && depth > 0) {
+            --depth;
+        }
+    }
+
+    return depth;
+}
+
+int CodeEditor::consecutiveClosersFromCursor(const QString& closer) const
+{
+    if (closer.size() != 1) {
+        return 0;
+    }
+
+    const QString text = document()->toPlainText();
+    int position = qMin(textCursor().position(), text.size());
+    int count = 0;
+    while (position < text.size() && text.at(position) == closer.at(0)) {
+        ++count;
+        ++position;
+    }
+    return count;
 }
 
 bool CodeEditor::handleCompletionPopupKey(QKeyEvent* event)

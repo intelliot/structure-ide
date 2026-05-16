@@ -537,8 +537,29 @@ void testCodeEditorSmartEditing()
     require(editor.toPlainText() == "()", "Closing paren over existing closer changed text");
     require(editor.textCursor().position() == 2, "Closing paren did not skip over existing closer");
 
-    editor.setPlainText("{}");
     QTextCursor cursor = editor.textCursor();
+    editor.setPlainText("outer(inner()");
+    cursor = editor.textCursor();
+    cursor.setPosition(editor.toPlainText().size() - 1);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_ParenRight, ")");
+    require(editor.toPlainText() == "outer(inner())",
+            "Closing paren should insert when one existing closer cannot balance earlier open parens");
+    require(editor.textCursor().position() == editor.toPlainText().size() - 1,
+            "Inserted closing paren should leave cursor before the original closer");
+
+    editor.setPlainText("outer(inner())");
+    cursor = editor.textCursor();
+    cursor.setPosition(editor.toPlainText().size() - 2);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_ParenRight, ")");
+    require(editor.toPlainText() == "outer(inner())",
+            "Closing paren should skip when existing closers already balance earlier open parens");
+    require(editor.textCursor().position() == editor.toPlainText().size() - 1,
+            "Balanced closing paren skip should move cursor over the current closer");
+
+    editor.setPlainText("{}");
+    cursor = editor.textCursor();
     cursor.setPosition(1);
     editor.setTextCursor(cursor);
     sendKey(editor, Qt::Key_Return);

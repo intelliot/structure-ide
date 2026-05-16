@@ -43,6 +43,8 @@ private:
 
     bool handleSmartBackspace();
     bool handleSmartCloser(const QString& text);
+    int unmatchedOpenersBeforeCursor(const QString& opener, const QString& closer) const;
+    int consecutiveClosersFromCursor(const QString& closer) const;
     bool handleCompletionPopupKey(QKeyEvent* event);
     bool handleSmartNewline();
     bool handleSmartOpener(const QString& text);
