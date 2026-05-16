@@ -10,6 +10,7 @@
 #include "storage/ReviewRepository.h"
 #include "storage/SolutionRepository.h"
 #include "ui/CodeEditor.h"
+#include "ui/DashboardPanel.h"
 #include "ui/ProblemPanel.h"
 #include "ui/TestOutputPanel.h"
 #include "ui/TutorPanel.h"
@@ -23,6 +24,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
 #include <QStandardPaths>
 #include <QString>
 #include <QTemporaryDir>
@@ -369,6 +371,26 @@ void testProblemPanelProgrammaticSelection(const QVector<Problem>& problems)
     require(details != nullptr, "ProblemPanel details were not available for inspection");
     require(details->toPlainText().contains(problems.at(1).title), "ProblemPanel details did not render programmatic problem");
     require(emittedSelections == 0, "Programmatic ProblemPanel selection should not re-emit problemSelected");
+
+    panel.setSolvedProblemIds(QSet<QString> {problems.at(1).id});
+    require(selector->itemText(0).startsWith(problems.at(0).title), "Unsolved problem should not be marked solved");
+    require(selector->itemText(1).contains(QStringLiteral("✓")), "Solved problem should be marked in selector");
+    require(selector->itemText(1).contains(problems.at(1).title), "Solved selector item should keep problem title");
+}
+
+void testDashboardSolvedProblemList(const QVector<Problem>& problems)
+{
+    require(problems.size() >= 2, "Need at least two problems for dashboard solved-list test");
+
+    DashboardPanel panel;
+    panel.setStats(2, 3, 90, 1.5, 4);
+    panel.setSolvedProblems({problems.at(0), problems.at(1)});
+
+    auto* solvedList = panel.findChild<QTextBrowser*>();
+    require(solvedList != nullptr, "Dashboard solved list was not available for inspection");
+    const QString text = solvedList->toPlainText();
+    require(text.contains(problems.at(0).title), "Dashboard solved list omitted first solved problem");
+    require(text.contains(problems.at(1).title), "Dashboard solved list omitted second solved problem");
 }
 
 void testCppRunner(const Problem& problem)
@@ -676,6 +698,7 @@ int main(int argc, char* argv[])
         testComplexityAndSandbox(twoSum);
         testStorage(database, twoSum);
         testProblemPanelProgrammaticSelection(problems);
+        testDashboardSolvedProblemList(problems);
         testCppRunner(twoSum);
         testPythonRunner(twoSum);
         testCodeEditorSmartEditing();

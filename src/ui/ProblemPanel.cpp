@@ -20,6 +20,12 @@ QString preText(const QString& text)
 {
     return text.toHtmlEscaped();
 }
+
+QString selectorLabel(const Problem& problem, const QSet<QString>& solvedProblemIds)
+{
+    const QString solvedPrefix = solvedProblemIds.contains(problem.id) ? QStringLiteral("✓ ") : QString();
+    return solvedPrefix + problem.title + "  ·  " + problem.difficulty;
+}
 }
 
 ProblemPanel::ProblemPanel(QWidget* parent)
@@ -70,7 +76,7 @@ void ProblemPanel::setProblems(const QVector<Problem>& problems)
     problemSelector_->blockSignals(true);
     problemSelector_->clear();
     for (const Problem& problem : problems_) {
-        problemSelector_->addItem(problem.title + "  ·  " + problem.difficulty, problem.id);
+        problemSelector_->addItem(selectorLabel(problem, solvedProblemIds_), problem.id);
     }
     problemSelector_->blockSignals(false);
 
@@ -79,6 +85,12 @@ void ProblemPanel::setProblems(const QVector<Problem>& problems)
         problemSelector_->setCurrentIndex(0);
         renderProblem();
     }
+}
+
+void ProblemPanel::setSolvedProblemIds(const QSet<QString>& solvedProblemIds)
+{
+    solvedProblemIds_ = solvedProblemIds;
+    refreshProblemSelectorLabels();
 }
 
 void ProblemPanel::setCurrentProblem(const Problem& problem)
@@ -96,6 +108,15 @@ void ProblemPanel::setCurrentProblem(const Problem& problem)
 Problem ProblemPanel::currentProblem() const
 {
     return currentProblem_;
+}
+
+void ProblemPanel::refreshProblemSelectorLabels()
+{
+    problemSelector_->blockSignals(true);
+    for (int i = 0; i < problems_.size(); ++i) {
+        problemSelector_->setItemText(i, selectorLabel(problems_.at(i), solvedProblemIds_));
+    }
+    problemSelector_->blockSignals(false);
 }
 
 void ProblemPanel::renderProblem()

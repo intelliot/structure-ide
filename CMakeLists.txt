@@ -120,6 +120,8 @@ add_executable(StructureSmokeTests
     src/ui/TestOutputPanel.cpp
     src/ui/TutorPanel.h
     src/ui/TutorPanel.cpp
+    src/ui/DashboardPanel.h
+    src/ui/DashboardPanel.cpp
 )
 
 target_include_directories(StructureSmokeTests PRIVATE src)

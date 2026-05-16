@@ -1,9 +1,30 @@
 #include "ui/DashboardPanel.h"
 
 #include <QFormLayout>
+#include <QFrame>
 #include <QLabel>
+#include <QTextBrowser>
 #include <QtGlobal>
 #include <QVBoxLayout>
+
+namespace {
+QString solvedProblemsHtml(const QVector<Problem>& solvedProblems)
+{
+    QString html = "<html><body>";
+    if (solvedProblems.isEmpty()) {
+        html += "<p class='empty'>No solved problems yet.</p>";
+    } else {
+        html += "<ol>";
+        for (const Problem& problem : solvedProblems) {
+            html += "<li><b>" + problem.title.toHtmlEscaped() + "</b>"
+                + "<span class='meta'> · " + problem.difficulty.toHtmlEscaped() + "</span></li>";
+        }
+        html += "</ol>";
+    }
+    html += "</body></html>";
+    return html;
+}
+}
 
 DashboardPanel::DashboardPanel(QWidget* parent)
     : QWidget(parent)
@@ -31,6 +52,24 @@ DashboardPanel::DashboardPanel(QWidget* parent)
     form->addRow("Readiness", readiness_);
     layout->addLayout(form);
 
+    auto* solvedTitle = new QLabel("Solved Problems");
+    solvedTitle->setObjectName("PanelTitle");
+    layout->addWidget(solvedTitle);
+
+    solvedProblems_ = new QTextBrowser(this);
+    solvedProblems_->setOpenExternalLinks(false);
+    solvedProblems_->setFrameShape(QFrame::NoFrame);
+    solvedProblems_->setMinimumHeight(120);
+    solvedProblems_->setStyleSheet("QTextBrowser { background: #0f141a; border: 1px solid #2a3039; border-radius: 8px; padding: 10px; }");
+    solvedProblems_->document()->setDefaultStyleSheet(R"CSS(
+        body { color: #e8ecf1; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; }
+        ol { margin: 0; padding-left: 22px; }
+        li { margin-bottom: 6px; }
+        .meta, .empty { color: #aeb9c7; }
+    )CSS");
+    solvedProblems_->setHtml(solvedProblemsHtml({}));
+    layout->addWidget(solvedProblems_, 1);
+
     auto* privacy = new QLabel("Structure is local-first. Your code, attempts, review cards, and interview practice history are stored locally on your machine. The app is designed to work with local LLMs and does not require cloud inference.");
     privacy->setWordWrap(true);
     privacy->setStyleSheet("color: #aeb7c2;");
@@ -52,4 +91,9 @@ void DashboardPanel::setStats(int solvedCount, int totalAttempts, double average
         score = qBound(0, solvedCount * 8 + int(qMax(0.0, 6.0 - averageHintLevel) * 6.0), 100);
     }
     readiness_->setText(QString::number(score) + " / 100");
+}
+
+void DashboardPanel::setSolvedProblems(const QVector<Problem>& solvedProblems)
+{
+    solvedProblems_->setHtml(solvedProblemsHtml(solvedProblems));
 }

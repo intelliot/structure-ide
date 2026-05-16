@@ -413,11 +413,21 @@ void MainWindow::updateDashboard()
     if (!attemptRepository_ || !reviewRepository_) {
         return;
     }
-    dashboardPanel_->setStats(attemptRepository_->solvedCount(),
+    const QSet<QString> solvedIds = attemptRepository_->solvedProblemIds();
+    QVector<Problem> solvedProblems;
+    for (const Problem& problem : problems_) {
+        if (solvedIds.contains(problem.id)) {
+            solvedProblems.append(problem);
+        }
+    }
+
+    dashboardPanel_->setStats(solvedProblems.size(),
                               attemptRepository_->totalAttempts(),
                               attemptRepository_->averageSolveSeconds(),
                               attemptRepository_->averageHintLevel(),
                               reviewRepository_->dueCards().size());
+    dashboardPanel_->setSolvedProblems(solvedProblems);
+    problemPanel_->setSolvedProblemIds(solvedIds);
 }
 
 void MainWindow::updateNextProblemButton(bool completedCurrentProblem)
