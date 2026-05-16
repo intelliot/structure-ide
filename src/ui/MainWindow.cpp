@@ -9,8 +9,10 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
 #include <QHBoxLayout>
-#include <QInputDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -541,9 +543,10 @@ void MainWindow::submitAttempt()
     outputPanel_->showExecutionResult(result);
     codeEditor_->setCompilerDiagnostics(result.compilerStderr + "\n" + result.runtimeStderr);
 
-    bool ok = false;
-    const QString timeGuess = QInputDialog::getText(this, "Big O", "Your time complexity:", QLineEdit::Normal, "", &ok);
-    const QString spaceGuess = ok ? QInputDialog::getText(this, "Big O", "Your space complexity:", QLineEdit::Normal, "", &ok) : QString();
+    bool acceptedComplexity = false;
+    const QPair<QString, QString> complexities = promptForComplexities(&acceptedComplexity);
+    const QString timeGuess = acceptedComplexity ? complexities.first : QString();
+    const QString spaceGuess = acceptedComplexity ? complexities.second : QString();
 
     bool samplePassed = true;
     for (int i = 0; i < currentProblem_.sampleTests.size() && i < result.testResults.size(); ++i) {
@@ -617,6 +620,38 @@ void MainWindow::submitAttempt()
                                     tutorPanel_->setBusy(false);
                                     tutorBusy_ = false;
                                 });
+}
+
+QPair<QString, QString> MainWindow::promptForComplexities(bool* accepted)
+{
+    QDialog dialog(this);
+    dialog.setWindowTitle("Big O");
+
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* form = new QFormLayout();
+
+    auto* timeInput = new QLineEdit(&dialog);
+    timeInput->setPlaceholderText("e.g. O(n)");
+    auto* spaceInput = new QLineEdit(&dialog);
+    spaceInput->setPlaceholderText("e.g. O(1)");
+
+    form->addRow("Time complexity:", timeInput);
+    form->addRow("Space complexity:", spaceInput);
+    layout->addLayout(form);
+
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dialog);
+    layout->addWidget(buttons);
+
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+    timeInput->setFocus();
+
+    const bool ok = dialog.exec() == QDialog::Accepted;
+    if (accepted) {
+        *accepted = ok;
+    }
+    return {timeInput->text().trimmed(), spaceInput->text().trimmed()};
 }
 
 void MainWindow::openSettings()

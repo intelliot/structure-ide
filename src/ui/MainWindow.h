@@ -13,6 +13,7 @@
 #include <QComboBox>
 #include <QLabel>
 #include <QMainWindow>
+#include <QPair>
 #include <QPushButton>
 #include <QTimer>
 #include <memory>
@@ -43,6 +44,7 @@ private:
     void updateNextProblemButton(bool completedCurrentProblem = false);
     void runCurrentCode(bool includeHiddenTests);
     void submitAttempt();
+    QPair<QString, QString> promptForComplexities(bool* accepted);
     void openSettings();
     void onLanguageChanged();
     void scheduleAutosave();
