@@ -4,715 +4,2382 @@
       "id": "two-sum",
       "title": "Two Sum",
       "difficulty": "Easy",
-      "tags": ["array", "hash map"],
+      "tags": [
+        "array",
+        "hash map"
+      ],
       "statement": "Given n integers and a target, print two distinct indices whose values sum to target. Input: n target, then n integers. Output: the two indices in increasing order, or -1 -1 if none exists.",
-      "examples": ["Input: 4 9\\n2 7 11 15\\nOutput: 0 1"],
-      "constraints": ["2 <= n <= 100000", "Exactly one answer may exist for normal practice cases."],
+      "examples": [
+        "Input: 4 9\\n2 7 11 15\\nOutput: 0 1"
+      ],
+      "constraints": [
+        "2 <= n <= 100000",
+        "Exactly one answer may exist for normal practice cases."
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: solve Two Sum.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: solve Two Sum.\\n",
-      "sample_tests": [{"name": "sample", "input": "4 9\\n2 7 11 15\\n", "expected_output": "0 1\\n"}],
-      "hidden_tests": [{"name": "late pair", "input": "5 6\\n3 2 4 8 1\\n", "expected_output": "1 2\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "4 9\\n2 7 11 15\\n",
+          "expected_output": "0 1\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "late pair",
+          "input": "5 6\n3 2 4 8 1\n",
+          "expected_output": "1 2\n",
+          "hidden": true
+        },
+        {
+          "name": "no solution",
+          "input": "4 100\n1 2 3 4\n",
+          "expected_output": "-1 -1\n",
+          "hidden": true
+        },
+        {
+          "name": "negative complement",
+          "input": "5 -8\n-3 -5 2 4 10\n",
+          "expected_output": "0 1\n",
+          "hidden": true
+        },
+        {
+          "name": "duplicate values",
+          "input": "4 6\n3 3 4 5\n",
+          "expected_output": "0 1\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "hash map complement",
-      "teaching_notes": ["Store values you have already seen and ask whether the complement is present."]
+      "teaching_notes": [
+        "Store values you have already seen and ask whether the complement is present."
+      ]
     },
     {
       "id": "contains-duplicate",
       "title": "Contains Duplicate",
       "difficulty": "Easy",
-      "tags": ["array", "hash set"],
+      "tags": [
+        "array",
+        "hash set"
+      ],
       "statement": "Given n integers, print true if any value appears at least twice; otherwise print false. Input: n, then n integers.",
-      "examples": ["Input: 4\\n1 2 3 1\\nOutput: true"],
-      "constraints": ["1 <= n <= 100000"],
+      "examples": [
+        "Input: 4\\n1 2 3 1\\nOutput: true"
+      ],
+      "constraints": [
+        "1 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: detect duplicates.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: detect duplicates.\\n",
-      "sample_tests": [{"name": "duplicate", "input": "4\\n1 2 3 1\\n", "expected_output": "true\\n"}],
-      "hidden_tests": [{"name": "unique", "input": "5\\n1 2 3 4 5\\n", "expected_output": "false\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "duplicate",
+          "input": "4\\n1 2 3 1\\n",
+          "expected_output": "true\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "unique",
+          "input": "5\n1 2 3 4 5\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "negative duplicate",
+          "input": "5\n-1 2 -1 3 4\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "single value",
+          "input": "1\n42\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "repeat at ends",
+          "input": "6\n5 1 2 3 4 5\n",
+          "expected_output": "true\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "hash set membership",
-      "teaching_notes": ["A set answers whether you have seen an element before."]
+      "teaching_notes": [
+        "A set answers whether you have seen an element before."
+      ]
     },
     {
       "id": "valid-anagram",
       "title": "Valid Anagram",
       "difficulty": "Easy",
-      "tags": ["string", "frequency"],
+      "tags": [
+        "string",
+        "frequency"
+      ],
       "statement": "Given two lowercase strings s and t, print true if t is an anagram of s. Input: s then t on separate lines.",
-      "examples": ["Input: anagram\\nnagaram\\nOutput: true"],
-      "constraints": ["1 <= length <= 100000", "Lowercase English letters."],
+      "examples": [
+        "Input: anagram\\nnagaram\\nOutput: true"
+      ],
+      "constraints": [
+        "1 <= length <= 100000",
+        "Lowercase English letters."
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: compare character counts.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: compare character counts.\\n",
-      "sample_tests": [{"name": "anagram", "input": "anagram\\nnagaram\\n", "expected_output": "true\\n"}],
-      "hidden_tests": [{"name": "not anagram", "input": "rat\\ncar\\n", "expected_output": "false\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "anagram",
+          "input": "anagram\\nnagaram\\n",
+          "expected_output": "true\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "not anagram",
+          "input": "rat\ncar\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "length mismatch",
+          "input": "a\nab\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "same counts",
+          "input": "listen\nsilent\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "same length different counts",
+          "input": "aa\nab\n",
+          "expected_output": "false\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "frequency count",
-      "teaching_notes": ["For fixed alphabets, an array of 26 counts is O(1) auxiliary space."]
+      "teaching_notes": [
+        "For fixed alphabets, an array of 26 counts is O(1) auxiliary space."
+      ]
     },
     {
       "id": "group-anagrams",
       "title": "Group Anagrams",
       "difficulty": "Medium",
-      "tags": ["string", "hash map"],
+      "tags": [
+        "string",
+        "hash map"
+      ],
       "statement": "Given n lowercase words, group anagrams. Output groups as sorted comma-joined words, one group per line, with groups sorted lexicographically by their joined text.",
-      "examples": ["Input: 6\\neat tea tan ate nat bat\\nOutput:\\nate,eat,tea\\nbat\\nnat,tan"],
-      "constraints": ["1 <= n <= 10000", "Words contain lowercase English letters."],
+      "examples": [
+        "Input: 6\\neat tea tan ate nat bat\\nOutput:\\nate,eat,tea\\nbat\\nnat,tan"
+      ],
+      "constraints": [
+        "1 <= n <= 10000",
+        "Words contain lowercase English letters."
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: group by sorted signature or counts.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: group by sorted signature or counts.\\n",
-      "sample_tests": [{"name": "sample", "input": "6\\neat tea tan ate nat bat\\n", "expected_output": "ate,eat,tea\\nbat\\nnat,tan\\n"}],
-      "hidden_tests": [{"name": "two groups", "input": "4\\nab ba abc cab\\n", "expected_output": "ab,ba\\nabc,cab\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "6\\neat tea tan ate nat bat\\n",
+          "expected_output": "ate,eat,tea\\nbat\\nnat,tan\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "two groups",
+          "input": "4\nab ba abc cab\n",
+          "expected_output": "ab,ba\nabc,cab\n",
+          "hidden": true
+        },
+        {
+          "name": "single word",
+          "input": "1\nz\n",
+          "expected_output": "z\n",
+          "hidden": true
+        },
+        {
+          "name": "duplicate words",
+          "input": "5\nbob bob obb bbo foo\n",
+          "expected_output": "bbo,bob,bob,obb\nfoo\n",
+          "hidden": true
+        },
+        {
+          "name": "three-letter groups",
+          "input": "6\nabc bca cab xyz zyx yxz\n",
+          "expected_output": "abc,bca,cab\nxyz,yxz,zyx\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n k log k)",
       "expected_space_complexity": "O(n k)",
       "primary_pattern": "hash map grouping",
-      "teaching_notes": ["A canonical key lets all anagrams land in the same bucket."]
+      "teaching_notes": [
+        "A canonical key lets all anagrams land in the same bucket."
+      ]
     },
     {
       "id": "product-except-self",
       "title": "Product of Array Except Self",
       "difficulty": "Medium",
-      "tags": ["array", "prefix suffix"],
+      "tags": [
+        "array",
+        "prefix suffix"
+      ],
       "statement": "Given n integers, output an array where each position contains the product of all other elements. Do not use division.",
-      "examples": ["Input: 4\\n1 2 3 4\\nOutput: 24 12 8 6"],
-      "constraints": ["2 <= n <= 100000", "Use O(1) extra space besides the output."],
+      "examples": [
+        "Input: 4\\n1 2 3 4\\nOutput: 24 12 8 6"
+      ],
+      "constraints": [
+        "2 <= n <= 100000",
+        "Use O(1) extra space besides the output."
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: combine prefix and suffix products.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: combine prefix and suffix products.\\n",
-      "sample_tests": [{"name": "sample", "input": "4\\n1 2 3 4\\n", "expected_output": "24 12 8 6\\n"}],
-      "hidden_tests": [{"name": "with zero", "input": "4\\n-1 1 0 -3\\n", "expected_output": "0 0 3 0\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "4\\n1 2 3 4\\n",
+          "expected_output": "24 12 8 6\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "with zero",
+          "input": "4\n-1 1 0 -3\n",
+          "expected_output": "0 0 3 0\n",
+          "hidden": true
+        },
+        {
+          "name": "two zeroes",
+          "input": "5\n0 4 0 2 3\n",
+          "expected_output": "0 0 0 0 0\n",
+          "hidden": true
+        },
+        {
+          "name": "all negatives",
+          "input": "3\n-1 -2 -3\n",
+          "expected_output": "6 3 2\n",
+          "hidden": true
+        },
+        {
+          "name": "two elements",
+          "input": "2\n5 7\n",
+          "expected_output": "7 5\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "prefix suffix product",
-      "teaching_notes": ["Write prefix products into output, then sweep from the right with a running suffix."]
+      "teaching_notes": [
+        "Write prefix products into output, then sweep from the right with a running suffix."
+      ]
     },
     {
       "id": "valid-palindrome",
       "title": "Valid Palindrome",
       "difficulty": "Easy",
-      "tags": ["string", "two pointers"],
+      "tags": [
+        "string",
+        "two pointers"
+      ],
       "statement": "Given a line of text, print true if it is a palindrome after ignoring non-alphanumeric characters and case.",
-      "examples": ["Input: A man, a plan, a canal: Panama\\nOutput: true"],
-      "constraints": ["1 <= length <= 200000"],
+      "examples": [
+        "Input: A man, a plan, a canal: Panama\\nOutput: true"
+      ],
+      "constraints": [
+        "1 <= length <= 200000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: compare cleaned characters with two pointers.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: compare cleaned characters with two pointers.\\n",
-      "sample_tests": [{"name": "classic", "input": "A man, a plan, a canal: Panama\\n", "expected_output": "true\\n"}],
-      "hidden_tests": [{"name": "false case", "input": "race a car\\n", "expected_output": "false\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "classic",
+          "input": "A man, a plan, a canal: Panama\\n",
+          "expected_output": "true\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "false case",
+          "input": "race a car\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "multi word true token trap",
+          "input": "ab a\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "multi word false token trap",
+          "input": "a b\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "punctuation only",
+          "input": "., ;!\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "classic phrase token trap",
+          "input": "No lemon, no melon\n",
+          "expected_output": "true\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "two pointers",
-      "teaching_notes": ["Move each pointer until it lands on a comparable character."]
+      "teaching_notes": [
+        "Move each pointer until it lands on a comparable character."
+      ]
     },
     {
       "id": "two-sum-ii",
       "title": "Two Sum II",
       "difficulty": "Medium",
-      "tags": ["array", "two pointers"],
+      "tags": [
+        "array",
+        "two pointers"
+      ],
       "statement": "Given a sorted array and target, print 1-based indices of two numbers that sum to target.",
-      "examples": ["Input: 4 9\\n2 7 11 15\\nOutput: 1 2"],
-      "constraints": ["2 <= n <= 100000", "Array is sorted ascending."],
+      "examples": [
+        "Input: 4 9\\n2 7 11 15\\nOutput: 1 2"
+      ],
+      "constraints": [
+        "2 <= n <= 100000",
+        "Array is sorted ascending."
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: use left and right pointers.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: use left and right pointers.\\n",
-      "sample_tests": [{"name": "sample", "input": "4 9\\n2 7 11 15\\n", "expected_output": "1 2\\n"}],
-      "hidden_tests": [{"name": "middle pair", "input": "5 6\\n1 2 3 4 9\\n", "expected_output": "2 4\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "4 9\\n2 7 11 15\\n",
+          "expected_output": "1 2\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "middle pair",
+          "input": "5 6\n1 2 3 4 9\n",
+          "expected_output": "2 4\n",
+          "hidden": true
+        },
+        {
+          "name": "endpoints",
+          "input": "5 10\n1 2 3 4 9\n",
+          "expected_output": "1 5\n",
+          "hidden": true
+        },
+        {
+          "name": "duplicate values",
+          "input": "4 4\n2 2 3 5\n",
+          "expected_output": "1 2\n",
+          "hidden": true
+        },
+        {
+          "name": "negative target",
+          "input": "5 -1\n-5 -3 0 2 4\n",
+          "expected_output": "2 4\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "two pointers on sorted array",
-      "teaching_notes": ["The sorted order tells you which pointer to move when the sum is too small or too large."]
+      "teaching_notes": [
+        "The sorted order tells you which pointer to move when the sum is too small or too large."
+      ]
     },
     {
       "id": "three-sum",
       "title": "3Sum",
       "difficulty": "Medium",
-      "tags": ["array", "sorting", "two pointers"],
+      "tags": [
+        "array",
+        "sorting",
+        "two pointers"
+      ],
       "statement": "Given n integers, print all unique triplets that sum to 0. Each triplet and the list of triplets must be sorted lexicographically.",
-      "examples": ["Input: 6\\n-1 0 1 2 -1 -4\\nOutput:\\n-1 -1 2\\n-1 0 1"],
-      "constraints": ["3 <= n <= 3000"],
+      "examples": [
+        "Input: 6\\n-1 0 1 2 -1 -4\\nOutput:\\n-1 -1 2\\n-1 0 1"
+      ],
+      "constraints": [
+        "3 <= n <= 3000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: sort, fix one number, then two-pointer the rest.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: sort, fix one number, then two-pointer the rest.\\n",
-      "sample_tests": [{"name": "sample", "input": "6\\n-1 0 1 2 -1 -4\\n", "expected_output": "-1 -1 2\\n-1 0 1\\n"}],
-      "hidden_tests": [{"name": "all zero", "input": "4\\n0 0 0 0\\n", "expected_output": "0 0 0\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "6\\n-1 0 1 2 -1 -4\\n",
+          "expected_output": "-1 -1 2\\n-1 0 1\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "all zero",
+          "input": "4\n0 0 0 0\n",
+          "expected_output": "0 0 0\n",
+          "hidden": true
+        },
+        {
+          "name": "no triplets",
+          "input": "4\n1 2 3 4\n",
+          "expected_output": "\n",
+          "hidden": true
+        },
+        {
+          "name": "dedupe mixed",
+          "input": "7\n-2 0 0 2 2 -2 4\n",
+          "expected_output": "-2 -2 4\n-2 0 2\n",
+          "hidden": true
+        },
+        {
+          "name": "one triplet",
+          "input": "3\n-1 0 1\n",
+          "expected_output": "-1 0 1\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n^2)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "sort plus two pointers",
-      "teaching_notes": ["Duplicate skipping is part of the algorithm, not cleanup afterward."]
+      "teaching_notes": [
+        "Duplicate skipping is part of the algorithm, not cleanup afterward."
+      ]
     },
     {
       "id": "container-with-most-water",
       "title": "Container With Most Water",
       "difficulty": "Medium",
-      "tags": ["array", "two pointers"],
+      "tags": [
+        "array",
+        "two pointers"
+      ],
       "statement": "Given n heights, print the maximum water area formed by two vertical lines.",
-      "examples": ["Input: 9\\n1 8 6 2 5 4 8 3 7\\nOutput: 49"],
-      "constraints": ["2 <= n <= 100000"],
+      "examples": [
+        "Input: 9\\n1 8 6 2 5 4 8 3 7\\nOutput: 49"
+      ],
+      "constraints": [
+        "2 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: move the shorter side inward.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: move the shorter side inward.\\n",
-      "sample_tests": [{"name": "sample", "input": "9\\n1 8 6 2 5 4 8 3 7\\n", "expected_output": "49\\n"}],
-      "hidden_tests": [{"name": "small", "input": "2\\n1 1\\n", "expected_output": "1\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "9\\n1 8 6 2 5 4 8 3 7\\n",
+          "expected_output": "49\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "small",
+          "input": "2\n1 1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "ascending",
+          "input": "5\n1 2 3 4 5\n",
+          "expected_output": "6\n",
+          "hidden": true
+        },
+        {
+          "name": "flat",
+          "input": "4\n5 5 5 5\n",
+          "expected_output": "15\n",
+          "hidden": true
+        },
+        {
+          "name": "with zero heights",
+          "input": "5\n0 2 0 4 0\n",
+          "expected_output": "4\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "two pointers greedy",
-      "teaching_notes": ["Moving the taller side cannot help because width shrinks and height remains capped."]
+      "teaching_notes": [
+        "Moving the taller side cannot help because width shrinks and height remains capped."
+      ]
     },
     {
       "id": "best-time-stock",
       "title": "Best Time to Buy and Sell Stock",
       "difficulty": "Easy",
-      "tags": ["array", "sliding window"],
+      "tags": [
+        "array",
+        "sliding window"
+      ],
       "statement": "Given daily prices, print the maximum profit from one buy and one later sell.",
-      "examples": ["Input: 6\\n7 1 5 3 6 4\\nOutput: 5"],
-      "constraints": ["1 <= n <= 100000"],
+      "examples": [
+        "Input: 6\\n7 1 5 3 6 4\\nOutput: 5"
+      ],
+      "constraints": [
+        "1 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: track the minimum price seen so far.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: track the minimum price seen so far.\\n",
-      "sample_tests": [{"name": "profit", "input": "6\\n7 1 5 3 6 4\\n", "expected_output": "5\\n"}],
-      "hidden_tests": [{"name": "no profit", "input": "5\\n7 6 4 3 1\\n", "expected_output": "0\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "profit",
+          "input": "6\\n7 1 5 3 6 4\\n",
+          "expected_output": "5\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "no profit",
+          "input": "5\n7 6 4 3 1\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "single price",
+          "input": "1\n5\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "sell last",
+          "input": "5\n2 1 2 0 10\n",
+          "expected_output": "10\n",
+          "hidden": true
+        },
+        {
+          "name": "all equal",
+          "input": "4\n3 3 3 3\n",
+          "expected_output": "0\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "one-pass min tracking",
-      "teaching_notes": ["At each sell day, the best buy day is the minimum price before it."]
+      "teaching_notes": [
+        "At each sell day, the best buy day is the minimum price before it."
+      ]
     },
     {
       "id": "longest-substring-no-repeat",
       "title": "Longest Substring Without Repeating Characters",
       "difficulty": "Medium",
-      "tags": ["string", "sliding window"],
+      "tags": [
+        "string",
+        "sliding window"
+      ],
       "statement": "Given a string, print the length of the longest substring without repeated characters.",
-      "examples": ["Input: abcabcbb\\nOutput: 3"],
-      "constraints": ["0 <= length <= 100000"],
+      "examples": [
+        "Input: abcabcbb\\nOutput: 3"
+      ],
+      "constraints": [
+        "0 <= length <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: maintain a window of unique characters.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: maintain a window of unique characters.\\n",
-      "sample_tests": [{"name": "sample", "input": "abcabcbb\\n", "expected_output": "3\\n"}],
-      "hidden_tests": [{"name": "all same", "input": "bbbbb\\n", "expected_output": "1\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "abcabcbb\\n",
+          "expected_output": "3\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "all same",
+          "input": "bbbbb\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "classic repeat",
+          "input": "pwwkew\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "left pointer cannot move backward",
+          "input": "abba\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "repeat after gap",
+          "input": "dvdf\n",
+          "expected_output": "3\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "sliding window with last seen index",
-      "teaching_notes": ["The left pointer only moves forward."]
+      "teaching_notes": [
+        "The left pointer only moves forward."
+      ]
     },
     {
       "id": "minimum-size-subarray-sum",
       "title": "Minimum Size Subarray Sum",
       "difficulty": "Medium",
-      "tags": ["array", "sliding window"],
+      "tags": [
+        "array",
+        "sliding window"
+      ],
       "statement": "Given target and positive integers, print the minimal length of a contiguous subarray with sum at least target, or 0 if none.",
-      "examples": ["Input: 6 7\\n2 3 1 2 4 3\\nOutput: 2"],
-      "constraints": ["1 <= n <= 100000", "All numbers are positive."],
+      "examples": [
+        "Input: 6 7\\n2 3 1 2 4 3\\nOutput: 2"
+      ],
+      "constraints": [
+        "1 <= n <= 100000",
+        "All numbers are positive."
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: expand right, shrink left while valid.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: expand right, shrink left while valid.\\n",
-      "sample_tests": [{"name": "sample", "input": "6 7\\n2 3 1 2 4 3\\n", "expected_output": "2\\n"}],
-      "hidden_tests": [{"name": "none", "input": "3 100\\n1 2 3\\n", "expected_output": "0\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "6 7\\n2 3 1 2 4 3\\n",
+          "expected_output": "2\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "none",
+          "input": "3 100\n1 2 3\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "single element",
+          "input": "5 4\n1 4 4 1 1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "whole array",
+          "input": "3 6\n1 2 3\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "shrink window",
+          "input": "5 11\n1 2 3 4 5\n",
+          "expected_output": "3\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "variable-size sliding window",
-      "teaching_notes": ["Positive numbers make shrinking safe once the window is valid."]
+      "teaching_notes": [
+        "Positive numbers make shrinking safe once the window is valid."
+      ]
     },
     {
       "id": "valid-parentheses",
       "title": "Valid Parentheses",
       "difficulty": "Easy",
-      "tags": ["string", "stack"],
+      "tags": [
+        "string",
+        "stack"
+      ],
       "statement": "Given a string containing only bracket characters, print true if every bracket is closed in the correct order.",
-      "examples": ["Input: ()[]{}\\nOutput: true"],
-      "constraints": ["0 <= length <= 100000"],
+      "examples": [
+        "Input: ()[]{}\\nOutput: true"
+      ],
+      "constraints": [
+        "0 <= length <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: use a stack of opening brackets.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: use a stack of opening brackets.\\n",
-      "sample_tests": [{"name": "valid", "input": "()[]{}\\n", "expected_output": "true\\n"}],
-      "hidden_tests": [{"name": "invalid", "input": "([)]\\n", "expected_output": "false\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "valid",
+          "input": "()[]{}\\n",
+          "expected_output": "true\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "invalid",
+          "input": "([)]\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "nested valid",
+          "input": "{[()]}\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "unclosed",
+          "input": "((()\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "closing first",
+          "input": "]\n",
+          "expected_output": "false\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "stack matching",
-      "teaching_notes": ["A closing bracket must match the most recent unmatched opening bracket."]
+      "teaching_notes": [
+        "A closing bracket must match the most recent unmatched opening bracket."
+      ]
     },
     {
       "id": "min-stack",
       "title": "Min Stack",
       "difficulty": "Medium",
-      "tags": ["stack", "design"],
+      "tags": [
+        "stack",
+        "design"
+      ],
       "statement": "Process q operations: push x, pop, top, getMin. Print answers for top and getMin. Input starts with q, then operations.",
-      "examples": ["Input: 7\\npush -2\\npush 0\\npush -3\\ngetMin\\npop\\ntop\\ngetMin\\nOutput:\\n-3\\n0\\n-2"],
-      "constraints": ["1 <= q <= 100000"],
+      "examples": [
+        "Input: 7\\npush -2\\npush 0\\npush -3\\ngetMin\\npop\\ntop\\ngetMin\\nOutput:\\n-3\\n0\\n-2"
+      ],
+      "constraints": [
+        "1 <= q <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: maintain a second stack of minimums.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: maintain a second stack of minimums.\\n",
-      "sample_tests": [{"name": "sample", "input": "7\\npush -2\\npush 0\\npush -3\\ngetMin\\npop\\ntop\\ngetMin\\n", "expected_output": "-3\\n0\\n-2\\n"}],
-      "hidden_tests": [{"name": "duplicate mins", "input": "6\\npush 2\\npush 2\\ngetMin\\npop\\ngetMin\\ntop\\n", "expected_output": "2\\n2\\n2\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "7\\npush -2\\npush 0\\npush -3\\ngetMin\\npop\\ntop\\ngetMin\\n",
+          "expected_output": "-3\\n0\\n-2\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "duplicate mins",
+          "input": "6\npush 2\npush 2\ngetMin\npop\ngetMin\ntop\n",
+          "expected_output": "2\n2\n2\n",
+          "hidden": true
+        },
+        {
+          "name": "restore previous min",
+          "input": "8\npush 3\npush 1\npush 2\ngetMin\npop\ngetMin\npop\ngetMin\n",
+          "expected_output": "1\n1\n3\n",
+          "hidden": true
+        },
+        {
+          "name": "negative duplicate mins",
+          "input": "9\npush 0\npush -1\npush -1\ngetMin\npop\ngetMin\npop\ntop\ngetMin\n",
+          "expected_output": "-1\n-1\n0\n0\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(1)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "auxiliary min stack",
-      "teaching_notes": ["Duplicate minimum values matter when popping."]
+      "teaching_notes": [
+        "Duplicate minimum values matter when popping."
+      ]
     },
     {
       "id": "daily-temperatures",
       "title": "Daily Temperatures",
       "difficulty": "Medium",
-      "tags": ["array", "monotonic stack"],
+      "tags": [
+        "array",
+        "monotonic stack"
+      ],
       "statement": "Given temperatures, output for each day how many days until a warmer temperature, or 0.",
-      "examples": ["Input: 8\\n73 74 75 71 69 72 76 73\\nOutput: 1 1 4 2 1 1 0 0"],
-      "constraints": ["1 <= n <= 100000"],
+      "examples": [
+        "Input: 8\\n73 74 75 71 69 72 76 73\\nOutput: 1 1 4 2 1 1 0 0"
+      ],
+      "constraints": [
+        "1 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: store unresolved indices in a monotonic stack.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: store unresolved indices in a monotonic stack.\\n",
-      "sample_tests": [{"name": "sample", "input": "8\\n73 74 75 71 69 72 76 73\\n", "expected_output": "1 1 4 2 1 1 0 0\\n"}],
-      "hidden_tests": [{"name": "decreasing", "input": "3\\n80 70 60\\n", "expected_output": "0 0 0\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "8\\n73 74 75 71 69 72 76 73\\n",
+          "expected_output": "1 1 4 2 1 1 0 0\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "decreasing",
+          "input": "3\n80 70 60\n",
+          "expected_output": "0 0 0\n",
+          "hidden": true
+        },
+        {
+          "name": "increasing",
+          "input": "4\n60 61 62 63\n",
+          "expected_output": "1 1 1 0\n",
+          "hidden": true
+        },
+        {
+          "name": "plateau",
+          "input": "5\n70 70 71 70 72\n",
+          "expected_output": "2 1 2 1 0\n",
+          "hidden": true
+        },
+        {
+          "name": "single day",
+          "input": "1\n50\n",
+          "expected_output": "0\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "monotonic decreasing stack",
-      "teaching_notes": ["Each index is pushed once and popped once."]
+      "teaching_notes": [
+        "Each index is pushed once and popped once."
+      ]
     },
     {
       "id": "binary-search",
       "title": "Binary Search",
       "difficulty": "Easy",
-      "tags": ["array", "binary search"],
+      "tags": [
+        "array",
+        "binary search"
+      ],
       "statement": "Given a sorted array and target, print the index of target or -1.",
-      "examples": ["Input: 6 9\\n-1 0 3 5 9 12\\nOutput: 4"],
-      "constraints": ["1 <= n <= 100000"],
+      "examples": [
+        "Input: 6 9\\n-1 0 3 5 9 12\\nOutput: 4"
+      ],
+      "constraints": [
+        "1 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: implement binary search bounds carefully.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: implement binary search bounds carefully.\\n",
-      "sample_tests": [{"name": "found", "input": "6 9\\n-1 0 3 5 9 12\\n", "expected_output": "4\\n"}],
-      "hidden_tests": [{"name": "missing", "input": "6 2\\n-1 0 3 5 9 12\\n", "expected_output": "-1\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "found",
+          "input": "6 9\\n-1 0 3 5 9 12\\n",
+          "expected_output": "4\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "missing",
+          "input": "6 2\n-1 0 3 5 9 12\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "first element",
+          "input": "5 -10\n-10 -3 0 2 4\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "last element",
+          "input": "5 4\n-10 -3 0 2 4\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "single missing",
+          "input": "1 7\n3\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(log n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "binary search bounds",
-      "teaching_notes": ["Choose inclusive or half-open bounds and stay consistent."]
+      "teaching_notes": [
+        "Choose inclusive or half-open bounds and stay consistent."
+      ]
     },
     {
       "id": "search-insert-position",
       "title": "Search Insert Position",
       "difficulty": "Easy",
-      "tags": ["array", "binary search"],
+      "tags": [
+        "array",
+        "binary search"
+      ],
       "statement": "Given a sorted array and target, print the index if found or the insertion position that preserves order.",
-      "examples": ["Input: 4 5\\n1 3 5 6\\nOutput: 2"],
-      "constraints": ["1 <= n <= 100000"],
+      "examples": [
+        "Input: 4 5\\n1 3 5 6\\nOutput: 2"
+      ],
+      "constraints": [
+        "1 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: find lower_bound manually.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: find lower bound manually.\\n",
-      "sample_tests": [{"name": "found", "input": "4 5\\n1 3 5 6\\n", "expected_output": "2\\n"}],
-      "hidden_tests": [{"name": "insert middle", "input": "4 2\\n1 3 5 6\\n", "expected_output": "1\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "found",
+          "input": "4 5\\n1 3 5 6\\n",
+          "expected_output": "2\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "insert middle",
+          "input": "4 2\n1 3 5 6\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "insert end",
+          "input": "4 7\n1 3 5 6\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "insert start",
+          "input": "4 0\n1 3 5 6\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "found first",
+          "input": "4 1\n1 3 5 6\n",
+          "expected_output": "0\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(log n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "lower bound binary search",
-      "teaching_notes": ["This is the first index whose value is not less than target."]
+      "teaching_notes": [
+        "This is the first index whose value is not less than target."
+      ]
     },
     {
       "id": "search-rotated-sorted-array",
       "title": "Search in Rotated Sorted Array",
       "difficulty": "Medium",
-      "tags": ["array", "binary search"],
+      "tags": [
+        "array",
+        "binary search"
+      ],
       "statement": "Given a rotated sorted array with distinct values and a target, print the target index or -1.",
-      "examples": ["Input: 7 0\\n4 5 6 7 0 1 2\\nOutput: 4"],
-      "constraints": ["1 <= n <= 100000"],
+      "examples": [
+        "Input: 7 0\\n4 5 6 7 0 1 2\\nOutput: 4"
+      ],
+      "constraints": [
+        "1 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: decide which half is sorted each step.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: decide which half is sorted each step.\\n",
-      "sample_tests": [{"name": "found", "input": "7 0\\n4 5 6 7 0 1 2\\n", "expected_output": "4\\n"}],
-      "hidden_tests": [{"name": "missing", "input": "7 3\\n4 5 6 7 0 1 2\\n", "expected_output": "-1\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "found",
+          "input": "7 0\\n4 5 6 7 0 1 2\\n",
+          "expected_output": "4\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "missing",
+          "input": "7 3\n4 5 6 7 0 1 2\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "not rotated",
+          "input": "5 3\n1 2 3 4 5\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "single found",
+          "input": "1 1\n1\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "pivot near front",
+          "input": "5 1\n5 1 2 3 4\n",
+          "expected_output": "1\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(log n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "modified binary search",
-      "teaching_notes": ["At least one half is sorted; use that to discard half the search space."]
+      "teaching_notes": [
+        "At least one half is sorted; use that to discard half the search space."
+      ]
     },
     {
       "id": "number-of-islands",
       "title": "Number of Islands",
       "difficulty": "Medium",
-      "tags": ["grid", "dfs", "bfs"],
+      "tags": [
+        "grid",
+        "dfs",
+        "bfs"
+      ],
       "statement": "Given an r by c grid of 0/1 characters, print the number of connected groups of 1s using 4-direction adjacency.",
-      "examples": ["Input: 4 5\\n11110\\n11010\\n11000\\n00000\\nOutput: 1"],
-      "constraints": ["1 <= r,c <= 300"],
+      "examples": [
+        "Input: 4 5\\n11110\\n11010\\n11000\\n00000\\nOutput: 1"
+      ],
+      "constraints": [
+        "1 <= r,c <= 300"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: BFS or DFS from each unvisited land cell.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: BFS or DFS from each unvisited land cell.\\n",
-      "sample_tests": [{"name": "one island", "input": "4 5\\n11110\\n11010\\n11000\\n00000\\n", "expected_output": "1\\n"}],
-      "hidden_tests": [{"name": "three islands", "input": "4 5\\n11000\\n11000\\n00100\\n00011\\n", "expected_output": "3\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "one island",
+          "input": "4 5\\n11110\\n11010\\n11000\\n00000\\n",
+          "expected_output": "1\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "three islands",
+          "input": "4 5\n11000\n11000\n00100\n00011\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "all water",
+          "input": "3 3\n000\n000\n000\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "diagonal separate",
+          "input": "3 3\n101\n010\n101\n",
+          "expected_output": "5\n",
+          "hidden": true
+        },
+        {
+          "name": "single row",
+          "input": "1 5\n10101\n",
+          "expected_output": "3\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(r c)",
       "expected_space_complexity": "O(r c)",
       "primary_pattern": "grid traversal",
-      "teaching_notes": ["Mark cells as visited when they are enqueued or entered."]
+      "teaching_notes": [
+        "Mark cells as visited when they are enqueued or entered."
+      ]
     },
     {
       "id": "course-schedule",
       "title": "Course Schedule",
       "difficulty": "Medium",
-      "tags": ["graph", "topological sort"],
+      "tags": [
+        "graph",
+        "topological sort"
+      ],
       "statement": "Given n courses and m prerequisite pairs a b meaning b must be taken before a, print true if all courses can be finished.",
-      "examples": ["Input: 2 1\\n1 0\\nOutput: true"],
-      "constraints": ["1 <= n <= 100000", "0 <= m <= 200000"],
+      "examples": [
+        "Input: 2 1\\n1 0\\nOutput: true"
+      ],
+      "constraints": [
+        "1 <= n <= 100000",
+        "0 <= m <= 200000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: detect cycles with topological sort or DFS colors.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: detect cycles with topological sort or DFS colors.\\n",
-      "sample_tests": [{"name": "possible", "input": "2 1\\n1 0\\n", "expected_output": "true\\n"}],
-      "hidden_tests": [{"name": "cycle", "input": "2 2\\n1 0\\n0 1\\n", "expected_output": "false\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "possible",
+          "input": "2 1\\n1 0\\n",
+          "expected_output": "true\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "cycle",
+          "input": "2 2\n1 0\n0 1\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "disconnected possible",
+          "input": "4 2\n1 0\n3 2\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "self cycle",
+          "input": "1 1\n0 0\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "long cycle",
+          "input": "3 3\n1 0\n2 1\n0 2\n",
+          "expected_output": "false\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n + m)",
       "expected_space_complexity": "O(n + m)",
       "primary_pattern": "topological sort",
-      "teaching_notes": ["If you can remove every zero-indegree node, the graph is acyclic."]
+      "teaching_notes": [
+        "If you can remove every zero-indegree node, the graph is acyclic."
+      ]
     },
     {
       "id": "merge-intervals",
       "title": "Merge Intervals",
       "difficulty": "Medium",
-      "tags": ["intervals", "sorting"],
+      "tags": [
+        "intervals",
+        "sorting"
+      ],
       "statement": "Given n intervals, merge all overlapping intervals. Output merged intervals sorted by start, one per line.",
-      "examples": ["Input: 4\\n1 3\\n2 6\\n8 10\\n15 18\\nOutput:\\n1 6\\n8 10\\n15 18"],
-      "constraints": ["1 <= n <= 100000"],
+      "examples": [
+        "Input: 4\\n1 3\\n2 6\\n8 10\\n15 18\\nOutput:\\n1 6\\n8 10\\n15 18"
+      ],
+      "constraints": [
+        "1 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: sort by start and merge into an output vector.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: sort by start and merge into an output list.\\n",
-      "sample_tests": [{"name": "sample", "input": "4\\n1 3\\n2 6\\n8 10\\n15 18\\n", "expected_output": "1 6\\n8 10\\n15 18\\n"}],
-      "hidden_tests": [{"name": "touching", "input": "2\\n1 4\\n4 5\\n", "expected_output": "1 5\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "4\\n1 3\\n2 6\\n8 10\\n15 18\\n",
+          "expected_output": "1 6\\n8 10\\n15 18\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "touching",
+          "input": "2\n1 4\n4 5\n",
+          "expected_output": "1 5\n",
+          "hidden": true
+        },
+        {
+          "name": "unsorted input",
+          "input": "3\n5 7\n1 3\n2 4\n",
+          "expected_output": "1 4\n5 7\n",
+          "hidden": true
+        },
+        {
+          "name": "contained intervals",
+          "input": "3\n1 10\n2 3\n4 8\n",
+          "expected_output": "1 10\n",
+          "hidden": true
+        },
+        {
+          "name": "single interval",
+          "input": "1\n2 5\n",
+          "expected_output": "2 5\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n log n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "sort and sweep intervals",
-      "teaching_notes": ["After sorting, only the last merged interval can overlap the next one."]
+      "teaching_notes": [
+        "After sorting, only the last merged interval can overlap the next one."
+      ]
     },
     {
       "id": "insert-interval",
       "title": "Insert Interval",
       "difficulty": "Medium",
-      "tags": ["intervals", "array"],
+      "tags": [
+        "intervals",
+        "array"
+      ],
       "statement": "Given sorted non-overlapping intervals and one new interval, insert and merge. Output final intervals.",
-      "examples": ["Input: 2\\n1 3\\n6 9\\n2 5\\nOutput:\\n1 5\\n6 9"],
-      "constraints": ["0 <= n <= 100000"],
+      "examples": [
+        "Input: 2\\n1 3\\n6 9\\n2 5\\nOutput:\\n1 5\\n6 9"
+      ],
+      "constraints": [
+        "0 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: append before, merge overlap, append after.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: append before, merge overlap, append after.\\n",
-      "sample_tests": [{"name": "sample", "input": "2\\n1 3\\n6 9\\n2 5\\n", "expected_output": "1 5\\n6 9\\n"}],
-      "hidden_tests": [{"name": "merge many", "input": "5\\n1 2\\n3 5\\n6 7\\n8 10\\n12 16\\n4 8\\n", "expected_output": "1 2\\n3 10\\n12 16\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "2\\n1 3\\n6 9\\n2 5\\n",
+          "expected_output": "1 5\\n6 9\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "merge many",
+          "input": "5\n1 2\n3 5\n6 7\n8 10\n12 16\n4 8\n",
+          "expected_output": "1 2\n3 10\n12 16\n",
+          "hidden": true
+        },
+        {
+          "name": "insert before all",
+          "input": "2\n5 7\n8 10\n1 2\n",
+          "expected_output": "1 2\n5 7\n8 10\n",
+          "hidden": true
+        },
+        {
+          "name": "insert after all",
+          "input": "2\n1 2\n3 4\n8 9\n",
+          "expected_output": "1 2\n3 4\n8 9\n",
+          "hidden": true
+        },
+        {
+          "name": "new covers all",
+          "input": "3\n2 3\n5 7\n9 12\n1 15\n",
+          "expected_output": "1 15\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "interval merge sweep",
-      "teaching_notes": ["Separate the three phases to avoid tangled conditionals."]
+      "teaching_notes": [
+        "Separate the three phases to avoid tangled conditionals."
+      ]
     },
     {
       "id": "linked-list-cycle",
       "title": "Linked List Cycle",
       "difficulty": "Easy",
-      "tags": ["linked list", "two pointers"],
+      "tags": [
+        "linked list",
+        "two pointers"
+      ],
       "statement": "Input n, then n node values, then pos where the tail links back or -1. Print true if the represented list has a cycle.",
-      "examples": ["Input: 4\\n3 2 0 -4\\n1\\nOutput: true"],
-      "constraints": ["0 <= n <= 100000", "-1 <= pos < n"],
+      "examples": [
+        "Input: 4\\n3 2 0 -4\\n1\\nOutput: true"
+      ],
+      "constraints": [
+        "0 <= n <= 100000",
+        "-1 <= pos < n"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: implement the fast/slow pointer idea for the represented list.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: implement fast/slow pointer idea for the represented list.\\n",
-      "sample_tests": [{"name": "cycle", "input": "4\\n3 2 0 -4\\n1\\n", "expected_output": "true\\n"}],
-      "hidden_tests": [{"name": "no cycle", "input": "3\\n1 2 3\\n-1\\n", "expected_output": "false\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "cycle",
+          "input": "4\\n3 2 0 -4\\n1\\n",
+          "expected_output": "true\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "no cycle",
+          "input": "3\n1 2 3\n-1\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "single no cycle",
+          "input": "1\n1\n-1\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "single self cycle",
+          "input": "1\n1\n0\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "tail to head",
+          "input": "3\n1 2 3\n0\n",
+          "expected_output": "true\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "fast and slow pointers",
-      "teaching_notes": ["The fast pointer eventually laps the slow pointer if a cycle exists."]
+      "teaching_notes": [
+        "The fast pointer eventually laps the slow pointer if a cycle exists."
+      ]
     },
     {
       "id": "reverse-linked-list",
       "title": "Reverse Linked List",
       "difficulty": "Easy",
-      "tags": ["linked list", "iteration"],
+      "tags": [
+        "linked list",
+        "iteration"
+      ],
       "statement": "Given n values representing a linked list, output the values in reversed order.",
-      "examples": ["Input: 5\\n1 2 3 4 5\\nOutput: 5 4 3 2 1"],
-      "constraints": ["0 <= n <= 100000"],
+      "examples": [
+        "Input: 5\\n1 2 3 4 5\\nOutput: 5 4 3 2 1"
+      ],
+      "constraints": [
+        "0 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: reverse pointers or simulate the pointer update.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: reverse pointers or simulate the pointer update.\\n",
-      "sample_tests": [{"name": "sample", "input": "5\\n1 2 3 4 5\\n", "expected_output": "5 4 3 2 1\\n"}],
-      "hidden_tests": [{"name": "empty", "input": "0\\n\\n", "expected_output": "\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "5\\n1 2 3 4 5\\n",
+          "expected_output": "5 4 3 2 1\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "empty",
+          "input": "0\n\n",
+          "expected_output": "\n",
+          "hidden": true
+        },
+        {
+          "name": "single",
+          "input": "1\n42\n",
+          "expected_output": "42\n",
+          "hidden": true
+        },
+        {
+          "name": "negative values",
+          "input": "3\n-1 0 2\n",
+          "expected_output": "2 0 -1\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "pointer reversal",
-      "teaching_notes": ["Keep prev, current, and next in the right update order."]
+      "teaching_notes": [
+        "Keep prev, current, and next in the right update order."
+      ]
     },
     {
       "id": "valid-bst",
       "title": "Validate Binary Search Tree",
       "difficulty": "Medium",
-      "tags": ["tree", "dfs"],
+      "tags": [
+        "tree",
+        "dfs"
+      ],
       "statement": "Given a level-order tree with null markers, print true if it is a valid BST. Input tokens appear after n.",
-      "examples": ["Input: 3\\n2 1 3\\nOutput: true"],
-      "constraints": ["0 <= n <= 100000", "Use strict BST ordering."],
+      "examples": [
+        "Input: 3\\n2 1 3\\nOutput: true"
+      ],
+      "constraints": [
+        "0 <= n <= 100000",
+        "Use strict BST ordering."
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: validate with low/high bounds or inorder traversal.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: validate with low/high bounds or inorder traversal.\\n",
-      "sample_tests": [{"name": "valid", "input": "3\\n2 1 3\\n", "expected_output": "true\\n"}],
-      "hidden_tests": [{"name": "invalid deep", "input": "5\\n5 1 4 null null 3 6\\n", "expected_output": "false\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "valid",
+          "input": "3\\n2 1 3\\n",
+          "expected_output": "true\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "invalid deep",
+          "input": "5\n5 1 4 null null 3 6\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "duplicate invalid",
+          "input": "3\n2 2 3\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "negative valid",
+          "input": "3\n0 -1 1\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "right subtree too small",
+          "input": "6\n10 5 15 null null 6 20\n",
+          "expected_output": "false\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(h)",
       "primary_pattern": "DFS with bounds",
-      "teaching_notes": ["Each node must fit the entire ancestor range, not just its parent."]
+      "teaching_notes": [
+        "Each node must fit the entire ancestor range, not just its parent."
+      ]
     },
     {
       "id": "max-depth-binary-tree",
       "title": "Maximum Depth of Binary Tree",
       "difficulty": "Easy",
-      "tags": ["tree", "dfs", "bfs"],
+      "tags": [
+        "tree",
+        "dfs",
+        "bfs"
+      ],
       "statement": "Given a level-order tree with null markers, print its maximum depth.",
-      "examples": ["Input: 5\\n3 9 20 null null 15 7\\nOutput: 3"],
-      "constraints": ["0 <= n <= 100000"],
+      "examples": [
+        "Input: 5\\n3 9 20 null null 15 7\\nOutput: 3"
+      ],
+      "constraints": [
+        "0 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: compute depth with recursion or BFS levels.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: compute depth with recursion or BFS levels.\\n",
-      "sample_tests": [{"name": "sample", "input": "5\\n3 9 20 null null 15 7\\n", "expected_output": "3\\n"}],
-      "hidden_tests": [{"name": "empty", "input": "0\\n\\n", "expected_output": "0\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "5\\n3 9 20 null null 15 7\\n",
+          "expected_output": "3\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "empty",
+          "input": "0\n\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "single",
+          "input": "1\n1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "right skew",
+          "input": "4\n1 null 2 null 3 null 4\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "balanced full",
+          "input": "7\n1 2 3 4 5 6 7\n",
+          "expected_output": "3\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(h)",
       "primary_pattern": "tree DFS",
-      "teaching_notes": ["Depth is 1 plus the maximum child depth."]
+      "teaching_notes": [
+        "Depth is 1 plus the maximum child depth."
+      ]
     },
     {
       "id": "same-tree",
       "title": "Same Tree",
       "difficulty": "Easy",
-      "tags": ["tree", "dfs"],
+      "tags": [
+        "tree",
+        "dfs"
+      ],
       "statement": "Given two level-order trees with null markers, print true if they are structurally identical with equal values.",
-      "examples": ["Input: 3\\n1 2 3\\n3\\n1 2 3\\nOutput: true"],
-      "constraints": ["0 <= n <= 100000"],
+      "examples": [
+        "Input: 3\\n1 2 3\\n3\\n1 2 3\\nOutput: true"
+      ],
+      "constraints": [
+        "0 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: compare nodes recursively or with paired queues.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: compare nodes recursively or with paired queues.\\n",
-      "sample_tests": [{"name": "same", "input": "3\\n1 2 3\\n3\\n1 2 3\\n", "expected_output": "true\\n"}],
-      "hidden_tests": [{"name": "different structure", "input": "2\\n1 2\\n2\\n1 null 2\\n", "expected_output": "false\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "same",
+          "input": "3\\n1 2 3\\n3\\n1 2 3\\n",
+          "expected_output": "true\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "different structure",
+          "input": "2\n1 2\n2\n1 null 2\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "different value",
+          "input": "3\n1 2 3\n3\n1 2 4\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "both empty",
+          "input": "0\n\n0\n\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "same sparse",
+          "input": "2\n1 null 2\n2\n1 null 2\n",
+          "expected_output": "true\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(h)",
       "primary_pattern": "paired tree traversal",
-      "teaching_notes": ["Compare null-ness before values."]
+      "teaching_notes": [
+        "Compare null-ness before values."
+      ]
     },
     {
       "id": "kth-largest-element",
       "title": "Kth Largest Element",
       "difficulty": "Medium",
-      "tags": ["heap", "quickselect"],
+      "tags": [
+        "heap",
+        "quickselect"
+      ],
       "statement": "Given n integers and k, print the kth largest value.",
-      "examples": ["Input: 6 2\\n3 2 1 5 6 4\\nOutput: 5"],
-      "constraints": ["1 <= k <= n <= 100000"],
+      "examples": [
+        "Input: 6 2\\n3 2 1 5 6 4\\nOutput: 5"
+      ],
+      "constraints": [
+        "1 <= k <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: use a size-k min heap or quickselect.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: use a size-k min heap or quickselect.\\n",
-      "sample_tests": [{"name": "sample", "input": "6 2\\n3 2 1 5 6 4\\n", "expected_output": "5\\n"}],
-      "hidden_tests": [{"name": "duplicates", "input": "9 4\\n3 2 3 1 2 4 5 5 6\\n", "expected_output": "4\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "6 2\\n3 2 1 5 6 4\\n",
+          "expected_output": "5\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "duplicates",
+          "input": "9 4\n3 2 3 1 2 4 5 5 6\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "largest",
+          "input": "4 1\n3 1 5 2\n",
+          "expected_output": "5\n",
+          "hidden": true
+        },
+        {
+          "name": "smallest",
+          "input": "4 4\n3 1 5 2\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "negative duplicates",
+          "input": "5 3\n-1 -1 -2 -3 0\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n log k)",
       "expected_space_complexity": "O(k)",
       "primary_pattern": "heap top-k",
-      "teaching_notes": ["A min-heap of size k keeps the k largest elements seen so far."]
+      "teaching_notes": [
+        "A min-heap of size k keeps the k largest elements seen so far."
+      ]
     },
     {
       "id": "top-k-frequent",
       "title": "Top K Frequent Elements",
       "difficulty": "Medium",
-      "tags": ["hash map", "heap", "bucket"],
+      "tags": [
+        "hash map",
+        "heap",
+        "bucket"
+      ],
       "statement": "Given n integers and k, print the k most frequent elements sorted ascending for deterministic output.",
-      "examples": ["Input: 6 2\\n1 1 1 2 2 3\\nOutput: 1 2"],
-      "constraints": ["1 <= k <= number of unique values"],
+      "examples": [
+        "Input: 6 2\\n1 1 1 2 2 3\\nOutput: 1 2"
+      ],
+      "constraints": [
+        "1 <= k <= number of unique values"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: count frequencies, then select top k.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: count frequencies, then select top k.\\n",
-      "sample_tests": [{"name": "sample", "input": "6 2\\n1 1 1 2 2 3\\n", "expected_output": "1 2\\n"}],
-      "hidden_tests": [{"name": "single", "input": "1 1\\n1\\n", "expected_output": "1\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "6 2\\n1 1 1 2 2 3\\n",
+          "expected_output": "1 2\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "single",
+          "input": "1 1\n1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "negative values",
+          "input": "6 2\n-1 -1 -2 -2 -2 3\n",
+          "expected_output": "-2 -1\n",
+          "hidden": true
+        },
+        {
+          "name": "k equals distinct count",
+          "input": "3 3\n4 5 6\n",
+          "expected_output": "4 5 6\n",
+          "hidden": true
+        },
+        {
+          "name": "clear winner",
+          "input": "7 1\n0 0 1 1 1 2 2\n",
+          "expected_output": "1\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n log k)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "frequency map plus heap",
-      "teaching_notes": ["Frequency counting is the required first pass."]
+      "teaching_notes": [
+        "Frequency counting is the required first pass."
+      ]
     },
     {
       "id": "median-data-stream",
       "title": "Find Median from Data Stream",
       "difficulty": "Hard",
-      "tags": ["heap", "design"],
+      "tags": [
+        "heap",
+        "design"
+      ],
       "statement": "Process q operations add x and median. Print medians with .5 when needed.",
-      "examples": ["Input: 5\\nadd 1\\nadd 2\\nmedian\\nadd 3\\nmedian\\nOutput:\\n1.5\\n2"],
-      "constraints": ["1 <= q <= 100000"],
+      "examples": [
+        "Input: 5\\nadd 1\\nadd 2\\nmedian\\nadd 3\\nmedian\\nOutput:\\n1.5\\n2"
+      ],
+      "constraints": [
+        "1 <= q <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: maintain max-heap lower half and min-heap upper half.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: maintain two heaps.\\n",
-      "sample_tests": [{"name": "sample", "input": "5\\nadd 1\\nadd 2\\nmedian\\nadd 3\\nmedian\\n", "expected_output": "1.5\\n2\\n"}],
-      "hidden_tests": [{"name": "negative", "input": "4\\nadd -1\\nmedian\\nadd -2\\nmedian\\n", "expected_output": "-1\\n-1.5\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "5\\nadd 1\\nadd 2\\nmedian\\nadd 3\\nmedian\\n",
+          "expected_output": "1.5\\n2\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "negative",
+          "input": "4\nadd -1\nmedian\nadd -2\nmedian\n",
+          "expected_output": "-1\n-1.5\n",
+          "hidden": true
+        },
+        {
+          "name": "odd and even",
+          "input": "6\nadd 5\nmedian\nadd 10\nmedian\nadd 1\nmedian\n",
+          "expected_output": "5\n7.5\n5\n",
+          "hidden": true
+        },
+        {
+          "name": "duplicates",
+          "input": "5\nadd 2\nadd 2\nmedian\nadd 2\nmedian\n",
+          "expected_output": "2\n2\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(log n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "two heaps",
-      "teaching_notes": ["Balance heap sizes so the median is always at the top."]
+      "teaching_notes": [
+        "Balance heap sizes so the median is always at the top."
+      ]
     },
     {
       "id": "climbing-stairs",
       "title": "Climbing Stairs",
       "difficulty": "Easy",
-      "tags": ["dynamic programming"],
+      "tags": [
+        "dynamic programming"
+      ],
       "statement": "Given n, print the number of distinct ways to climb n stairs taking 1 or 2 steps.",
-      "examples": ["Input: 3\\nOutput: 3"],
-      "constraints": ["1 <= n <= 45"],
+      "examples": [
+        "Input: 3\\nOutput: 3"
+      ],
+      "constraints": [
+        "1 <= n <= 45"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: Fibonacci-style DP.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: Fibonacci-style DP.\\n",
-      "sample_tests": [{"name": "three", "input": "3\\n", "expected_output": "3\\n"}],
-      "hidden_tests": [{"name": "five", "input": "5\\n", "expected_output": "8\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "three",
+          "input": "3\\n",
+          "expected_output": "3\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "five",
+          "input": "5\n",
+          "expected_output": "8\n",
+          "hidden": true
+        },
+        {
+          "name": "one",
+          "input": "1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "two",
+          "input": "2\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "ten",
+          "input": "10\n",
+          "expected_output": "89\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "1D dynamic programming",
-      "teaching_notes": ["The state is ways to reach step i."]
+      "teaching_notes": [
+        "The state is ways to reach step i."
+      ]
     },
     {
       "id": "coin-change",
       "title": "Coin Change",
       "difficulty": "Medium",
-      "tags": ["dynamic programming"],
+      "tags": [
+        "dynamic programming"
+      ],
       "statement": "Given coin denominations and an amount, print the fewest coins needed or -1.",
-      "examples": ["Input: 3 11\\n1 2 5\\nOutput: 3"],
-      "constraints": ["1 <= amount <= 10000"],
+      "examples": [
+        "Input: 3 11\\n1 2 5\\nOutput: 3"
+      ],
+      "constraints": [
+        "1 <= amount <= 10000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: dp[x] = min coins for amount x.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: dp[x] = min coins for amount x.\\n",
-      "sample_tests": [{"name": "sample", "input": "3 11\\n1 2 5\\n", "expected_output": "3\\n"}],
-      "hidden_tests": [{"name": "impossible", "input": "1 3\\n2\\n", "expected_output": "-1\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "3 11\\n1 2 5\\n",
+          "expected_output": "3\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "impossible",
+          "input": "1 3\n2\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "zero amount",
+          "input": "3 0\n1 2 5\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "unordered coins",
+          "input": "3 6\n4 1 3\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "greedy trap",
+          "input": "3 6\n1 3 4\n",
+          "expected_output": "2\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(amount * n)",
       "expected_space_complexity": "O(amount)",
       "primary_pattern": "unbounded knapsack DP",
-      "teaching_notes": ["Initialize unreachable states to a sentinel larger than any answer."]
+      "teaching_notes": [
+        "Initialize unreachable states to a sentinel larger than any answer."
+      ]
     },
     {
       "id": "house-robber",
       "title": "House Robber",
       "difficulty": "Medium",
-      "tags": ["dynamic programming"],
+      "tags": [
+        "dynamic programming"
+      ],
       "statement": "Given nonnegative house values, print the maximum sum without taking adjacent houses.",
-      "examples": ["Input: 4\\n1 2 3 1\\nOutput: 4"],
-      "constraints": ["1 <= n <= 100000"],
+      "examples": [
+        "Input: 4\\n1 2 3 1\\nOutput: 4"
+      ],
+      "constraints": [
+        "1 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: decide rob or skip for each index.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: decide rob or skip for each index.\\n",
-      "sample_tests": [{"name": "sample", "input": "4\\n1 2 3 1\\n", "expected_output": "4\\n"}],
-      "hidden_tests": [{"name": "classic", "input": "5\\n2 7 9 3 1\\n", "expected_output": "12\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "4\\n1 2 3 1\\n",
+          "expected_output": "4\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "classic",
+          "input": "5\n2 7 9 3 1\n",
+          "expected_output": "12\n",
+          "hidden": true
+        },
+        {
+          "name": "single",
+          "input": "1\n5\n",
+          "expected_output": "5\n",
+          "hidden": true
+        },
+        {
+          "name": "two houses",
+          "input": "2\n2 7\n",
+          "expected_output": "7\n",
+          "hidden": true
+        },
+        {
+          "name": "alternating",
+          "input": "6\n2 1 1 2 10 1\n",
+          "expected_output": "13\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "rolling DP",
-      "teaching_notes": ["Keep best up to previous and best up to two previous."]
+      "teaching_notes": [
+        "Keep best up to previous and best up to two previous."
+      ]
     },
     {
       "id": "longest-increasing-subsequence",
       "title": "Longest Increasing Subsequence",
       "difficulty": "Medium",
-      "tags": ["dynamic programming", "binary search"],
+      "tags": [
+        "dynamic programming",
+        "binary search"
+      ],
       "statement": "Given n integers, print the length of the longest strictly increasing subsequence.",
-      "examples": ["Input: 8\\n10 9 2 5 3 7 101 18\\nOutput: 4"],
-      "constraints": ["1 <= n <= 100000"],
+      "examples": [
+        "Input: 8\\n10 9 2 5 3 7 101 18\\nOutput: 4"
+      ],
+      "constraints": [
+        "1 <= n <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: maintain tails and use lower_bound.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: maintain tails and use binary search.\\n",
-      "sample_tests": [{"name": "sample", "input": "8\\n10 9 2 5 3 7 101 18\\n", "expected_output": "4\\n"}],
-      "hidden_tests": [{"name": "all equal", "input": "3\\n7 7 7\\n", "expected_output": "1\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "8\\n10 9 2 5 3 7 101 18\\n",
+          "expected_output": "4\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "all equal",
+          "input": "3\n7 7 7\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "decreasing",
+          "input": "5\n5 4 3 2 1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "with negatives",
+          "input": "6\n-1 3 4 -2 0 6\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "duplicates ignored",
+          "input": "8\n0 1 0 3 2 3 4 5\n",
+          "expected_output": "6\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n log n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "patience sorting DP",
-      "teaching_notes": ["tails[len] stores the smallest possible ending value for that length."]
+      "teaching_notes": [
+        "tails[len] stores the smallest possible ending value for that length."
+      ]
     },
     {
       "id": "word-break",
       "title": "Word Break",
       "difficulty": "Medium",
-      "tags": ["dynamic programming", "hash set"],
+      "tags": [
+        "dynamic programming",
+        "hash set"
+      ],
       "statement": "Given a string and dictionary words, print true if the string can be segmented into dictionary words.",
-      "examples": ["Input: traincode\\n2\\ntrain code\\nOutput: true"],
-      "constraints": ["1 <= length <= 1000"],
+      "examples": [
+        "Input: traincode\\n2\\ntrain code\\nOutput: true"
+      ],
+      "constraints": [
+        "1 <= length <= 1000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: dp[i] means prefix length i can be segmented.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: dp[i] means prefix length i can be segmented.\\n",
-      "sample_tests": [{"name": "true", "input": "traincode\\n2\\ntrain code\\n", "expected_output": "true\\n"}],
-      "hidden_tests": [{"name": "false", "input": "catsandog\\n5\\ncats dog sand and cat\\n", "expected_output": "false\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "true",
+          "input": "traincode\\n2\\ntrain code\\n",
+          "expected_output": "true\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "false",
+          "input": "catsandog\n5\ncats dog sand and cat\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "reusable word",
+          "input": "aaaaaaa\n2\naaaa aaa\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "classic true",
+          "input": "leetcode\n2\nleet code\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "leftover suffix",
+          "input": "aaaaab\n2\na aa\n",
+          "expected_output": "false\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n^2)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "prefix DP with hash set",
-      "teaching_notes": ["The hard part is choosing the state boundary, not recursion."]
+      "teaching_notes": [
+        "The hard part is choosing the state boundary, not recursion."
+      ]
     },
     {
       "id": "subsets",
       "title": "Subsets",
       "difficulty": "Medium",
-      "tags": ["backtracking", "bitmask"],
+      "tags": [
+        "backtracking",
+        "bitmask"
+      ],
       "statement": "Given n distinct integers, print all subsets, one per line, with values space-separated. Sort subsets lexicographically by their printed line; print an empty line for the empty subset.",
-      "examples": ["Input: 2\\n1 2\\nOutput:\\n\\n1\\n1 2\\n2"],
-      "constraints": ["0 <= n <= 12"],
+      "examples": [
+        "Input: 2\\n1 2\\nOutput:\\n\\n1\\n1 2\\n2"
+      ],
+      "constraints": [
+        "0 <= n <= 12"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: backtrack choose/skip.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: backtrack choose/skip.\\n",
-      "sample_tests": [{"name": "two", "input": "2\\n1 2\\n", "expected_output": "\\n1\\n1 2\\n2\\n"}],
-      "hidden_tests": [{"name": "one", "input": "1\\n5\\n", "expected_output": "\\n5\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "two",
+          "input": "2\\n1 2\\n",
+          "expected_output": "\\n1\\n1 2\\n2\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "one",
+          "input": "1\n5\n",
+          "expected_output": "\n5\n",
+          "hidden": true
+        },
+        {
+          "name": "empty input",
+          "input": "0\n\n",
+          "expected_output": "\n",
+          "hidden": true
+        },
+        {
+          "name": "unsorted input",
+          "input": "2\n2 1\n",
+          "expected_output": "\n1\n1 2\n2\n",
+          "hidden": true
+        },
+        {
+          "name": "three values",
+          "input": "3\n1 2 3\n",
+          "expected_output": "\n1\n1 2\n1 2 3\n1 3\n2\n2 3\n3\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n 2^n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "backtracking choices",
-      "teaching_notes": ["Each element has two choices: in or out."]
+      "teaching_notes": [
+        "Each element has two choices: in or out."
+      ]
     },
     {
       "id": "combination-sum",
       "title": "Combination Sum",
       "difficulty": "Medium",
-      "tags": ["backtracking"],
+      "tags": [
+        "backtracking"
+      ],
       "statement": "Given candidates and target, print unique combinations that sum to target. Values in a combination are nondecreasing; lines sorted lexicographically.",
-      "examples": ["Input: 4 7\\n2 3 6 7\\nOutput:\\n2 2 3\\n7"],
-      "constraints": ["1 <= n <= 30"],
+      "examples": [
+        "Input: 4 7\\n2 3 6 7\\nOutput:\\n2 2 3\\n7"
+      ],
+      "constraints": [
+        "1 <= n <= 30"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: backtrack with start index and remaining sum.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: backtrack with start index and remaining sum.\\n",
-      "sample_tests": [{"name": "sample", "input": "4 7\\n2 3 6 7\\n", "expected_output": "2 2 3\\n7\\n"}],
-      "hidden_tests": [{"name": "multiple", "input": "3 8\\n2 3 5\\n", "expected_output": "2 2 2 2\\n2 3 3\\n3 5\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "4 7\\n2 3 6 7\\n",
+          "expected_output": "2 2 3\\n7\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "multiple",
+          "input": "3 8\n2 3 5\n",
+          "expected_output": "2 2 2 2\n2 3 3\n3 5\n",
+          "hidden": true
+        },
+        {
+          "name": "none",
+          "input": "2 1\n2 3\n",
+          "expected_output": "\n",
+          "hidden": true
+        },
+        {
+          "name": "unsorted candidates",
+          "input": "3 7\n7 3 2\n",
+          "expected_output": "2 2 3\n7\n",
+          "hidden": true
+        },
+        {
+          "name": "repeat candidate value",
+          "input": "2 4\n2 3\n",
+          "expected_output": "2 2\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(branching^depth)",
       "expected_space_complexity": "O(target)",
       "primary_pattern": "backtracking with pruning",
-      "teaching_notes": ["Passing the same start index allows reusing a candidate."]
+      "teaching_notes": [
+        "Passing the same start index allows reusing a candidate."
+      ]
     },
     {
       "id": "permutations",
       "title": "Permutations",
       "difficulty": "Medium",
-      "tags": ["backtracking"],
+      "tags": [
+        "backtracking"
+      ],
       "statement": "Given n distinct integers, print all permutations, one per line, sorted lexicographically.",
-      "examples": ["Input: 3\\n1 2 3\\nOutput:\\n1 2 3\\n1 3 2\\n2 1 3\\n2 3 1\\n3 1 2\\n3 2 1"],
-      "constraints": ["1 <= n <= 8"],
+      "examples": [
+        "Input: 3\\n1 2 3\\nOutput:\\n1 2 3\\n1 3 2\\n2 1 3\\n2 3 1\\n3 1 2\\n3 2 1"
+      ],
+      "constraints": [
+        "1 <= n <= 8"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: backtrack with used flags or next_permutation.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: backtrack with used flags.\\n",
-      "sample_tests": [{"name": "two", "input": "2\\n1 2\\n", "expected_output": "1 2\\n2 1\\n"}],
-      "hidden_tests": [{"name": "three", "input": "3\\n1 2 3\\n", "expected_output": "1 2 3\\n1 3 2\\n2 1 3\\n2 3 1\\n3 1 2\\n3 2 1\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "two",
+          "input": "2\\n1 2\\n",
+          "expected_output": "1 2\\n2 1\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "three",
+          "input": "3\n1 2 3\n",
+          "expected_output": "1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1\n",
+          "hidden": true
+        },
+        {
+          "name": "unsorted input",
+          "input": "3\n2 1 3\n",
+          "expected_output": "1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1\n",
+          "hidden": true
+        },
+        {
+          "name": "single",
+          "input": "1\n9\n",
+          "expected_output": "9\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n n!)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "backtracking permutations",
-      "teaching_notes": ["The recursion depth is n and each level chooses an unused value."]
+      "teaching_notes": [
+        "The recursion depth is n and each level chooses an unused value."
+      ]
     },
     {
       "id": "letter-combinations-phone",
       "title": "Letter Combinations of a Phone Number",
       "difficulty": "Medium",
-      "tags": ["backtracking", "string"],
+      "tags": [
+        "backtracking",
+        "string"
+      ],
       "statement": "Given a digit string using 2-9, print all possible letter combinations in lexicographic order.",
-      "examples": ["Input: 23\\nOutput: ad ae af bd be bf cd ce cf"],
-      "constraints": ["0 <= length <= 10"],
+      "examples": [
+        "Input: 23\\nOutput: ad ae af bd be bf cd ce cf"
+      ],
+      "constraints": [
+        "0 <= length <= 10"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: DFS over the choices for each digit.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: DFS over choices for each digit.\\n",
-      "sample_tests": [{"name": "sample", "input": "23\\n", "expected_output": "ad ae af bd be bf cd ce cf\\n"}],
-      "hidden_tests": [{"name": "empty", "input": "\\n", "expected_output": "\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "23\\n",
+          "expected_output": "ad ae af bd be bf cd ce cf\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "empty",
+          "input": "\n",
+          "expected_output": "\n",
+          "hidden": true
+        },
+        {
+          "name": "single digit",
+          "input": "2\n",
+          "expected_output": "a b c\n",
+          "hidden": true
+        },
+        {
+          "name": "four-letter digits",
+          "input": "79\n",
+          "expected_output": "pw px py pz qw qx qy qz rw rx ry rz sw sx sy sz\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(4^n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "backtracking cartesian product",
-      "teaching_notes": ["Each digit adds another layer of choices."]
+      "teaching_notes": [
+        "Each digit adds another layer of choices."
+      ]
     },
     {
       "id": "lru-cache",
       "title": "LRU Cache",
       "difficulty": "Medium",
-      "tags": ["design", "hash map", "linked list"],
+      "tags": [
+        "design",
+        "hash map",
+        "linked list"
+      ],
       "statement": "Implement an LRU cache. Input capacity and q, then get key or put key value. Print return values for get operations.",
-      "examples": ["Input: 2 7\\nput 1 1\\nput 2 2\\nget 1\\nput 3 3\\nget 2\\nput 4 4\\nget 1\\nOutput:\\n1\\n-1\\n-1"],
-      "constraints": ["1 <= capacity <= 10000", "1 <= q <= 100000"],
+      "examples": [
+        "Input: 2 7\\nput 1 1\\nput 2 2\\nget 1\\nput 3 3\\nget 2\\nput 4 4\\nget 1\\nOutput:\\n1\\n-1\\n-1"
+      ],
+      "constraints": [
+        "1 <= capacity <= 10000",
+        "1 <= q <= 100000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: combine list order with unordered_map lookup.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: combine order with dict lookup.\\n",
-      "sample_tests": [{"name": "sample", "input": "2 7\\nput 1 1\\nput 2 2\\nget 1\\nput 3 3\\nget 2\\nput 4 4\\nget 1\\n", "expected_output": "1\\n-1\\n-1\\n"}],
-      "hidden_tests": [{"name": "update", "input": "2 5\\nput 2 1\\nput 2 2\\nget 2\\nput 1 1\\nget 2\\n", "expected_output": "2\\n2\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "2 7\\nput 1 1\\nput 2 2\\nget 1\\nput 3 3\\nget 2\\nput 4 4\\nget 1\\n",
+          "expected_output": "1\\n-1\\n-1\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "update",
+          "input": "2 5\nput 2 1\nput 2 2\nget 2\nput 1 1\nget 2\n",
+          "expected_output": "2\n2\n",
+          "hidden": true
+        },
+        {
+          "name": "capacity one",
+          "input": "1 7\nput 1 1\nget 1\nput 2 2\nget 1\nget 2\nput 2 22\nget 2\n",
+          "expected_output": "1\n-1\n2\n22\n",
+          "hidden": true
+        },
+        {
+          "name": "get refreshes recency",
+          "input": "2 7\nput 1 1\nput 2 2\nget 1\nput 3 3\nget 2\nget 1\nget 3\n",
+          "expected_output": "1\n-1\n1\n3\n",
+          "hidden": true
+        },
+        {
+          "name": "update refreshes recency",
+          "input": "2 6\nput 1 1\nput 2 2\nput 1 10\nput 3 3\nget 1\nget 2\n",
+          "expected_output": "10\n-1\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(1)",
       "expected_space_complexity": "O(capacity)",
       "primary_pattern": "hash map plus doubly linked list",
-      "teaching_notes": ["The map gives location; the list gives recency order."]
+      "teaching_notes": [
+        "The map gives location; the list gives recency order."
+      ]
     },
     {
       "id": "lowest-common-ancestor-bst",
       "title": "Lowest Common Ancestor of a BST",
       "difficulty": "Medium",
-      "tags": ["tree", "bst"],
+      "tags": [
+        "tree",
+        "bst"
+      ],
       "statement": "Given a BST in level order and two values p and q, print the value of their lowest common ancestor.",
-      "examples": ["Input: 6 2 8\\n6 2 8 0 4 7 9 null null 3 5\\nOutput: 6"],
-      "constraints": ["All values are unique.", "p and q exist in the tree."],
+      "examples": [
+        "Input: 6 2 8\\n6 2 8 0 4 7 9 null null 3 5\\nOutput: 6"
+      ],
+      "constraints": [
+        "All values are unique.",
+        "p and q exist in the tree."
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: use BST ordering to walk toward the split point.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: use BST ordering to walk toward the split point.\\n",
-      "sample_tests": [{"name": "root lca", "input": "6 2 8\\n6 2 8 0 4 7 9 null null 3 5\\n", "expected_output": "6\\n"}],
-      "hidden_tests": [{"name": "subtree lca", "input": "6 2 4\\n6 2 8 0 4 7 9 null null 3 5\\n", "expected_output": "2\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "root lca",
+          "input": "6 2 8\\n6 2 8 0 4 7 9 null null 3 5\\n",
+          "expected_output": "6\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "subtree lca",
+          "input": "6 2 4\n6 2 8 0 4 7 9 null null 3 5\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "one node is ancestor",
+          "input": "6 2 5\n6 2 8 0 4 7 9 null null 3 5\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "right subtree",
+          "input": "6 7 9\n6 2 8 0 4 7 9 null null 3 5\n",
+          "expected_output": "8\n",
+          "hidden": true
+        },
+        {
+          "name": "same node",
+          "input": "6 4 4\n6 2 8 0 4 7 9 null null 3 5\n",
+          "expected_output": "4\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(h)",
       "expected_space_complexity": "O(1)",
       "primary_pattern": "BST directional traversal",
-      "teaching_notes": ["The first node where p and q split directions is the LCA."]
+      "teaching_notes": [
+        "The first node where p and q split directions is the LCA."
+      ]
     },
     {
       "id": "serialize-deserialize-binary-tree",
       "title": "Serialize and Deserialize Binary Tree",
       "difficulty": "Hard",
-      "tags": ["tree", "design"],
+      "tags": [
+        "tree",
+        "design"
+      ],
       "statement": "Given a level-order tree with null markers, serialize then deserialize it and print the normalized level-order serialization without trailing nulls.",
-      "examples": ["Input: 5\\n1 2 3 null null 4 5\\nOutput: 1 2 3 null null 4 5"],
-      "constraints": ["0 <= n <= 10000"],
+      "examples": [
+        "Input: 5\\n1 2 3 null null 4 5\\nOutput: 1 2 3 null null 4 5"
+      ],
+      "constraints": [
+        "0 <= n <= 10000"
+      ],
       "cpp_starter_code": "#include <algorithm>\n#include <deque>\n#include <iostream>\n#include <limits>\n#include <queue>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <utility>\n#include <vector>\\nusing namespace std;\\n\\nint main() {\\n    ios::sync_with_stdio(false);\\n    cin.tie(nullptr);\\n    // TODO: design a stable tree encoding.\\n    return 0;\\n}\\n",
       "python_starter_code": "import sys\\n\\n# TODO: design a stable tree encoding.\\n",
-      "sample_tests": [{"name": "sample", "input": "5\\n1 2 3 null null 4 5\\n", "expected_output": "1 2 3 null null 4 5\\n"}],
-      "hidden_tests": [{"name": "empty", "input": "0\\n\\n", "expected_output": "\\n", "hidden": true}],
+      "sample_tests": [
+        {
+          "name": "sample",
+          "input": "5\\n1 2 3 null null 4 5\\n",
+          "expected_output": "1 2 3 null null 4 5\\n"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "name": "empty",
+          "input": "0\n\n",
+          "expected_output": "\n",
+          "hidden": true
+        },
+        {
+          "name": "single",
+          "input": "1\n42\n",
+          "expected_output": "42\n",
+          "hidden": true
+        },
+        {
+          "name": "trim trailing null",
+          "input": "2\n1 2 null\n",
+          "expected_output": "1 2\n",
+          "hidden": true
+        },
+        {
+          "name": "sparse",
+          "input": "3\n1 null 2 3\n",
+          "expected_output": "1 null 2 3\n",
+          "hidden": true
+        }
+      ],
       "expected_time_complexity": "O(n)",
       "expected_space_complexity": "O(n)",
       "primary_pattern": "tree encoding",
-      "teaching_notes": ["Null markers preserve shape; trailing nulls are presentation detail."]
+      "teaching_notes": [
+        "Null markers preserve shape; trailing nulls are presentation detail."
+      ]
     }
   ]
 }

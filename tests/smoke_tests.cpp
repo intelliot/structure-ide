@@ -123,6 +123,8 @@ int main() {
         }
         seen[nums[i]] = i;
     }
+
+    cout << -1 << ' ' << -1 << '\n';
 }
 )CPP";
 }
@@ -147,6 +149,8 @@ for i, value in enumerate(nums):
         print(seen[need], i)
         break
     seen[value] = i
+else:
+    print(-1, -1)
 )PY";
 }
 
@@ -209,6 +213,35 @@ void testSeededProblemFormatting(const Problem& twoSum)
     require(!twoSum.cppStarterCode.contains(QStringLiteral("\\n")), "Seeded C++ starter contains literal backslash-n");
     require(twoSum.sampleTests.first().input.contains('\n'), "Seeded sample input did not contain a real newline");
     require(!twoSum.sampleTests.first().input.contains(QStringLiteral("\\n")), "Seeded sample input contains literal backslash-n");
+}
+
+void testSeededProblemHiddenCoverage(const QVector<Problem>& problems)
+{
+    for (const Problem& problem : problems) {
+        require(problem.hiddenTests.size() >= 3,
+                "Expected at least three hidden tests for " + problem.title);
+        for (const TestCase& test : problem.hiddenTests) {
+            require(test.hidden, "Hidden test flag was not set for " + problem.title + " / " + test.name);
+            require(!test.name.trimmed().isEmpty(), "Hidden test name was empty for " + problem.title);
+            require(!test.expectedOutput.contains(QStringLiteral("\\n")),
+                    "Hidden expected output contains literal backslash-n for " + problem.title);
+        }
+    }
+
+    const Problem palindrome = findProblem(problems, "valid-palindrome");
+    require(!palindrome.id.isEmpty(), "Could not load valid-palindrome problem");
+    bool catchesTokenOnlyTrue = false;
+    bool catchesTokenOnlyFalse = false;
+    for (const TestCase& test : palindrome.hiddenTests) {
+        if (test.input == "ab a\n" && Sandbox::normalizeOutput(test.expectedOutput) == "true") {
+            catchesTokenOnlyTrue = true;
+        }
+        if (test.input == "a b\n" && Sandbox::normalizeOutput(test.expectedOutput) == "false") {
+            catchesTokenOnlyFalse = true;
+        }
+    }
+    require(catchesTokenOnlyTrue, "Valid Palindrome hidden tests should catch token-only reads that return false");
+    require(catchesTokenOnlyFalse, "Valid Palindrome hidden tests should catch token-only reads that return true");
 }
 
 void testStarterCodeSyntax(const QVector<Problem>& problems)
@@ -914,6 +947,7 @@ int main(int argc, char* argv[])
         require(!twoSum.id.isEmpty(), "Could not load two-sum problem");
 
         testSeededProblemFormatting(twoSum);
+        testSeededProblemHiddenCoverage(problems);
         testStarterCodeSyntax(problems);
         testPromptAndHintLoading(twoSum);
         testComplexityAndSandbox(twoSum);
