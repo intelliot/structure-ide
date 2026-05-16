@@ -94,6 +94,16 @@ QString compactProblemTitle(const QString& title)
     return title.left(maxLength - 3) + "...";
 }
 
+Problem firstUnsolvedProblem(const QVector<Problem>& problems, const QSet<QString>& solvedIds)
+{
+    for (const Problem& problem : problems) {
+        if (!solvedIds.contains(problem.id)) {
+            return problem;
+        }
+    }
+    return problems.isEmpty() ? Problem {} : problems.first();
+}
+
 void setShortcutKeys(QShortcut* shortcut, const QStringList& keys)
 {
     QList<QKeySequence> sequences;
@@ -391,8 +401,11 @@ void MainWindow::refreshProblems()
 
     problems_ = problemRepository_->allProblems();
     problemPanel_->setProblems(problems_);
-    if (!problems_.isEmpty()) {
-        selectProblem(problems_.first());
+    const QSet<QString> solvedIds = attemptRepository_ ? attemptRepository_->solvedProblemIds() : QSet<QString> {};
+    problemPanel_->setSolvedProblemIds(solvedIds);
+    const Problem initialProblem = firstUnsolvedProblem(problems_, solvedIds);
+    if (!initialProblem.id.isEmpty()) {
+        selectProblem(initialProblem);
     }
 }
 
