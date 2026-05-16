@@ -510,6 +510,18 @@ void testCodeEditorLineShortcuts()
     require(editor.toPlainText() == "    value\n", "Command bracket-right did not indent current line");
     sendKey(editor, Qt::Key_BracketLeft, "[", Qt::ControlModifier);
     require(editor.toPlainText() == "value\n", "Command bracket-left did not unindent current line");
+
+    editor.setPlainText("      partial\n        full\n");
+    cursor = editor.textCursor();
+    cursor.setPosition(6);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Backtab, "", Qt::ShiftModifier);
+    require(editor.toPlainText() == "    partial\n        full\n", "Shift-Tab should outdent to the previous 4-space tab stop");
+    cursor = editor.textCursor();
+    cursor.setPosition(editor.toPlainText().indexOf("full"));
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Backtab, "", Qt::ShiftModifier);
+    require(editor.toPlainText() == "    partial\n    full\n", "Shift-Tab should remove one full indentation level");
 }
 
 void testCodeEditorSyntaxHighlighting()

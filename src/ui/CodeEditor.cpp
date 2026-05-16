@@ -86,10 +86,15 @@ int unindentWidth(const QString& text)
     }
 
     int spaces = 0;
-    while (spaces < text.size() && spaces < 4 && text.at(spaces) == ' ') {
+    while (spaces < text.size() && text.at(spaces) == ' ') {
         ++spaces;
     }
-    return spaces;
+    if (spaces == 0) {
+        return 0;
+    }
+
+    const int remainder = spaces % 4;
+    return remainder == 0 ? qMin(4, spaces) : remainder;
 }
 }
 

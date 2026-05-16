@@ -341,7 +341,7 @@ void MainWindow::buildShortcutStatusBar()
         "}");
 
     shortcutStatusLabel_ = new QLabel(
-            "Shortcuts: Cmd/Ctrl+/ comment  |  Cmd/Ctrl+Return run  |  Cmd/Ctrl+Shift+Return submit  |  Cmd/Ctrl+Shift+N next  |  Tab / Shift+Tab indent",
+            "Shortcuts: Cmd/Ctrl+/ comment  |  Cmd/Ctrl+Return run  |  Cmd/Ctrl+Shift+Return submit  |  Cmd/Ctrl+Shift+N next  |  Tab indent  |  Shift+Tab outdent",
             this);
     shortcutStatusLabel_->setObjectName("ShortcutReference");
     shortcutStatusLabel_->setTextInteractionFlags(Qt::NoTextInteraction);
