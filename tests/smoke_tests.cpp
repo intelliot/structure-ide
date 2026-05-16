@@ -490,6 +490,8 @@ void testCodeEditorSmartEditing()
 {
     CodeEditor editor;
     editor.setLanguage("C++");
+    require(editor.lineWrapMode() == QPlainTextEdit::WidgetWidth, "Code editor should soft-wrap long lines");
+    require(editor.horizontalScrollBarPolicy() == Qt::ScrollBarAlwaysOff, "Soft wrap should hide horizontal scrolling");
 
     editor.setPlainText("");
     sendKey(editor, Qt::Key_ParenLeft, "(");

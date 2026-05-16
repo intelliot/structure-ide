@@ -10,6 +10,7 @@
 #include <QScrollBar>
 #include <QStringListModel>
 #include <QTextBlock>
+#include <QTextOption>
 #include <utility>
 
 namespace {
@@ -256,7 +257,9 @@ CodeEditor::CodeEditor(QWidget* parent)
     setFont(font);
     setTabStopDistance(QFontMetricsF(font).horizontalAdvance(' ') * 4);
     setFrameShape(QFrame::NoFrame);
-    setLineWrapMode(QPlainTextEdit::NoWrap);
+    setLineWrapMode(QPlainTextEdit::WidgetWidth);
+    setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 1px solid #2a3039; border-radius: 8px; color: #e8ecf1; padding: 6px; selection-background-color: #005f3b; }");
 
     completer_ = new QCompleter(this);
