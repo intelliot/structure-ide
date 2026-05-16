@@ -4,6 +4,7 @@
 #include <QPair>
 #include <QPlainTextEdit>
 #include <QSyntaxHighlighter>
+#include <QVector>
 
 class LineNumberArea;
 
@@ -15,6 +16,10 @@ public:
 
     void setLanguage(const QString& language);
     QString language() const;
+    void setCompilerDiagnostics(const QString& diagnosticsText);
+    void clearDiagnostics();
+    int diagnosticCount() const;
+    QString diagnosticMessageForLine(int lineNumber) const;
     int lineNumberAreaWidth() const;
     void lineNumberAreaPaintEvent(QPaintEvent* event);
 
@@ -24,11 +29,18 @@ protected:
 
 private slots:
     void updateLineNumberAreaWidth(int newBlockCount);
-    void highlightCurrentLine();
+    void updateExtraSelections();
     void updateLineNumberArea(const QRect& rect, int dy);
     void insertCompletion(const QString& completion);
 
 private:
+    struct Diagnostic {
+        int lineNumber = 0;
+        int columnNumber = 0;
+        QString severity;
+        QString message;
+    };
+
     bool handleSmartBackspace();
     bool handleSmartCloser(const QString& text);
     bool handleCompletionPopupKey(QKeyEvent* event);
@@ -44,5 +56,6 @@ private:
     QWidget* lineNumberArea_ = nullptr;
     QSyntaxHighlighter* highlighter_ = nullptr;
     QCompleter* completer_ = nullptr;
+    QVector<Diagnostic> diagnostics_;
     QString language_ = "C++";
 };

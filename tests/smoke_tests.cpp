@@ -499,6 +499,13 @@ void testCodeEditorSmartEditing()
     require(gutterMetrics.horizontalAdvance(QLatin1Char('1')) == gutterMetrics.horizontalAdvance(QLatin1Char('8')),
             "Line-number gutter should use a fixed-width font");
 
+    editor.setPlainText("int main() {\n    return missing;\n}\n");
+    editor.setCompilerDiagnostics("/tmp/Structure/main.cpp:2:12: error: use of undeclared identifier 'missing'\n");
+    require(editor.diagnosticCount() == 1, "Compiler diagnostic was not tracked");
+    require(editor.diagnosticMessageForLine(2).contains("missing"), "Compiler diagnostic was not attached to the source line");
+    sendKey(editor, Qt::Key_Space, " ");
+    require(editor.diagnosticCount() == 0, "Compiler diagnostics should clear after editing");
+
     editor.setPlainText("");
     sendKey(editor, Qt::Key_ParenLeft, "(");
     require(editor.toPlainText() == "()", "Opening paren did not insert matching closer");

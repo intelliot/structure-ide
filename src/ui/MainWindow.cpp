@@ -467,6 +467,7 @@ void MainWindow::runCurrentCode(bool includeHiddenTests)
     autosaveCurrentSolution(includeHiddenTests ? "hidden_run" : "run");
     runButton_->setEnabled(false);
     submitButton_->setEnabled(false);
+    codeEditor_->clearDiagnostics();
     outputPanel_->showMessage(includeHiddenTests ? "Running sample and hidden tests..." : "Running sample tests...");
     QApplication::processEvents();
 
@@ -477,6 +478,7 @@ void MainWindow::runCurrentCode(bool includeHiddenTests)
         : cppRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, includeHiddenTests);
 
     outputPanel_->showExecutionResult(result);
+    codeEditor_->setCompilerDiagnostics(result.compilerStderr + "\n" + result.runtimeStderr);
     runButton_->setEnabled(true);
     submitButton_->setEnabled(true);
 }
@@ -491,6 +493,7 @@ void MainWindow::submitAttempt()
     autosaveCurrentSolution("submit");
     runButton_->setEnabled(false);
     submitButton_->setEnabled(false);
+    codeEditor_->clearDiagnostics();
     outputPanel_->showMessage("Submitting attempt against local hidden tests...");
     QApplication::processEvents();
 
@@ -500,6 +503,7 @@ void MainWindow::submitAttempt()
         ? pythonRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, true)
         : cppRunner_.run(codeEditor_->toPlainText(), currentProblem_, config, true);
     outputPanel_->showExecutionResult(result);
+    codeEditor_->setCompilerDiagnostics(result.compilerStderr + "\n" + result.runtimeStderr);
 
     bool ok = false;
     const QString timeGuess = QInputDialog::getText(this, "Big O", "Your time complexity:", QLineEdit::Normal, "", &ok);

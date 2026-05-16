@@ -7,6 +7,7 @@
 #include <QKeyEvent>
 #include <QPainter>
 #include <QRegularExpression>
+#include <QRegularExpressionMatch>
 #include <QResizeEvent>
 #include <QScrollBar>
 #include <QStringListModel>
@@ -97,6 +98,16 @@ int unindentWidth(const QString& text)
 
     const int remainder = spaces % 4;
     return remainder == 0 ? qMin(4, spaces) : remainder;
+}
+
+QString pythonSyntaxMessage(const QString& diagnosticsText, int matchEnd)
+{
+    static const QRegularExpression syntaxPattern(QStringLiteral(R"((SyntaxError|IndentationError|NameError|TypeError):\s*([^\n]+))"));
+    const QRegularExpressionMatch match = syntaxPattern.match(diagnosticsText, matchEnd);
+    if (!match.hasMatch()) {
+        return {};
+    }
+    return match.captured(1) + ": " + match.captured(2).trimmed();
 }
 }
 
@@ -281,11 +292,20 @@ CodeEditor::CodeEditor(QWidget* parent)
 
     connect(this, &CodeEditor::blockCountChanged, this, &CodeEditor::updateLineNumberAreaWidth);
     connect(this, &CodeEditor::updateRequest, this, &CodeEditor::updateLineNumberArea);
-    connect(this, &CodeEditor::cursorPositionChanged, this, &CodeEditor::highlightCurrentLine);
+    connect(this, &CodeEditor::cursorPositionChanged, this, &CodeEditor::updateExtraSelections);
+    connect(this, &QPlainTextEdit::textChanged, this, [this] {
+        if (diagnostics_.isEmpty()) {
+            return;
+        }
+        diagnostics_.clear();
+        lineNumberArea_->setToolTip({});
+        updateExtraSelections();
+        lineNumberArea_->update();
+    });
 
     setLanguage("C++");
     updateLineNumberAreaWidth(0);
-    highlightCurrentLine();
+    updateExtraSelections();
 }
 
 void CodeEditor::setLanguage(const QString& language)
@@ -299,6 +319,93 @@ void CodeEditor::setLanguage(const QString& language)
 QString CodeEditor::language() const
 {
     return language_;
+}
+
+void CodeEditor::setCompilerDiagnostics(const QString& diagnosticsText)
+{
+    diagnostics_.clear();
+
+    static const QRegularExpression compilerPattern(
+        QStringLiteral(R"((?:^|\n)[^\n]*(?:main\.(?:cpp|cc|cxx|py)|<stdin>):(\d+)(?::(\d+))?:\s*(fatal error|error|warning|note)?:?\s*([^\n]*))"));
+    auto compilerIt = compilerPattern.globalMatch(diagnosticsText);
+    while (compilerIt.hasNext()) {
+        const QRegularExpressionMatch match = compilerIt.next();
+        Diagnostic diagnostic;
+        diagnostic.lineNumber = match.captured(1).toInt();
+        diagnostic.columnNumber = match.captured(2).toInt();
+        diagnostic.severity = match.captured(3).trimmed();
+        diagnostic.message = match.captured(4).trimmed();
+        if (diagnostic.severity.isEmpty()) {
+            diagnostic.severity = QStringLiteral("diagnostic");
+        }
+        if (diagnostic.message.isEmpty()) {
+            diagnostic.message = diagnostic.severity;
+        }
+        diagnostics_.append(diagnostic);
+    }
+
+    static const QRegularExpression pythonFilePattern(QStringLiteral(R"(File "[^"]*main\.py", line (\d+))"));
+    auto pythonIt = pythonFilePattern.globalMatch(diagnosticsText);
+    while (pythonIt.hasNext()) {
+        const QRegularExpressionMatch match = pythonIt.next();
+        const int lineNumber = match.captured(1).toInt();
+        bool alreadyTracked = false;
+        for (const Diagnostic& diagnostic : diagnostics_) {
+            if (diagnostic.lineNumber == lineNumber) {
+                alreadyTracked = true;
+                break;
+            }
+        }
+        if (alreadyTracked) {
+            continue;
+        }
+
+        Diagnostic diagnostic;
+        diagnostic.lineNumber = lineNumber;
+        diagnostic.severity = QStringLiteral("error");
+        diagnostic.message = pythonSyntaxMessage(diagnosticsText, match.capturedEnd());
+        if (diagnostic.message.isEmpty()) {
+            diagnostic.message = QStringLiteral("Python reported an error on this line.");
+        }
+        diagnostics_.append(diagnostic);
+    }
+
+    if (!diagnostics_.isEmpty()) {
+        const Diagnostic& first = diagnostics_.first();
+        lineNumberArea_->setToolTip("Line " + QString::number(first.lineNumber) + ": " + first.message);
+    } else {
+        lineNumberArea_->setToolTip({});
+    }
+
+    updateExtraSelections();
+    lineNumberArea_->update();
+}
+
+void CodeEditor::clearDiagnostics()
+{
+    if (diagnostics_.isEmpty()) {
+        return;
+    }
+
+    diagnostics_.clear();
+    lineNumberArea_->setToolTip({});
+    updateExtraSelections();
+    lineNumberArea_->update();
+}
+
+int CodeEditor::diagnosticCount() const
+{
+    return diagnostics_.size();
+}
+
+QString CodeEditor::diagnosticMessageForLine(int lineNumber) const
+{
+    for (const Diagnostic& diagnostic : diagnostics_) {
+        if (diagnostic.lineNumber == lineNumber) {
+            return diagnostic.message;
+        }
+    }
+    return {};
 }
 
 int CodeEditor::lineNumberAreaWidth() const
@@ -327,6 +434,14 @@ void CodeEditor::lineNumberAreaPaintEvent(QPaintEvent* event)
 
     while (block.isValid() && top <= event->rect().bottom()) {
         if (block.isVisible() && bottom >= event->rect().top()) {
+            if (!diagnosticMessageForLine(blockNumber + 1).isEmpty()) {
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(QColor("#ff5f6d"));
+                const int markerSize = 7;
+                const int markerY = top + qMax(0, (gutterMetrics.height() - markerSize) / 2);
+                painter.drawEllipse(QRect(5, markerY, markerSize, markerSize));
+            }
+
             painter.setPen(QColor("#697386"));
             painter.drawText(0, top, lineNumberArea_->width() - 5, gutterMetrics.height(),
                              Qt::AlignRight, QString::number(blockNumber + 1));
@@ -420,7 +535,7 @@ void CodeEditor::updateLineNumberAreaWidth(int)
     setViewportMargins(lineNumberAreaWidth(), 0, 0, 0);
 }
 
-void CodeEditor::highlightCurrentLine()
+void CodeEditor::updateExtraSelections()
 {
     QList<QTextEdit::ExtraSelection> selections;
     if (!isReadOnly()) {
@@ -431,6 +546,22 @@ void CodeEditor::highlightCurrentLine()
         line.cursor.clearSelection();
         selections.append(line);
     }
+
+    for (const Diagnostic& diagnostic : diagnostics_) {
+        const QTextBlock block = document()->findBlockByNumber(diagnostic.lineNumber - 1);
+        if (!block.isValid()) {
+            continue;
+        }
+
+        QTextEdit::ExtraSelection selection;
+        selection.format.setBackground(QColor("#3a171d"));
+        selection.format.setForeground(QColor("#f6d7dc"));
+        selection.format.setProperty(QTextFormat::FullWidthSelection, true);
+        selection.cursor = QTextCursor(block);
+        selection.cursor.clearSelection();
+        selections.append(selection);
+    }
+
     setExtraSelections(selections);
 }
 
