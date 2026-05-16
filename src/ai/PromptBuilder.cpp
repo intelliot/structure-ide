@@ -70,10 +70,13 @@ QString PromptBuilder::feedbackContext(const Problem& problem,
     stream << "Run summary:\n" << runSummary << "\n\n";
     stream << "User code:\n```" << language.toLower() << "\n" << code << "\n```\n";
     stream << "Feedback rules:\n";
+    stream << "- Be terse. Do not restate the user's algorithm, containers, or loop mechanics when they are already correct.\n";
+    stream << "- If the run passed and the logic is correct, say exactly: Correctness: All logic is correct.\n";
     stream << "- Ground every correctness claim in the run summary. Name the failed test and compare expected vs actual output.\n";
     stream << "- If an early return is valid for the stated condition, do not call it a bug.\n";
     stream << "- Do not speculate about input stream endings, interrupted flow, or hidden constraints unless stderr or expected/actual output proves it.\n";
     stream << "- If all tests passed, do not invent a correctness bug.\n";
-    stream << "- Give concise feedback in 5 bullets or fewer on correctness, bug category, edge cases, Big O, and C++ idioms where relevant. Avoid rewriting the full solution unless it is already solved.";
+    stream << "- Keep each bullet to one short sentence. Skip categories with nothing useful to say.\n";
+    stream << "- Give at most 4 bullets on correctness, missed edge cases, Big O, and C++ idioms where relevant. Avoid rewriting the full solution unless it is already solved.";
     return context;
 }

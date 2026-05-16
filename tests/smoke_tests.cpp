@@ -228,6 +228,8 @@ void testPromptAndHintLoading(const Problem& problem)
     require(feedbackContext.contains("Do not criticize"), "Feedback context did not guard against LeetCode format confusion");
     require(feedbackContext.contains("Ground every correctness claim"), "Feedback context did not require grounded correctness feedback");
     require(feedbackContext.contains("early return"), "Feedback context did not protect valid early-exit logic");
+    require(feedbackContext.contains("All logic is correct"), "Feedback context did not force concise passing correctness feedback");
+    require(feedbackContext.contains("Do not restate"), "Feedback context did not discourage repetitive algorithm restatement");
     require(HintLadder::hintFor(problem, "Interview", 6).contains("high dependency"),
             "Interview full-solution hint did not warn about dependency");
 }
