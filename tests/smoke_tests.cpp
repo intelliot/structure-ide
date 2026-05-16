@@ -22,6 +22,7 @@
 #include <QComboBox>
 #include <QDate>
 #include <QDateTime>
+#include <QFontMetrics>
 #include <QKeyEvent>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -492,6 +493,11 @@ void testCodeEditorSmartEditing()
     editor.setLanguage("C++");
     require(editor.lineWrapMode() == QPlainTextEdit::WidgetWidth, "Code editor should soft-wrap long lines");
     require(editor.horizontalScrollBarPolicy() == Qt::ScrollBarAlwaysOff, "Soft wrap should hide horizontal scrolling");
+    auto* gutter = editor.findChild<QWidget*>("line-number-area");
+    require(gutter != nullptr, "Code editor line-number gutter was not available for inspection");
+    const QFontMetrics gutterMetrics(gutter->font());
+    require(gutterMetrics.horizontalAdvance(QLatin1Char('1')) == gutterMetrics.horizontalAdvance(QLatin1Char('8')),
+            "Line-number gutter should use a fixed-width font");
 
     editor.setPlainText("");
     sendKey(editor, Qt::Key_ParenLeft, "(");

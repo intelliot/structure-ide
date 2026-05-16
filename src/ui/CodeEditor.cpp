@@ -3,6 +3,7 @@
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QFrame>
+#include <QFontDatabase>
 #include <QKeyEvent>
 #include <QPainter>
 #include <QRegularExpression>
@@ -105,6 +106,7 @@ public:
         : QWidget(editor)
         , editor_(editor)
     {
+        setObjectName(QStringLiteral("line-number-area"));
     }
 
     QSize sizeHint() const override
@@ -253,8 +255,16 @@ CodeEditor::CodeEditor(QWidget* parent)
 
     QFont font("SF Mono");
     font.setStyleHint(QFont::Monospace);
+    font.setFixedPitch(true);
     font.setPointSize(13);
     setFont(font);
+
+    QFont gutterFont = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    gutterFont.setStyleHint(QFont::Monospace);
+    gutterFont.setFixedPitch(true);
+    gutterFont.setPointSize(font.pointSize());
+    lineNumberArea_->setFont(gutterFont);
+
     setTabStopDistance(QFontMetricsF(font).horizontalAdvance(' ') * 4);
     setFrameShape(QFrame::NoFrame);
     setLineWrapMode(QPlainTextEdit::WidgetWidth);
@@ -293,19 +303,22 @@ QString CodeEditor::language() const
 
 int CodeEditor::lineNumberAreaWidth() const
 {
+    const QFontMetrics gutterMetrics(lineNumberArea_->font());
     int digits = 1;
     int max = qMax(1, blockCount());
     while (max >= 10) {
         max /= 10;
         ++digits;
     }
-    return 14 + fontMetrics().horizontalAdvance(QLatin1Char('9')) * digits;
+    return 14 + gutterMetrics.horizontalAdvance(QLatin1Char('9')) * digits;
 }
 
 void CodeEditor::lineNumberAreaPaintEvent(QPaintEvent* event)
 {
     QPainter painter(lineNumberArea_);
+    painter.setFont(lineNumberArea_->font());
     painter.fillRect(event->rect(), QColor("#121821"));
+    const QFontMetrics gutterMetrics(lineNumberArea_->font());
 
     QTextBlock block = firstVisibleBlock();
     int blockNumber = block.blockNumber();
@@ -315,7 +328,7 @@ void CodeEditor::lineNumberAreaPaintEvent(QPaintEvent* event)
     while (block.isValid() && top <= event->rect().bottom()) {
         if (block.isVisible() && bottom >= event->rect().top()) {
             painter.setPen(QColor("#697386"));
-            painter.drawText(0, top, lineNumberArea_->width() - 5, fontMetrics().height(),
+            painter.drawText(0, top, lineNumberArea_->width() - 5, gutterMetrics.height(),
                              Qt::AlignRight, QString::number(blockNumber + 1));
         }
 
