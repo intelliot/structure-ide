@@ -101,11 +101,18 @@ QString TutorEngine::feedback(const Problem& problem,
                               const QString& mode,
                               const QString& language,
                               const QString& code,
-                              const ExecutionResult& result)
+                              const ExecutionResult& result,
+                              const QString& userTimeComplexity,
+                              const QString& userSpaceComplexity)
 {
     const QString runSummary = summarizeResult(result);
     QVector<ChatMessage> messages = {
-        {"user", PromptBuilder::feedbackContext(problem, code.left(3000), language, runSummary)},
+        {"user", PromptBuilder::feedbackContext(problem,
+                                                code.left(3000),
+                                                language,
+                                                runSummary,
+                                                userTimeComplexity,
+                                                userSpaceComplexity)},
     };
 
     const ChatResponse response = client_.sendChat(PromptBuilder::systemPromptForMode(mode), messages);
@@ -113,7 +120,7 @@ QString TutorEngine::feedback(const Problem& problem,
         return responseTextWithNotes(response);
     }
 
-    return fallbackFeedback(problem, result);
+    return fallbackFeedback(problem, result, userTimeComplexity, userSpaceComplexity);
 }
 
 void TutorEngine::feedbackStream(const Problem& problem,
@@ -121,21 +128,28 @@ void TutorEngine::feedbackStream(const Problem& problem,
                                  const QString& language,
                                  const QString& code,
                                  const ExecutionResult& result,
+                                 const QString& userTimeComplexity,
+                                 const QString& userSpaceComplexity,
                                  const std::function<void(const QString&)>& onPartial,
                                  const std::function<void(const QString&)>& onFinished)
 {
     const QString runSummary = summarizeResult(result);
     QVector<ChatMessage> messages = {
-        {"user", PromptBuilder::feedbackContext(problem, code.left(3000), language, runSummary)},
+        {"user", PromptBuilder::feedbackContext(problem,
+                                                code.left(3000),
+                                                language,
+                                                runSummary,
+                                                userTimeComplexity,
+                                                userSpaceComplexity)},
     };
 
     client_.sendChatStream(PromptBuilder::systemPromptForMode(mode),
                            messages,
                            onPartial,
-                           [problem, result, onPartial, onFinished](const ChatResponse& response) {
+                           [problem, result, userTimeComplexity, userSpaceComplexity, onPartial, onFinished](const ChatResponse& response) {
                                QString finalText = responseTextWithNotes(response);
                                if (!response.ok) {
-                                   finalText = fallbackFeedback(problem, result)
+                                   finalText = fallbackFeedback(problem, result, userTimeComplexity, userSpaceComplexity)
                                        + "\n\nLocal LLM note: " + response.error;
                                    if (onPartial) {
                                        onPartial(finalText);
@@ -147,7 +161,10 @@ void TutorEngine::feedbackStream(const Problem& problem,
                            });
 }
 
-QString TutorEngine::fallbackFeedback(const Problem& problem, const ExecutionResult& result)
+QString TutorEngine::fallbackFeedback(const Problem& problem,
+                                      const ExecutionResult& result,
+                                      const QString& userTimeComplexity,
+                                      const QString& userSpaceComplexity)
 {
     if (!result.compiled) {
         return "Compiler focus: read the first compiler error first, then fix that one before chasing follow-on errors.\n\n" + Sandbox::preview(result.compilerStderr);
@@ -155,7 +172,12 @@ QString TutorEngine::fallbackFeedback(const Problem& problem, const ExecutionRes
     if (!result.passed) {
         return "Debug focus: at least one test failed. Start with the smallest failing case, dry-run the invariant, and identify whether this is an edge case, bounds, data structure, or update-order bug.";
     }
-    return "Nice. Tests passed. Now state why the algorithm is " + problem.expectedTimeComplexity + " time and " + problem.expectedSpaceComplexity + " space without looking at the code.";
+    const QString submittedTime = userTimeComplexity.trimmed().isEmpty() ? QStringLiteral("<missing>") : userTimeComplexity.trimmed();
+    const QString submittedSpace = userSpaceComplexity.trimmed().isEmpty() ? QStringLiteral("<missing>") : userSpaceComplexity.trimmed();
+    return "Correctness: All logic is correct.\n"
+        "Big O: Submitted " + submittedTime + " time and " + submittedSpace
+        + " space; target is " + problem.expectedTimeComplexity + " time and "
+        + problem.expectedSpaceComplexity + " space, so justify the concrete dominating operations in your code.";
 }
 
 QString TutorEngine::fallbackChat(const Problem& problem, const QString& mode, int hintLevel, const QString& userMessage) const

@@ -33,18 +33,25 @@ public:
                      const QString& mode,
                      const QString& language,
                      const QString& code,
-                     const ExecutionResult& result);
+                     const ExecutionResult& result,
+                     const QString& userTimeComplexity,
+                     const QString& userSpaceComplexity);
     void feedbackStream(const Problem& problem,
                         const QString& mode,
                         const QString& language,
                         const QString& code,
                         const ExecutionResult& result,
+                        const QString& userTimeComplexity,
+                        const QString& userSpaceComplexity,
                         const std::function<void(const QString&)>& onPartial,
                         const std::function<void(const QString&)>& onFinished);
 
 private:
     QString fallbackChat(const Problem& problem, const QString& mode, int hintLevel, const QString& userMessage) const;
-    static QString fallbackFeedback(const Problem& problem, const ExecutionResult& result);
+    static QString fallbackFeedback(const Problem& problem,
+                                    const ExecutionResult& result,
+                                    const QString& userTimeComplexity,
+                                    const QString& userSpaceComplexity);
     static QString summarizeResult(const ExecutionResult& result);
 
     LocalLLMClient client_;

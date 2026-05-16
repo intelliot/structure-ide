@@ -37,6 +37,7 @@ QString PromptBuilder::problemContext(const Problem& problem, const QString& mod
     QString context;
     QTextStream stream(&context);
     stream << "Mode: " << mode << "\n";
+    stream << "Learner profile: expert TypeScript developer training for fast, idiomatic C++ DSA interviews.\n";
     stream << "Problem: " << problem.title << " (" << problem.difficulty << ")\n";
     stream << "Tags: " << problem.tags.join(", ") << "\n";
     stream << "Pattern: " << problem.primaryPattern << "\n";
@@ -44,19 +45,42 @@ QString PromptBuilder::problemContext(const Problem& problem, const QString& mod
            << problem.expectedSpaceComplexity << " space\n";
     stream << "Current hint level unlocked: " << hintLevel << "\n\n";
     stream << "Statement:\n" << problem.statement << "\n\n";
+    if (!problem.examples.isEmpty()) {
+        stream << "Visible examples:\n- " << problem.examples.join("\n- ") << "\n\n";
+    }
+    if (!problem.sampleTests.isEmpty()) {
+        stream << "Visible sample stdin/stdout tests:\n";
+        for (const TestCase& test : problem.sampleTests) {
+            stream << "- " << (test.name.isEmpty() ? QStringLiteral("sample") : test.name) << "\n";
+            stream << "  stdin:\n" << test.input << "\n";
+            stream << "  expected stdout:\n" << test.expectedOutput << "\n";
+        }
+        stream << "\n";
+    }
     stream << "Constraints:\n- " << problem.constraints.join("\n- ") << "\n\n";
-    stream << "Rules: respond in 4 concise bullets or fewer. Do not provide a full solution unless explicitly unlocked or after a serious attempt. Prefer questions and targeted hints.";
+    stream << "Tutor response contract:\n";
+    stream << "- Respond in 5 concise bullets or fewer unless the user asks for a deeper explanation.\n";
+    stream << "- Do not provide a full solution unless explicitly unlocked or after a serious attempt.\n";
+    stream << "- Prefer questions and targeted hints, but include concrete C++ syntax when it removes friction.\n";
+    stream << "- Include one C++ craft note when useful: STL API, type choice, reference/const, iterator validity, comparator syntax, or idiomatic container choice.\n";
+    stream << "- When helpful, compare the C++ idea to the user's TypeScript mental model.";
     return context;
 }
 
 QString PromptBuilder::feedbackContext(const Problem& problem,
                                        const QString& code,
                                        const QString& language,
-                                       const QString& runSummary)
+                                       const QString& runSummary,
+                                       const QString& userTimeComplexity,
+                                       const QString& userSpaceComplexity)
 {
     QString context;
     QTextStream stream(&context);
+    const QString submittedTime = userTimeComplexity.trimmed().isEmpty() ? QStringLiteral("<missing>") : userTimeComplexity.trimmed();
+    const QString submittedSpace = userSpaceComplexity.trimmed().isEmpty() ? QStringLiteral("<missing>") : userSpaceComplexity.trimmed();
+
     stream << "Review this " << language << " attempt for " << problem.title << ".\n";
+    stream << "Learner profile: expert TypeScript developer training for fast, idiomatic C++ DSA interviews.\n";
     stream << "Important: Structure runs local stdin/stdout practice problems. The problem statement and examples below are authoritative, even when they differ from the standard LeetCode function signature. Do not criticize the user for following this input format.\n\n";
     stream << "Statement:\n" << problem.statement << "\n\n";
     if (!problem.examples.isEmpty()) {
@@ -65,8 +89,18 @@ QString PromptBuilder::feedbackContext(const Problem& problem,
     if (!problem.constraints.isEmpty()) {
         stream << "Constraints:\n- " << problem.constraints.join("\n- ") << "\n\n";
     }
+    if (!problem.sampleTests.isEmpty()) {
+        stream << "Visible sample stdin/stdout tests:\n";
+        for (const TestCase& test : problem.sampleTests) {
+            stream << "- " << (test.name.isEmpty() ? QStringLiteral("sample") : test.name) << "\n";
+            stream << "  stdin:\n" << test.input << "\n";
+            stream << "  expected stdout:\n" << test.expectedOutput << "\n";
+        }
+        stream << "\n";
+    }
     stream << "Expected complexity: " << problem.expectedTimeComplexity << " time, "
            << problem.expectedSpaceComplexity << " space.\n";
+    stream << "Submitted complexity: " << submittedTime << " time, " << submittedSpace << " space.\n";
     stream << "Run summary:\n" << runSummary << "\n\n";
     stream << "User code:\n```" << language.toLower() << "\n" << code << "\n```\n";
     stream << "Feedback rules:\n";
@@ -76,7 +110,13 @@ QString PromptBuilder::feedbackContext(const Problem& problem,
     stream << "- If an early return is valid for the stated condition, do not call it a bug.\n";
     stream << "- Do not speculate about input stream endings, interrupted flow, or hidden constraints unless stderr or expected/actual output proves it.\n";
     stream << "- If all tests passed, do not invent a correctness bug.\n";
-    stream << "- Keep each bullet to one short sentence. Skip categories with nothing useful to say.\n";
-    stream << "- Give at most 4 bullets on correctness, missed edge cases, Big O, and C++ idioms where relevant. Avoid rewriting the full solution unless it is already solved.";
+    stream << "- Infer the submitted code's actual asymptotic time and space from its loops, sorts, recursion, and containers.\n";
+    stream << "- When the submitted Big O is missing or wrong, say what the code actually does and name the concrete operation that changes the bound.\n";
+    stream << "- Do not use generic Big O checklist language.\n";
+    stream << "- Always consider whether there is a useful C++ craft note: STL API choice, type width, const reference, copying, iterator invalidation, comparator syntax, structured bindings, or idiomatic container use.\n";
+    stream << "- If the user used C++ non-idiomatically, give the exact idiomatic syntax and why it matters.\n";
+    stream << "- If a TypeScript mental model could mislead them, name the translation briefly.\n";
+    stream << "- Keep each bullet short. Skip categories with nothing useful to say.\n";
+    stream << "- Give at most 5 bullets on correctness, failed cases, Big O, C++ syntax/types/idioms, and next practice focus. Avoid rewriting the full solution unless it is already solved.";
     return context;
 }

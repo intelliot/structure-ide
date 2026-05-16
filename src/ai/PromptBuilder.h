@@ -11,5 +11,7 @@ public:
     static QString feedbackContext(const Problem& problem,
                                    const QString& code,
                                    const QString& language,
-                                   const QString& runSummary);
+                                   const QString& runSummary,
+                                   const QString& userTimeComplexity,
+                                   const QString& userSpaceComplexity);
 };

@@ -1,6 +1,5 @@
 #include "ui/MainWindow.h"
 
-#include "ai/ComplexityAnalyzer.h"
 #include "ui/CodeEditor.h"
 #include "ui/DashboardPanel.h"
 #include "ui/ProblemPanel.h"
@@ -551,7 +550,6 @@ void MainWindow::submitAttempt()
         samplePassed = samplePassed && result.testResults.at(i).passed;
     }
 
-    const ComplexityReport complexity = ComplexityAnalyzer::analyze(currentProblem_, timeGuess, spaceGuess);
     Attempt attempt;
     attempt.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
     attempt.problemId = currentProblem_.id;
@@ -591,17 +589,19 @@ void MainWindow::submitAttempt()
                                 language,
                                 code,
                                 result,
+                                timeGuess,
+                                spaceGuess,
                                 [this, requestId](const QString& partial) {
                                     if (requestId != tutorRequestId_) {
                                         return;
                                     }
                                     tutorPanel_->updateAssistantStream(partial);
                                 },
-                                [this, requestId, attempt, problem, complexity](const QString& finalText) mutable {
+                                [this, requestId, attempt, problem](const QString& finalText) mutable {
                                     if (requestId != tutorRequestId_) {
                                         return;
                                     }
-                                    const QString feedback = finalText + "\n\nBig O: " + complexity.feedback;
+                                    const QString feedback = finalText;
                                     tutorPanel_->finishAssistantStream(feedback);
 
                                     attempt.aiFeedback = feedback;

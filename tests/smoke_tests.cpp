@@ -245,11 +245,27 @@ void testPromptAndHintLoading(const Problem& problem)
 {
     require(PromptBuilder::systemPromptForMode("Interview").contains("strict technical interviewer"),
             "Interview system prompt did not load from resources");
+    require(PromptBuilder::systemPromptForMode("Interview").contains("expert TypeScript developer"),
+            "Interview system prompt did not include the TypeScript-to-C++ learner profile");
+    require(PromptBuilder::systemPromptForMode("Learn").contains("STL syntax, types, and language features"),
+            "Learn system prompt did not emphasize concrete C++ syntax and types");
     require(PromptBuilder::systemPromptForMode("Learn").contains("DSA tutor"),
             "Learn system prompt did not load from resources");
-    require(PromptBuilder::problemContext(problem, "Interview", 2).contains(problem.title),
+    const QString problemContext = PromptBuilder::problemContext(problem, "Interview", 2);
+    require(problemContext.contains(problem.title),
             "Problem context omitted problem title");
-    const QString feedbackContext = PromptBuilder::feedbackContext(problem, "int main() {}", "C++", "Failed hidden test");
+    require(problemContext.contains("expert TypeScript developer"),
+            "Problem context omitted learner profile");
+    require(problemContext.contains("Visible sample stdin/stdout tests"),
+            "Problem context omitted visible sample tests");
+    require(problemContext.contains("C++ craft note"),
+            "Problem context omitted C++ craft guidance");
+    const QString feedbackContext = PromptBuilder::feedbackContext(problem,
+                                                                   "int main() {}",
+                                                                   "C++",
+                                                                   "Failed hidden test",
+                                                                   "O(n)",
+                                                                   "O(1)");
     require(feedbackContext.contains(problem.statement), "Feedback context omitted problem statement");
     require(feedbackContext.contains("stdin/stdout"), "Feedback context did not clarify local input format");
     require(feedbackContext.contains("Do not criticize"), "Feedback context did not guard against LeetCode format confusion");
@@ -257,6 +273,11 @@ void testPromptAndHintLoading(const Problem& problem)
     require(feedbackContext.contains("early return"), "Feedback context did not protect valid early-exit logic");
     require(feedbackContext.contains("All logic is correct"), "Feedback context did not force concise passing correctness feedback");
     require(feedbackContext.contains("Do not restate"), "Feedback context did not discourage repetitive algorithm restatement");
+    require(feedbackContext.contains("Submitted complexity"), "Feedback context omitted submitted complexity");
+    require(feedbackContext.contains("actual asymptotic"), "Feedback context did not request code-aware complexity feedback");
+    require(feedbackContext.contains("Do not use generic Big O checklist"), "Feedback context did not ban generic complexity checklist feedback");
+    require(feedbackContext.contains("STL API choice"), "Feedback context omitted STL/API guidance");
+    require(feedbackContext.contains("TypeScript mental model"), "Feedback context omitted TypeScript comparison guidance");
     require(HintLadder::hintFor(problem, "Interview", 6).contains("high dependency"),
             "Interview full-solution hint did not warn about dependency");
 }
