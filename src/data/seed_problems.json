@@ -49,6 +49,54 @@
           "input": "4 6\n3 3 4 5\n",
           "expected_output": "0 1\n",
           "hidden": true
+        },
+        {
+          "name": "zero pair",
+          "input": "4 0\n0 4 3 0\n",
+          "expected_output": "0 3\n",
+          "hidden": true
+        },
+        {
+          "name": "pair at ends",
+          "input": "5 6\n10 1 2 3 -4\n",
+          "expected_output": "0 4\n",
+          "hidden": true
+        },
+        {
+          "name": "large middle",
+          "input": "20 31\n0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19\n",
+          "expected_output": "15 16\n",
+          "hidden": true
+        },
+        {
+          "name": "repeated first value",
+          "input": "4 10\n5 1 5 2\n",
+          "expected_output": "0 2\n",
+          "hidden": true
+        },
+        {
+          "name": "negative no solution",
+          "input": "3 -1\n-10 -5 -2\n",
+          "expected_output": "-1 -1\n",
+          "hidden": true
+        },
+        {
+          "name": "late negative pair",
+          "input": "5 -8\n8 -1 6 12 -7\n",
+          "expected_output": "1 4\n",
+          "hidden": true
+        },
+        {
+          "name": "target twice one value needs duplicate",
+          "input": "4 8\n4 1 2 4\n",
+          "expected_output": "0 3\n",
+          "hidden": true
+        },
+        {
+          "name": "wide values",
+          "input": "4 0\n1000000 -1000000 7 11\n",
+          "expected_output": "0 1\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n)",
@@ -104,6 +152,54 @@
         {
           "name": "repeat at ends",
           "input": "6\n5 1 2 3 4 5\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "all same",
+          "input": "4\n9 9 9 9\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "zero duplicate",
+          "input": "4\n0 1 2 0\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "large unique",
+          "input": "50\n0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "large duplicate at end",
+          "input": "51\n0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 25\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "two negatives unique",
+          "input": "2\n-2 -1\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "min max unique",
+          "input": "3\n-1000000 1000000 0\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "adjacent duplicate",
+          "input": "4\n1 2 2 3\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "late adjacent duplicate",
+          "input": "5\n1 2 3 4 4\n",
           "expected_output": "true\n",
           "hidden": true
         }
@@ -164,6 +260,54 @@
           "input": "aa\nab\n",
           "expected_output": "false\n",
           "hidden": true
+        },
+        {
+          "name": "single same",
+          "input": "z\nz\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "single different",
+          "input": "z\ny\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "many repeated true",
+          "input": "aabbccddeeff\nfedcbafedcba\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "many repeated false",
+          "input": "aabbccddeeff\nfedcbafedcbb\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "ordered same",
+          "input": "abc\nabc\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "reverse alphabet",
+          "input": "abcdefghijklmnopqrstuvwxyz\nzyxwvutsrqponmlkjihgfedcba\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "extra high frequency",
+          "input": "aaaaaaaaab\naaaaaaaaba\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "missing one high frequency",
+          "input": "aaaaaaaaab\naaaaaaaaac\n",
+          "expected_output": "false\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n)",
@@ -222,6 +366,54 @@
           "input": "6\nabc bca cab xyz zyx yxz\n",
           "expected_output": "abc,bca,cab\nxyz,yxz,zyx\n",
           "hidden": true
+        },
+        {
+          "name": "all singleton",
+          "input": "3\naa bb cc\n",
+          "expected_output": "aa\nbb\ncc\n",
+          "hidden": true
+        },
+        {
+          "name": "all same signature",
+          "input": "4\neat tea ate tae\n",
+          "expected_output": "ate,eat,tae,tea\n",
+          "hidden": true
+        },
+        {
+          "name": "empty-ish single chars",
+          "input": "3\na b a\n",
+          "expected_output": "a,a\nb\n",
+          "hidden": true
+        },
+        {
+          "name": "length variance",
+          "input": "6\na aa aaa baa aba aab\n",
+          "expected_output": "a\naa\naaa\naab,aba,baa\n",
+          "hidden": true
+        },
+        {
+          "name": "lex group order",
+          "input": "5\ndog god cat act tac\n",
+          "expected_output": "act,cat,tac\ndog,god\n",
+          "hidden": true
+        },
+        {
+          "name": "repeated letters",
+          "input": "4\nabb bab bba abc\n",
+          "expected_output": "abb,bab,bba\nabc\n",
+          "hidden": true
+        },
+        {
+          "name": "two word duplicate groups",
+          "input": "5\nno on no abc bca\n",
+          "expected_output": "abc,bca\nno,no,on\n",
+          "hidden": true
+        },
+        {
+          "name": "sorted input already",
+          "input": "4\nab abc acb ba\n",
+          "expected_output": "ab,ba\nabc,acb\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n k log k)",
@@ -279,6 +471,54 @@
           "name": "two elements",
           "input": "2\n5 7\n",
           "expected_output": "7 5\n",
+          "hidden": true
+        },
+        {
+          "name": "contains one",
+          "input": "4\n1 1 1 1\n",
+          "expected_output": "1 1 1 1\n",
+          "hidden": true
+        },
+        {
+          "name": "mixed signs",
+          "input": "4\n-2 3 -4 5\n",
+          "expected_output": "-60 40 -30 24\n",
+          "hidden": true
+        },
+        {
+          "name": "zero first",
+          "input": "4\n0 2 3 4\n",
+          "expected_output": "24 0 0 0\n",
+          "hidden": true
+        },
+        {
+          "name": "zero last",
+          "input": "4\n2 3 4 0\n",
+          "expected_output": "0 0 0 24\n",
+          "hidden": true
+        },
+        {
+          "name": "larger small products",
+          "input": "5\n1 2 3 4 5\n",
+          "expected_output": "120 60 40 30 24\n",
+          "hidden": true
+        },
+        {
+          "name": "negative one count odd",
+          "input": "3\n-1 2 3\n",
+          "expected_output": "6 -3 -2\n",
+          "hidden": true
+        },
+        {
+          "name": "negative one count even",
+          "input": "4\n-1 -2 3 4\n",
+          "expected_output": "-24 -12 8 6\n",
+          "hidden": true
+        },
+        {
+          "name": "all twos",
+          "input": "5\n2 2 2 2 2\n",
+          "expected_output": "16 16 16 16 16\n",
           "hidden": true
         }
       ],
@@ -343,6 +583,60 @@
           "input": "No lemon, no melon\n",
           "expected_output": "true\n",
           "hidden": true
+        },
+        {
+          "name": "mixed case true",
+          "input": "Madam\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "digits true",
+          "input": "1a2 2a1\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "digits false",
+          "input": "0P\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "spaces around true",
+          "input": "   a   \n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "long true",
+          "input": "Able was I, ere I saw Elba\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "long false",
+          "input": "hello, ollehx\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "symbols between false",
+          "input": "ab@#c\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "even true",
+          "input": "abba\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "odd true",
+          "input": "abcba\n",
+          "expected_output": "true\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n)",
@@ -399,6 +693,54 @@
         {
           "name": "negative target",
           "input": "5 -1\n-5 -3 0 2 4\n",
+          "expected_output": "1 5\n",
+          "hidden": true
+        },
+        {
+          "name": "first adjacent",
+          "input": "5 4\n1 3 4 6 9\n",
+          "expected_output": "1 2\n",
+          "hidden": true
+        },
+        {
+          "name": "last adjacent",
+          "input": "5 15\n1 2 4 6 9\n",
+          "expected_output": "4 5\n",
+          "hidden": true
+        },
+        {
+          "name": "zeros",
+          "input": "4 0\n0 0 3 4\n",
+          "expected_output": "1 2\n",
+          "hidden": true
+        },
+        {
+          "name": "negative positive",
+          "input": "6 2\n-10 -4 -1 3 8 12\n",
+          "expected_output": "1 6\n",
+          "hidden": true
+        },
+        {
+          "name": "two elements",
+          "input": "2 11\n5 6\n",
+          "expected_output": "1 2\n",
+          "hidden": true
+        },
+        {
+          "name": "wide sorted",
+          "input": "21 0\n-10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10\n",
+          "expected_output": "1 21\n",
+          "hidden": true
+        },
+        {
+          "name": "large positives",
+          "input": "5 70\n10 20 30 40 50\n",
+          "expected_output": "2 5\n",
+          "hidden": true
+        },
+        {
+          "name": "repeated middle",
+          "input": "5 4\n1 2 2 2 7\n",
           "expected_output": "2 4\n",
           "hidden": true
         }
@@ -450,7 +792,7 @@
         },
         {
           "name": "dedupe mixed",
-          "input": "7\n-2 0 0 2 2 -2 4\n",
+          "input": "7\n-2 -2 0 0 2 2 4\n",
           "expected_output": "-2 -2 4\n-2 0 2\n",
           "hidden": true
         },
@@ -458,6 +800,54 @@
           "name": "one triplet",
           "input": "3\n-1 0 1\n",
           "expected_output": "-1 0 1\n",
+          "hidden": true
+        },
+        {
+          "name": "classic extra duplicates",
+          "input": "8\n-4 -1 -1 -1 0 1 2 2\n",
+          "expected_output": "-4 2 2\n-1 -1 2\n-1 0 1\n",
+          "hidden": true
+        },
+        {
+          "name": "all positive",
+          "input": "4\n1 2 5 8\n",
+          "expected_output": "\n",
+          "hidden": true
+        },
+        {
+          "name": "all negative",
+          "input": "4\n-8 -5 -2 -1\n",
+          "expected_output": "\n",
+          "hidden": true
+        },
+        {
+          "name": "large symmetry",
+          "input": "8\n-4 -2 -1 0 1 2 3 4\n",
+          "expected_output": "-4 0 4\n-4 1 3\n-2 -1 3\n-2 0 2\n-1 0 1\n",
+          "hidden": true
+        },
+        {
+          "name": "duplicate pair needed",
+          "input": "4\n-2 1 1 1\n",
+          "expected_output": "-2 1 1\n",
+          "hidden": true
+        },
+        {
+          "name": "zeros with positives negatives",
+          "input": "5\n-1 0 0 0 1\n",
+          "expected_output": "-1 0 1\n0 0 0\n",
+          "hidden": true
+        },
+        {
+          "name": "two triplets sorted",
+          "input": "7\n-3 -2 -1 0 1 1 2\n",
+          "expected_output": "-3 1 2\n-2 0 2\n-2 1 1\n-1 0 1\n",
+          "hidden": true
+        },
+        {
+          "name": "minimum n no",
+          "input": "3\n0 1 2\n",
+          "expected_output": "\n",
           "hidden": true
         }
       ],
@@ -516,6 +906,54 @@
           "input": "5\n0 2 0 4 0\n",
           "expected_output": "4\n",
           "hidden": true
+        },
+        {
+          "name": "descending",
+          "input": "5\n5 4 3 2 1\n",
+          "expected_output": "6\n",
+          "hidden": true
+        },
+        {
+          "name": "best inside",
+          "input": "5\n1 8 1 8 1\n",
+          "expected_output": "16\n",
+          "hidden": true
+        },
+        {
+          "name": "tall endpoints",
+          "input": "5\n9 1 1 1 9\n",
+          "expected_output": "36\n",
+          "hidden": true
+        },
+        {
+          "name": "one tall",
+          "input": "5\n1 1 10 1 1\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "zigzag",
+          "input": "7\n2 3 10 5 7 8 9\n",
+          "expected_output": "36\n",
+          "hidden": true
+        },
+        {
+          "name": "two apart",
+          "input": "5\n4 3 2 1 4\n",
+          "expected_output": "16\n",
+          "hidden": true
+        },
+        {
+          "name": "contains large",
+          "input": "4\n100 1 1 100\n",
+          "expected_output": "300\n",
+          "hidden": true
+        },
+        {
+          "name": "width matters",
+          "input": "7\n6 2 5 4 5 1 6\n",
+          "expected_output": "36\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n)",
@@ -573,6 +1011,54 @@
           "input": "4\n3 3 3 3\n",
           "expected_output": "0\n",
           "hidden": true
+        },
+        {
+          "name": "profit early",
+          "input": "4\n1 5 2 3\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "profit late",
+          "input": "5\n5 4 3 2 8\n",
+          "expected_output": "6\n",
+          "hidden": true
+        },
+        {
+          "name": "multiple dips",
+          "input": "6\n7 1 5 3 6 4\n",
+          "expected_output": "5\n",
+          "hidden": true
+        },
+        {
+          "name": "zero prices",
+          "input": "5\n0 0 1 0 2\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "two increasing",
+          "input": "2\n1 2\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "two decreasing",
+          "input": "2\n2 1\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "large flat then jump",
+          "input": "4\n4 4 4 10\n",
+          "expected_output": "6\n",
+          "hidden": true
+        },
+        {
+          "name": "min after max",
+          "input": "6\n9 1 2 8 0 7\n",
+          "expected_output": "7\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n)",
@@ -629,6 +1115,54 @@
           "name": "repeat after gap",
           "input": "dvdf\n",
           "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "all unique",
+          "input": "abcdef\n",
+          "expected_output": "6\n",
+          "hidden": true
+        },
+        {
+          "name": "single char",
+          "input": "z\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "alternating",
+          "input": "abababab\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "late repeat",
+          "input": "abcdeafgh\n",
+          "expected_output": "8\n",
+          "hidden": true
+        },
+        {
+          "name": "numbers and letters",
+          "input": "a1b2c3a4\n",
+          "expected_output": "7\n",
+          "hidden": true
+        },
+        {
+          "name": "space token avoided",
+          "input": "abcabcbb\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "long mixed",
+          "input": "tmmzuxt\n",
+          "expected_output": "5\n",
+          "hidden": true
+        },
+        {
+          "name": "repeat at end",
+          "input": "anviaj\n",
+          "expected_output": "5\n",
           "hidden": true
         }
       ],
@@ -688,6 +1222,54 @@
           "input": "5 11\n1 2 3 4 5\n",
           "expected_output": "3\n",
           "hidden": true
+        },
+        {
+          "name": "first element enough",
+          "input": "3 7\n10 1 1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "last element enough",
+          "input": "3 7\n1 1 10\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "many ones",
+          "input": "10 7\n1 1 1 1 1 1 1 1 1 1\n",
+          "expected_output": "7\n",
+          "hidden": true
+        },
+        {
+          "name": "classic",
+          "input": "6 7\n2 3 1 2 4 3\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "exact middle",
+          "input": "10 15\n5 1 3 5 10 7 4 9 2 8\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "two elements",
+          "input": "2 3\n1 2\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "large target exact",
+          "input": "4 8\n2 2 2 2\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "cannot with all but one",
+          "input": "4 8\n1 1 1 7\n",
+          "expected_output": "2\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n)",
@@ -745,6 +1327,54 @@
           "input": "]\n",
           "expected_output": "false\n",
           "hidden": true
+        },
+        {
+          "name": "single opener",
+          "input": "(\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "single closer",
+          "input": ")\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "long valid",
+          "input": "(([]){})\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "wrong nested",
+          "input": "(([])}\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "adjacent valid",
+          "input": "()()[]{}\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "crossed braces",
+          "input": "{[(])}\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "deep valid",
+          "input": "(((([]))))\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "extra close at end",
+          "input": "()[]{}]\n",
+          "expected_output": "false\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n)",
@@ -795,6 +1425,60 @@
           "name": "negative duplicate mins",
           "input": "9\npush 0\npush -1\npush -1\ngetMin\npop\ngetMin\npop\ntop\ngetMin\n",
           "expected_output": "-1\n-1\n0\n0\n",
+          "hidden": true
+        },
+        {
+          "name": "single element queries",
+          "input": "3\npush 5\ntop\ngetMin\n",
+          "expected_output": "5\n5\n",
+          "hidden": true
+        },
+        {
+          "name": "descending pushes",
+          "input": "8\npush 5\npush 4\npush 3\ngetMin\npop\ngetMin\npop\ngetMin\n",
+          "expected_output": "3\n4\n5\n",
+          "hidden": true
+        },
+        {
+          "name": "ascending pushes",
+          "input": "8\npush 1\npush 2\npush 3\ngetMin\ntop\npop\ntop\ngetMin\n",
+          "expected_output": "1\n3\n2\n1\n",
+          "hidden": true
+        },
+        {
+          "name": "min after pop to negative",
+          "input": "7\npush -2\npush 0\npush -3\ngetMin\npop\ntop\ngetMin\n",
+          "expected_output": "-3\n0\n-2\n",
+          "hidden": true
+        },
+        {
+          "name": "repeat top after pop",
+          "input": "6\npush 10\npush 20\ntop\npop\ntop\ngetMin\n",
+          "expected_output": "20\n10\n10\n",
+          "hidden": true
+        },
+        {
+          "name": "zero min",
+          "input": "5\npush 0\npush 1\ngetMin\npop\ngetMin\n",
+          "expected_output": "0\n0\n",
+          "hidden": true
+        },
+        {
+          "name": "alternating mins",
+          "input": "7\npush 2\npush -1\npush 3\npop\ngetMin\npop\ngetMin\n",
+          "expected_output": "-1\n2\n",
+          "hidden": true
+        },
+        {
+          "name": "pop duplicate min once",
+          "input": "7\npush 1\npush 1\npush 2\npop\ngetMin\npop\ngetMin\n",
+          "expected_output": "1\n1\n",
+          "hidden": true
+        },
+        {
+          "name": "large values",
+          "input": "6\npush 1000000\npush -1000000\ngetMin\ntop\npop\ngetMin\n",
+          "expected_output": "-1000000\n-1000000\n1000000\n",
           "hidden": true
         }
       ],
@@ -853,6 +1537,54 @@
           "input": "1\n50\n",
           "expected_output": "0\n",
           "hidden": true
+        },
+        {
+          "name": "classic",
+          "input": "8\n73 74 75 71 69 72 76 73\n",
+          "expected_output": "1 1 4 2 1 1 0 0\n",
+          "hidden": true
+        },
+        {
+          "name": "equal only",
+          "input": "3\n70 70 70\n",
+          "expected_output": "0 0 0\n",
+          "hidden": true
+        },
+        {
+          "name": "warmer at end",
+          "input": "4\n60 59 58 70\n",
+          "expected_output": "3 2 1 0\n",
+          "hidden": true
+        },
+        {
+          "name": "zigzag",
+          "input": "5\n30 60 40 50 70\n",
+          "expected_output": "1 3 1 1 0\n",
+          "hidden": true
+        },
+        {
+          "name": "late warmer",
+          "input": "6\n75 71 69 72 76 73\n",
+          "expected_output": "4 2 1 1 0 0\n",
+          "hidden": true
+        },
+        {
+          "name": "no warmer after peak",
+          "input": "4\n60 80 79 78\n",
+          "expected_output": "1 0 0 0\n",
+          "hidden": true
+        },
+        {
+          "name": "two days warmer",
+          "input": "2\n10 20\n",
+          "expected_output": "1 0\n",
+          "hidden": true
+        },
+        {
+          "name": "two days not warmer",
+          "input": "2\n20 10\n",
+          "expected_output": "0 0\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n)",
@@ -909,6 +1641,54 @@
           "name": "single missing",
           "input": "1 7\n3\n",
           "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "single found",
+          "input": "1 3\n3\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "negative found",
+          "input": "4 -2\n-5 -2 0 1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "between two",
+          "input": "4 6\n1 3 5 7\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "below all",
+          "input": "3 0\n1 3 5\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "above all",
+          "input": "3 9\n1 3 5\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "even length found",
+          "input": "4 6\n2 4 6 8\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "odd length found",
+          "input": "5 6\n2 4 6 8 10\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "larger array",
+          "input": "50 72\n0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98\n",
+          "expected_output": "36\n",
           "hidden": true
         }
       ],
@@ -967,6 +1747,54 @@
           "input": "4 1\n1 3 5 6\n",
           "expected_output": "0\n",
           "hidden": true
+        },
+        {
+          "name": "found last",
+          "input": "4 6\n1 3 5 6\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "single before",
+          "input": "1 2\n5\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "single after",
+          "input": "1 9\n5\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "single found",
+          "input": "1 5\n5\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "negative insert",
+          "input": "3 -2\n-5 -1 3\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "between negatives",
+          "input": "3 -4\n-5 -3 -1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "larger array",
+          "input": "10 23\n0 5 10 15 20 25 30 35 40 45\n",
+          "expected_output": "5\n",
+          "hidden": true
+        },
+        {
+          "name": "exact larger array",
+          "input": "10 25\n0 5 10 15 20 25 30 35 40 45\n",
+          "expected_output": "5\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(log n)",
@@ -1023,6 +1851,54 @@
           "name": "pivot near front",
           "input": "5 1\n5 1 2 3 4\n",
           "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "pivot near end",
+          "input": "5 1\n2 3 4 5 1\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "single missing",
+          "input": "1 0\n1\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "target first",
+          "input": "7 6\n6 7 1 2 3 4 5\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "target last",
+          "input": "7 5\n6 7 1 2 3 4 5\n",
+          "expected_output": "6\n",
+          "hidden": true
+        },
+        {
+          "name": "two rotated",
+          "input": "2 1\n2 1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "two not rotated",
+          "input": "2 2\n1 2\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "negative rotated",
+          "input": "7 -1\n3 4 5 -2 -1 0 1\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "missing below",
+          "input": "7 -3\n3 4 5 -2 -1 0 1\n",
+          "expected_output": "-1\n",
           "hidden": true
         }
       ],
@@ -1082,6 +1958,54 @@
           "input": "1 5\n10101\n",
           "expected_output": "3\n",
           "hidden": true
+        },
+        {
+          "name": "single column",
+          "input": "4 1\n1\n0\n1\n1\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "all land",
+          "input": "2 3\n111\n111\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "ring land",
+          "input": "3 3\n111\n101\n111\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "checkerboard 4",
+          "input": "4 4\n1010\n0101\n1010\n0101\n",
+          "expected_output": "8\n",
+          "hidden": true
+        },
+        {
+          "name": "one cell land",
+          "input": "1 1\n1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "one cell water",
+          "input": "1 1\n0\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "separated blocks",
+          "input": "3 5\n11011\n00000\n11011\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "snake connected",
+          "input": "3 5\n11100\n00100\n00111\n",
+          "expected_output": "1\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(r c)",
@@ -1140,6 +2064,54 @@
           "input": "3 3\n1 0\n2 1\n0 2\n",
           "expected_output": "false\n",
           "hidden": true
+        },
+        {
+          "name": "no prerequisites",
+          "input": "3 0\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "chain possible",
+          "input": "4 3\n1 0\n2 1\n3 2\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "diamond possible",
+          "input": "4 4\n1 0\n2 0\n3 1\n3 2\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "cycle with tail",
+          "input": "4 4\n1 0\n2 1\n1 2\n3 2\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "two independent cycles",
+          "input": "4 4\n1 0\n0 1\n3 2\n2 3\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "many prereqs one course",
+          "input": "4 3\n3 0\n3 1\n3 2\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "single course none",
+          "input": "1 0\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "larger dag",
+          "input": "6 6\n1 0\n2 0\n3 1\n3 2\n4 3\n5 4\n",
+          "expected_output": "true\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n + m)",
@@ -1197,6 +2169,54 @@
           "input": "1\n2 5\n",
           "expected_output": "2 5\n",
           "hidden": true
+        },
+        {
+          "name": "disjoint sorted",
+          "input": "3\n1 2\n4 5\n7 8\n",
+          "expected_output": "1 2\n4 5\n7 8\n",
+          "hidden": true
+        },
+        {
+          "name": "negative intervals",
+          "input": "3\n-5 -1\n-3 2\n4 6\n",
+          "expected_output": "-5 2\n4 6\n",
+          "hidden": true
+        },
+        {
+          "name": "all touching chain",
+          "input": "3\n1 2\n2 3\n3 4\n",
+          "expected_output": "1 4\n",
+          "hidden": true
+        },
+        {
+          "name": "same starts",
+          "input": "3\n1 4\n1 3\n1 2\n",
+          "expected_output": "1 4\n",
+          "hidden": true
+        },
+        {
+          "name": "nested unsorted",
+          "input": "3\n8 10\n2 6\n1 9\n",
+          "expected_output": "1 10\n",
+          "hidden": true
+        },
+        {
+          "name": "zero length touching",
+          "input": "2\n1 1\n1 2\n",
+          "expected_output": "1 2\n",
+          "hidden": true
+        },
+        {
+          "name": "two disjoint unsorted",
+          "input": "2\n10 12\n1 2\n",
+          "expected_output": "1 2\n10 12\n",
+          "hidden": true
+        },
+        {
+          "name": "overlap at end",
+          "input": "3\n1 5\n6 8\n7 9\n",
+          "expected_output": "1 5\n6 9\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n log n)",
@@ -1253,6 +2273,54 @@
           "name": "new covers all",
           "input": "3\n2 3\n5 7\n9 12\n1 15\n",
           "expected_output": "1 15\n",
+          "hidden": true
+        },
+        {
+          "name": "touch left",
+          "input": "2\n3 5\n7 9\n1 3\n",
+          "expected_output": "1 5\n7 9\n",
+          "hidden": true
+        },
+        {
+          "name": "touch right",
+          "input": "2\n1 2\n5 6\n2 5\n",
+          "expected_output": "1 6\n",
+          "hidden": true
+        },
+        {
+          "name": "inside existing",
+          "input": "1\n1 10\n3 5\n",
+          "expected_output": "1 10\n",
+          "hidden": true
+        },
+        {
+          "name": "between intervals",
+          "input": "2\n1 2\n8 10\n4 6\n",
+          "expected_output": "1 2\n4 6\n8 10\n",
+          "hidden": true
+        },
+        {
+          "name": "empty intervals",
+          "input": "0\n2 3\n",
+          "expected_output": "2 3\n",
+          "hidden": true
+        },
+        {
+          "name": "merge first only",
+          "input": "2\n1 3\n6 9\n2 4\n",
+          "expected_output": "1 4\n6 9\n",
+          "hidden": true
+        },
+        {
+          "name": "merge last only",
+          "input": "2\n1 2\n5 7\n6 9\n",
+          "expected_output": "1 2\n5 9\n",
+          "hidden": true
+        },
+        {
+          "name": "negative intervals",
+          "input": "2\n-10 -5\n0 2\n-6 1\n",
+          "expected_output": "-10 2\n",
           "hidden": true
         }
       ],
@@ -1312,6 +2380,54 @@
           "input": "3\n1 2 3\n0\n",
           "expected_output": "true\n",
           "hidden": true
+        },
+        {
+          "name": "tail to middle",
+          "input": "4\n3 2 0 -4\n1\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "empty list",
+          "input": "0\n\n-1\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "two no cycle",
+          "input": "2\n1 2\n-1\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "two cycle second",
+          "input": "2\n1 2\n1\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "long no cycle",
+          "input": "10\n0 1 2 3 4 5 6 7 8 9\n-1\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "long cycle",
+          "input": "10\n0 1 2 3 4 5 6 7 8 9\n4\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "negative values cycle",
+          "input": "3\n-1 -2 -3\n2\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "zero pos cycle",
+          "input": "3\n0 0 0\n0\n",
+          "expected_output": "true\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n)",
@@ -1362,6 +2478,60 @@
           "name": "negative values",
           "input": "3\n-1 0 2\n",
           "expected_output": "2 0 -1\n",
+          "hidden": true
+        },
+        {
+          "name": "two values",
+          "input": "2\n1 2\n",
+          "expected_output": "2 1\n",
+          "hidden": true
+        },
+        {
+          "name": "duplicates",
+          "input": "3\n5 5 5\n",
+          "expected_output": "5 5 5\n",
+          "hidden": true
+        },
+        {
+          "name": "already descending",
+          "input": "5\n5 4 3 2 1\n",
+          "expected_output": "1 2 3 4 5\n",
+          "hidden": true
+        },
+        {
+          "name": "mixed signs",
+          "input": "4\n-3 7 0 -1\n",
+          "expected_output": "-1 0 7 -3\n",
+          "hidden": true
+        },
+        {
+          "name": "ten values",
+          "input": "10\n0 1 2 3 4 5 6 7 8 9\n",
+          "expected_output": "9 8 7 6 5 4 3 2 1 0\n",
+          "hidden": true
+        },
+        {
+          "name": "palindrome values",
+          "input": "3\n1 2 1\n",
+          "expected_output": "1 2 1\n",
+          "hidden": true
+        },
+        {
+          "name": "zeros",
+          "input": "2\n0 0\n",
+          "expected_output": "0 0\n",
+          "hidden": true
+        },
+        {
+          "name": "large values",
+          "input": "2\n1000000 -1000000\n",
+          "expected_output": "-1000000 1000000\n",
+          "hidden": true
+        },
+        {
+          "name": "odd length",
+          "input": "5\n9 8 7 6 5\n",
+          "expected_output": "5 6 7 8 9\n",
           "hidden": true
         }
       ],
@@ -1418,8 +2588,56 @@
         },
         {
           "name": "right subtree too small",
-          "input": "6\n10 5 15 null null 6 20\n",
+          "input": "5\n10 5 15 null null 6 20\n",
           "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "single node",
+          "input": "1\n1\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "left subtree too large",
+          "input": "4\n10 5 15 null 12\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "valid sparse",
+          "input": "9\n8 3 10 1 6 null 14 null null 4 7 13\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "duplicate deep invalid",
+          "input": "7\n5 3 7 2 4 6 7\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "valid negatives",
+          "input": "3\n-3 -4 -2\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "invalid root bound",
+          "input": "7\n3 1 5 0 2 4 6\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "valid two nodes left",
+          "input": "2\n2 1\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "valid two nodes right",
+          "input": "2\n2 null 3\n",
+          "expected_output": "true\n",
           "hidden": true
         }
       ],
@@ -1479,6 +2697,54 @@
           "input": "7\n1 2 3 4 5 6 7\n",
           "expected_output": "3\n",
           "hidden": true
+        },
+        {
+          "name": "left skew",
+          "input": "4\n1 2 null 3 null 4\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "sparse depth four",
+          "input": "5\n1 2 3 null 4 null null 5\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "two levels",
+          "input": "3\n1 2 3\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "only right child",
+          "input": "2\n1 null 2\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "only left child",
+          "input": "2\n1 2\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "classic",
+          "input": "5\n3 9 20 null null 15 7\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "deep right subtree",
+          "input": "5\n1 2 3 null null null 4 null 5\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "complete four levels",
+          "input": "15\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n",
+          "expected_output": "4\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n)",
@@ -1534,6 +2800,54 @@
         {
           "name": "same sparse",
           "input": "2\n1 null 2\n2\n1 null 2\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "one empty",
+          "input": "0\n\n1\n1\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "same single",
+          "input": "1\n5\n1\n5\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "different single",
+          "input": "1\n5\n1\n6\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "same full",
+          "input": "5\n1 2 3 4 5\n5\n1 2 3 4 5\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "different deep value",
+          "input": "4\n1 2 3 4\n4\n1 2 3 5\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "mirror not same",
+          "input": "3\n1 2 3\n3\n1 3 2\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "sparse mismatch",
+          "input": "3\n1 null 2 3\n3\n1 null 2 null 3\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "negative same",
+          "input": "3\n-1 -2 -3\n3\n-1 -2 -3\n",
           "expected_output": "true\n",
           "hidden": true
         }
@@ -1593,6 +2907,54 @@
           "input": "5 3\n-1 -1 -2 -3 0\n",
           "expected_output": "-1\n",
           "hidden": true
+        },
+        {
+          "name": "single",
+          "input": "1 1\n42\n",
+          "expected_output": "42\n",
+          "hidden": true
+        },
+        {
+          "name": "all equal",
+          "input": "3 2\n7 7 7\n",
+          "expected_output": "7\n",
+          "hidden": true
+        },
+        {
+          "name": "k middle",
+          "input": "5 3\n10 9 8 7 6\n",
+          "expected_output": "8\n",
+          "hidden": true
+        },
+        {
+          "name": "unsorted mixed",
+          "input": "5 2\n5 -1 3 3 2\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "k last duplicate",
+          "input": "4 4\n2 1 2 1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "wide values",
+          "input": "3 2\n1000000 -1000000 0\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "already sorted asc",
+          "input": "5 2\n1 2 3 4 5\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "already sorted desc",
+          "input": "5 5\n5 4 3 2 1\n",
+          "expected_output": "1\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n log k)",
@@ -1651,6 +3013,54 @@
           "input": "7 1\n0 0 1 1 1 2 2\n",
           "expected_output": "1\n",
           "hidden": true
+        },
+        {
+          "name": "three frequencies",
+          "input": "6 2\n1 1 1 2 2 3\n",
+          "expected_output": "1 2\n",
+          "hidden": true
+        },
+        {
+          "name": "all same",
+          "input": "3 1\n7 7 7\n",
+          "expected_output": "7\n",
+          "hidden": true
+        },
+        {
+          "name": "include zero",
+          "input": "6 2\n0 0 0 5 5 6\n",
+          "expected_output": "0 5\n",
+          "hidden": true
+        },
+        {
+          "name": "negative winner",
+          "input": "6 1\n-3 -3 -3 -2 -2 -1\n",
+          "expected_output": "-3\n",
+          "hidden": true
+        },
+        {
+          "name": "k two no tie cut",
+          "input": "6 2\n4 4 4 5 5 6\n",
+          "expected_output": "4 5\n",
+          "hidden": true
+        },
+        {
+          "name": "all selected despite ties",
+          "input": "3 3\n8 9 10\n",
+          "expected_output": "8 9 10\n",
+          "hidden": true
+        },
+        {
+          "name": "large clear",
+          "input": "14 3\n1 1 1 1 1 2 2 2 2 3 3 3 4 4\n",
+          "expected_output": "1 2 3\n",
+          "hidden": true
+        },
+        {
+          "name": "two elements",
+          "input": "3 1\n2 2 1\n",
+          "expected_output": "2\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n log k)",
@@ -1702,6 +3112,60 @@
           "input": "5\nadd 2\nadd 2\nmedian\nadd 2\nmedian\n",
           "expected_output": "2\n2\n",
           "hidden": true
+        },
+        {
+          "name": "increasing",
+          "input": "8\nadd 1\nmedian\nadd 2\nmedian\nadd 3\nmedian\nadd 4\nmedian\n",
+          "expected_output": "1\n1.5\n2\n2.5\n",
+          "hidden": true
+        },
+        {
+          "name": "decreasing",
+          "input": "7\nadd 4\nadd 3\nmedian\nadd 2\nmedian\nadd 1\nmedian\n",
+          "expected_output": "3.5\n3\n2.5\n",
+          "hidden": true
+        },
+        {
+          "name": "zero and negative",
+          "input": "6\nadd 0\nmedian\nadd -10\nmedian\nadd 10\nmedian\n",
+          "expected_output": "0\n-5\n0\n",
+          "hidden": true
+        },
+        {
+          "name": "fraction halves",
+          "input": "6\nadd 1\nadd 4\nmedian\nadd 2\nadd 3\nmedian\n",
+          "expected_output": "2.5\n2.5\n",
+          "hidden": true
+        },
+        {
+          "name": "large values",
+          "input": "3\nadd 1000000\nadd -1000000\nmedian\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "single query late",
+          "input": "4\nadd 7\nadd 8\nadd 9\nmedian\n",
+          "expected_output": "8\n",
+          "hidden": true
+        },
+        {
+          "name": "many duplicates",
+          "input": "5\nadd 5\nadd 5\nadd 5\nadd 6\nmedian\n",
+          "expected_output": "5\n",
+          "hidden": true
+        },
+        {
+          "name": "alternating",
+          "input": "8\nadd 10\nmedian\nadd 0\nmedian\nadd 20\nmedian\nadd -10\nmedian\n",
+          "expected_output": "10\n5\n10\n5\n",
+          "hidden": true
+        },
+        {
+          "name": "even negative half",
+          "input": "3\nadd -5\nadd -4\nmedian\n",
+          "expected_output": "-4.5\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(log n)",
@@ -1736,27 +3200,75 @@
       ],
       "hidden_tests": [
         {
-          "name": "five",
-          "input": "5\n",
-          "expected_output": "8\n",
-          "hidden": true
-        },
-        {
-          "name": "one",
+          "name": "n=1",
           "input": "1\n",
           "expected_output": "1\n",
           "hidden": true
         },
         {
-          "name": "two",
+          "name": "n=2",
           "input": "2\n",
           "expected_output": "2\n",
           "hidden": true
         },
         {
-          "name": "ten",
+          "name": "n=3",
+          "input": "3\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "n=4",
+          "input": "4\n",
+          "expected_output": "5\n",
+          "hidden": true
+        },
+        {
+          "name": "n=5",
+          "input": "5\n",
+          "expected_output": "8\n",
+          "hidden": true
+        },
+        {
+          "name": "n=6",
+          "input": "6\n",
+          "expected_output": "13\n",
+          "hidden": true
+        },
+        {
+          "name": "n=7",
+          "input": "7\n",
+          "expected_output": "21\n",
+          "hidden": true
+        },
+        {
+          "name": "n=8",
+          "input": "8\n",
+          "expected_output": "34\n",
+          "hidden": true
+        },
+        {
+          "name": "n=10",
           "input": "10\n",
           "expected_output": "89\n",
+          "hidden": true
+        },
+        {
+          "name": "n=15",
+          "input": "15\n",
+          "expected_output": "987\n",
+          "hidden": true
+        },
+        {
+          "name": "n=20",
+          "input": "20\n",
+          "expected_output": "10946\n",
+          "hidden": true
+        },
+        {
+          "name": "n=30",
+          "input": "30\n",
+          "expected_output": "1346269\n",
           "hidden": true
         }
       ],
@@ -1814,6 +3326,54 @@
           "input": "3 6\n1 3 4\n",
           "expected_output": "2\n",
           "hidden": true
+        },
+        {
+          "name": "single coin exact",
+          "input": "1 10\n5\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "single coin impossible",
+          "input": "1 11\n5\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "amount one",
+          "input": "2 1\n2 3\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "large amount",
+          "input": "4 63\n1 5 10 25\n",
+          "expected_output": "6\n",
+          "hidden": true
+        },
+        {
+          "name": "no one coin",
+          "input": "3 27\n2 5 10\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "duplicates ignored effectively",
+          "input": "4 11\n1 2 2 5\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "prime-ish",
+          "input": "2 14\n7 11\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "classic",
+          "input": "3 11\n1 2 5\n",
+          "expected_output": "3\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(amount * n)",
@@ -1869,6 +3429,54 @@
           "name": "alternating",
           "input": "6\n2 1 1 2 10 1\n",
           "expected_output": "13\n",
+          "hidden": true
+        },
+        {
+          "name": "all zero",
+          "input": "3\n0 0 0\n",
+          "expected_output": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "choose odds",
+          "input": "5\n1 10 1 10 1\n",
+          "expected_output": "20\n",
+          "hidden": true
+        },
+        {
+          "name": "choose evens",
+          "input": "5\n10 1 10 1 10\n",
+          "expected_output": "30\n",
+          "hidden": true
+        },
+        {
+          "name": "large middle",
+          "input": "5\n1 2 100 2 1\n",
+          "expected_output": "102\n",
+          "hidden": true
+        },
+        {
+          "name": "adjacent trap",
+          "input": "4\n2 1 1 2\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "three houses",
+          "input": "3\n2 3 2\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "increasing",
+          "input": "5\n1 2 3 4 5\n",
+          "expected_output": "9\n",
+          "hidden": true
+        },
+        {
+          "name": "decreasing",
+          "input": "5\n5 4 3 2 1\n",
+          "expected_output": "9\n",
           "hidden": true
         }
       ],
@@ -1927,6 +3535,54 @@
           "input": "8\n0 1 0 3 2 3 4 5\n",
           "expected_output": "6\n",
           "hidden": true
+        },
+        {
+          "name": "single",
+          "input": "1\n1\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "increasing",
+          "input": "5\n1 2 3 4 5\n",
+          "expected_output": "5\n",
+          "hidden": true
+        },
+        {
+          "name": "classic",
+          "input": "8\n10 9 2 5 3 7 101 18\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "zigzag",
+          "input": "7\n3 4 -1 0 6 2 3\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "late recovery",
+          "input": "7\n5 1 6 2 7 3 8\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "negative decreasing",
+          "input": "3\n-1 -2 -3\n",
+          "expected_output": "1\n",
+          "hidden": true
+        },
+        {
+          "name": "strict not nondecreasing",
+          "input": "5\n1 1 2 2 3\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "large pattern",
+          "input": "8\n2 5 1 8 3 9 4 10\n",
+          "expected_output": "5\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n log n)",
@@ -1982,6 +3638,54 @@
         {
           "name": "leftover suffix",
           "input": "aaaaab\n2\na aa\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "single word",
+          "input": "hello\n1\nhello\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "empty dict false",
+          "input": "a\n0\n\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "overlap true",
+          "input": "applepenapple\n2\napple pen\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "overlap false",
+          "input": "cars\n3\ncar ca rsx\n",
+          "expected_output": "false\n",
+          "hidden": true
+        },
+        {
+          "name": "many a true",
+          "input": "aaaaaaaa\n2\naa aaa\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "prefix trap",
+          "input": "catsanddog\n5\ncat cats and sand dog\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "reuse small",
+          "input": "aaaa\n1\na\n",
+          "expected_output": "true\n",
+          "hidden": true
+        },
+        {
+          "name": "long false",
+          "input": "aaaaaaaaab\n4\na aa aaa aaaa\n",
           "expected_output": "false\n",
           "hidden": true
         }
@@ -2041,6 +3745,54 @@
           "input": "3\n1 2 3\n",
           "expected_output": "\n1\n1 2\n1 2 3\n1 3\n2\n2 3\n3\n",
           "hidden": true
+        },
+        {
+          "name": "negative values",
+          "input": "2\n-1 2\n",
+          "expected_output": "\n-1\n-1 2\n2\n",
+          "hidden": true
+        },
+        {
+          "name": "four values",
+          "input": "4\n1 2 3 4\n",
+          "expected_output": "\n1\n1 2\n1 2 3\n1 2 3 4\n1 2 4\n1 3\n1 3 4\n1 4\n2\n2 3\n2 3 4\n2 4\n3\n3 4\n4\n",
+          "hidden": true
+        },
+        {
+          "name": "single negative",
+          "input": "1\n-5\n",
+          "expected_output": "\n-5\n",
+          "hidden": true
+        },
+        {
+          "name": "nonconsecutive",
+          "input": "3\n10 1 5\n",
+          "expected_output": "\n1\n1 10\n1 5\n1 5 10\n10\n5\n5 10\n",
+          "hidden": true
+        },
+        {
+          "name": "zero included",
+          "input": "2\n0 1\n",
+          "expected_output": "\n0\n0 1\n1\n",
+          "hidden": true
+        },
+        {
+          "name": "reverse input",
+          "input": "3\n3 2 1\n",
+          "expected_output": "\n1\n1 2\n1 2 3\n1 3\n2\n2 3\n3\n",
+          "hidden": true
+        },
+        {
+          "name": "two negatives",
+          "input": "2\n-2 -1\n",
+          "expected_output": "\n-1\n-2\n-2 -1\n",
+          "hidden": true
+        },
+        {
+          "name": "mixed three",
+          "input": "3\n-1 0 1\n",
+          "expected_output": "\n-1\n-1 0\n-1 0 1\n-1 1\n0\n0 1\n1\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(n 2^n)",
@@ -2097,6 +3849,54 @@
           "input": "2 4\n2 3\n",
           "expected_output": "2 2\n",
           "hidden": true
+        },
+        {
+          "name": "single exact",
+          "input": "1 7\n7\n",
+          "expected_output": "7\n",
+          "hidden": true
+        },
+        {
+          "name": "single impossible",
+          "input": "1 3\n5\n",
+          "expected_output": "\n",
+          "hidden": true
+        },
+        {
+          "name": "classic",
+          "input": "4 7\n2 3 6 7\n",
+          "expected_output": "2 2 3\n7\n",
+          "hidden": true
+        },
+        {
+          "name": "target zero",
+          "input": "2 0\n1 2\n",
+          "expected_output": "\n",
+          "hidden": true
+        },
+        {
+          "name": "many combos",
+          "input": "3 10\n2 3 5\n",
+          "expected_output": "2 2 2 2 2\n2 2 3 3\n2 3 5\n5 5\n",
+          "hidden": true
+        },
+        {
+          "name": "includes one",
+          "input": "2 4\n1 2\n",
+          "expected_output": "1 1 1 1\n1 1 2\n2 2\n",
+          "hidden": true
+        },
+        {
+          "name": "larger candidates",
+          "input": "3 18\n4 5 9\n",
+          "expected_output": "4 4 5 5\n4 5 9\n9 9\n",
+          "hidden": true
+        },
+        {
+          "name": "dedupe candidates",
+          "input": "3 7\n2 2 3\n",
+          "expected_output": "2 2 3\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(branching^depth)",
@@ -2146,6 +3946,60 @@
           "name": "single",
           "input": "1\n9\n",
           "expected_output": "9\n",
+          "hidden": true
+        },
+        {
+          "name": "two reversed",
+          "input": "2\n2 1\n",
+          "expected_output": "1 2\n2 1\n",
+          "hidden": true
+        },
+        {
+          "name": "negative values",
+          "input": "2\n-1 2\n",
+          "expected_output": "-1 2\n2 -1\n",
+          "hidden": true
+        },
+        {
+          "name": "zero included",
+          "input": "3\n0 1 2\n",
+          "expected_output": "0 1 2\n0 2 1\n1 0 2\n1 2 0\n2 0 1\n2 1 0\n",
+          "hidden": true
+        },
+        {
+          "name": "four values",
+          "input": "4\n1 2 3 4\n",
+          "expected_output": "1 2 3 4\n1 2 4 3\n1 3 2 4\n1 3 4 2\n1 4 2 3\n1 4 3 2\n2 1 3 4\n2 1 4 3\n2 3 1 4\n2 3 4 1\n2 4 1 3\n2 4 3 1\n3 1 2 4\n3 1 4 2\n3 2 1 4\n3 2 4 1\n3 4 1 2\n3 4 2 1\n4 1 2 3\n4 1 3 2\n4 2 1 3\n4 2 3 1\n4 3 1 2\n4 3 2 1\n",
+          "hidden": true
+        },
+        {
+          "name": "nonconsecutive",
+          "input": "3\n10 5 1\n",
+          "expected_output": "1 5 10\n1 10 5\n5 1 10\n5 10 1\n10 1 5\n10 5 1\n",
+          "hidden": true
+        },
+        {
+          "name": "two negatives",
+          "input": "2\n-2 -1\n",
+          "expected_output": "-2 -1\n-1 -2\n",
+          "hidden": true
+        },
+        {
+          "name": "mixed signs",
+          "input": "3\n-1 0 1\n",
+          "expected_output": "-1 0 1\n-1 1 0\n0 -1 1\n0 1 -1\n1 -1 0\n1 0 -1\n",
+          "hidden": true
+        },
+        {
+          "name": "large single",
+          "input": "1\n100\n",
+          "expected_output": "100\n",
+          "hidden": true
+        },
+        {
+          "name": "reverse three",
+          "input": "3\n3 2 1\n",
+          "expected_output": "1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1\n",
           "hidden": true
         }
       ],
@@ -2197,6 +4051,60 @@
           "name": "four-letter digits",
           "input": "79\n",
           "expected_output": "pw px py pz qw qx qy qz rw rx ry rz sw sx sy sz\n",
+          "hidden": true
+        },
+        {
+          "name": "two digits",
+          "input": "23\n",
+          "expected_output": "ad ae af bd be bf cd ce cf\n",
+          "hidden": true
+        },
+        {
+          "name": "digit nine",
+          "input": "9\n",
+          "expected_output": "w x y z\n",
+          "hidden": true
+        },
+        {
+          "name": "digit seven",
+          "input": "7\n",
+          "expected_output": "p q r s\n",
+          "hidden": true
+        },
+        {
+          "name": "three digits",
+          "input": "234\n",
+          "expected_output": "adg adh adi aeg aeh aei afg afh afi bdg bdh bdi beg beh bei bfg bfh bfi cdg cdh cdi ceg ceh cei cfg cfh cfi\n",
+          "hidden": true
+        },
+        {
+          "name": "same digits",
+          "input": "22\n",
+          "expected_output": "aa ab ac ba bb bc ca cb cc\n",
+          "hidden": true
+        },
+        {
+          "name": "eight nine",
+          "input": "89\n",
+          "expected_output": "tw tx ty tz uw ux uy uz vw vx vy vz\n",
+          "hidden": true
+        },
+        {
+          "name": "longer small",
+          "input": "222\n",
+          "expected_output": "aaa aab aac aba abb abc aca acb acc baa bab bac bba bbb bbc bca bcb bcc caa cab cac cba cbb cbc cca ccb ccc\n",
+          "hidden": true
+        },
+        {
+          "name": "contains seven middle",
+          "input": "279\n",
+          "expected_output": "apw apx apy apz aqw aqx aqy aqz arw arx ary arz asw asx asy asz bpw bpx bpy bpz bqw bqx bqy bqz brw brx bry brz bsw bsx bsy bsz cpw cpx cpy cpz cqw cqx cqy cqz crw crx cry crz csw csx csy csz\n",
+          "hidden": true
+        },
+        {
+          "name": "digit five",
+          "input": "5\n",
+          "expected_output": "j k l\n",
           "hidden": true
         }
       ],
@@ -2257,6 +4165,54 @@
           "input": "2 6\nput 1 1\nput 2 2\nput 1 10\nput 3 3\nget 1\nget 2\n",
           "expected_output": "10\n-1\n",
           "hidden": true
+        },
+        {
+          "name": "missing get",
+          "input": "2 1\nget 1\n",
+          "expected_output": "-1\n",
+          "hidden": true
+        },
+        {
+          "name": "evict oldest",
+          "input": "2 6\nput 1 1\nput 2 2\nput 3 3\nget 1\nget 2\nget 3\n",
+          "expected_output": "-1\n2\n3\n",
+          "hidden": true
+        },
+        {
+          "name": "negative key value",
+          "input": "2 6\nput -1 -10\nget -1\nput 2 20\nput 3 30\nget -1\nget 2\n",
+          "expected_output": "-10\n-1\n20\n",
+          "hidden": true
+        },
+        {
+          "name": "overwrite capacity one",
+          "input": "1 3\nput 1 1\nput 1 2\nget 1\n",
+          "expected_output": "2\n",
+          "hidden": true
+        },
+        {
+          "name": "many recency moves",
+          "input": "3 9\nput 1 1\nput 2 2\nput 3 3\nget 1\nget 2\nput 4 4\nget 3\nget 1\nget 4\n",
+          "expected_output": "1\n2\n-1\n1\n4\n",
+          "hidden": true
+        },
+        {
+          "name": "update existing no evict",
+          "input": "2 5\nput 1 1\nput 2 2\nput 1 11\nget 2\nget 1\n",
+          "expected_output": "2\n11\n",
+          "hidden": true
+        },
+        {
+          "name": "evict after get miss",
+          "input": "2 7\nput 1 1\nput 2 2\nget 3\nput 3 3\nget 1\nget 2\nget 3\n",
+          "expected_output": "-1\n-1\n2\n3\n",
+          "hidden": true
+        },
+        {
+          "name": "zero value",
+          "input": "2 4\nput 1 0\nget 1\nput 2 0\nget 2\n",
+          "expected_output": "0\n0\n",
+          "hidden": true
         }
       ],
       "expected_time_complexity": "O(1)",
@@ -2294,26 +4250,74 @@
       "hidden_tests": [
         {
           "name": "subtree lca",
-          "input": "6 2 4\n6 2 8 0 4 7 9 null null 3 5\n",
+          "input": "9 2 4\n6 2 8 0 4 7 9 null null 3 5\n",
           "expected_output": "2\n",
           "hidden": true
         },
         {
           "name": "one node is ancestor",
-          "input": "6 2 5\n6 2 8 0 4 7 9 null null 3 5\n",
+          "input": "9 2 5\n6 2 8 0 4 7 9 null null 3 5\n",
           "expected_output": "2\n",
           "hidden": true
         },
         {
           "name": "right subtree",
-          "input": "6 7 9\n6 2 8 0 4 7 9 null null 3 5\n",
+          "input": "9 7 9\n6 2 8 0 4 7 9 null null 3 5\n",
           "expected_output": "8\n",
           "hidden": true
         },
         {
           "name": "same node",
-          "input": "6 4 4\n6 2 8 0 4 7 9 null null 3 5\n",
+          "input": "9 4 4\n6 2 8 0 4 7 9 null null 3 5\n",
           "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "root split",
+          "input": "7 0 9\n6 2 8 0 4 7 9\n",
+          "expected_output": "6\n",
+          "hidden": true
+        },
+        {
+          "name": "left leaf pair",
+          "input": "9 3 5\n6 2 8 0 4 7 9 null null 3 5\n",
+          "expected_output": "4\n",
+          "hidden": true
+        },
+        {
+          "name": "single root",
+          "input": "1 5 5\n5\n",
+          "expected_output": "5\n",
+          "hidden": true
+        },
+        {
+          "name": "right ancestor",
+          "input": "7 8 9\n5 3 8 2 4 7 9\n",
+          "expected_output": "8\n",
+          "hidden": true
+        },
+        {
+          "name": "left ancestor",
+          "input": "7 2 3\n5 3 8 2 4 7 9\n",
+          "expected_output": "3\n",
+          "hidden": true
+        },
+        {
+          "name": "negative bst",
+          "input": "7 -10 -1\n0 -3 5 -10 -1 2 9\n",
+          "expected_output": "-3\n",
+          "hidden": true
+        },
+        {
+          "name": "deep right",
+          "input": "9 11 13\n10 5 15 3 7 12 18 null null null null 11 13\n",
+          "expected_output": "12\n",
+          "hidden": true
+        },
+        {
+          "name": "cross root",
+          "input": "7 7 12\n10 5 15 3 7 12 18\n",
+          "expected_output": "10\n",
           "hidden": true
         }
       ],
@@ -2371,6 +4375,54 @@
           "name": "sparse",
           "input": "3\n1 null 2 3\n",
           "expected_output": "1 null 2 3\n",
+          "hidden": true
+        },
+        {
+          "name": "full",
+          "input": "7\n1 2 3 4 5 6 7\n",
+          "expected_output": "1 2 3 4 5 6 7\n",
+          "hidden": true
+        },
+        {
+          "name": "left child only",
+          "input": "2\n1 2 null\n",
+          "expected_output": "1 2\n",
+          "hidden": true
+        },
+        {
+          "name": "right child only",
+          "input": "2\n1 null 2\n",
+          "expected_output": "1 null 2\n",
+          "hidden": true
+        },
+        {
+          "name": "negative values",
+          "input": "3\n-1 -2 -3\n",
+          "expected_output": "-1 -2 -3\n",
+          "hidden": true
+        },
+        {
+          "name": "internal nulls kept",
+          "input": "3\n1 null 2 null 3\n",
+          "expected_output": "1 null 2 null 3\n",
+          "hidden": true
+        },
+        {
+          "name": "many trailing nulls",
+          "input": "3\n1 2 3 null null null null\n",
+          "expected_output": "1 2 3\n",
+          "hidden": true
+        },
+        {
+          "name": "deep sparse",
+          "input": "4\n1 null 2 3 null null 4\n",
+          "expected_output": "1 null 2 3 null null 4\n",
+          "hidden": true
+        },
+        {
+          "name": "zero value",
+          "input": "2\n0 null 1\n",
+          "expected_output": "0 null 1\n",
           "hidden": true
         }
       ],

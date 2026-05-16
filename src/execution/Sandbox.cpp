@@ -19,7 +19,7 @@ QString Sandbox::normalizeOutput(const QString& output)
         trimmedLines.removeLast();
     }
 
-    return trimmedLines.join('\n').trimmed();
+    return trimmedLines.join('\n');
 }
 
 QString Sandbox::preview(const QString& value, int maxCharacters)

@@ -218,8 +218,8 @@ void testSeededProblemFormatting(const Problem& twoSum)
 void testSeededProblemHiddenCoverage(const QVector<Problem>& problems)
 {
     for (const Problem& problem : problems) {
-        require(problem.hiddenTests.size() >= 3,
-                "Expected at least three hidden tests for " + problem.title);
+        require(problem.hiddenTests.size() >= 12,
+                "Expected at least twelve hidden judge tests for " + problem.title);
         for (const TestCase& test : problem.hiddenTests) {
             require(test.hidden, "Hidden test flag was not set for " + problem.title + " / " + test.name);
             require(!test.name.trimmed().isEmpty(), "Hidden test name was empty for " + problem.title);
@@ -242,6 +242,17 @@ void testSeededProblemHiddenCoverage(const QVector<Problem>& problems)
     }
     require(catchesTokenOnlyTrue, "Valid Palindrome hidden tests should catch token-only reads that return false");
     require(catchesTokenOnlyFalse, "Valid Palindrome hidden tests should catch token-only reads that return true");
+
+    const Problem subsets = findProblem(problems, "subsets");
+    require(!subsets.id.isEmpty(), "Could not load subsets problem");
+    bool hasLeadingEmptySubsetCase = false;
+    for (const TestCase& test : subsets.hiddenTests) {
+        if (test.expectedOutput.startsWith('\n')) {
+            hasLeadingEmptySubsetCase = true;
+            break;
+        }
+    }
+    require(hasLeadingEmptySubsetCase, "Subsets hidden tests should require the empty subset output line");
 }
 
 void testStarterCodeSyntax(const QVector<Problem>& problems)
@@ -325,6 +336,7 @@ void testComplexityAndSandbox(const Problem& problem)
     require(missing.feedback.contains("missing", Qt::CaseInsensitive), "Missing Big O answer did not produce guidance");
 
     require(Sandbox::normalizeOutput(" 1 2 \r\n\n") == "1 2", "Output normalization failed");
+    require(Sandbox::normalizeOutput("\n1\n") == "\n1", "Output normalization should preserve meaningful leading blank lines");
     require(Sandbox::preview(QString(300, 'x'), 20).endsWith("\n..."), "Sandbox preview did not truncate");
 }
 
