@@ -86,9 +86,19 @@ TutorPanel::TutorPanel(QWidget* parent)
     layout->setContentsMargins(10, 10, 10, 10);
     layout->setSpacing(8);
 
+    auto* header = new QHBoxLayout();
+    header->setContentsMargins(0, 0, 0, 0);
+    header->setSpacing(8);
+
     auto* title = new QLabel("AI Tutor");
     title->setObjectName("PanelTitle");
-    layout->addWidget(title);
+    hintButton_ = new QPushButton("Hint 0", this);
+    hintButton_->setObjectName("HintAction");
+    hintButton_->setToolTip("Request the next progressive hint.");
+    header->addWidget(title);
+    header->addStretch(1);
+    header->addWidget(hintButton_);
+    layout->addLayout(header);
 
     transcript_ = new QTextBrowser(this);
     transcript_->setOpenExternalLinks(false);
@@ -112,14 +122,15 @@ TutorPanel::TutorPanel(QWidget* parent)
     layout->addWidget(transcript_, 1);
 
     auto* row = new QHBoxLayout();
+    row->setSpacing(8);
     input_ = new QLineEdit(this);
     input_->setPlaceholderText("Ask feedback...");
-    sendButton_ = new QPushButton("Send", this);
-    hintButton_ = new QPushButton("Hint 0", this);
-    hintButton_->setObjectName("HintAction");
-    sendButton_->setObjectName("CompactAction");
+    input_->setMinimumHeight(40);
+    sendButton_ = new QPushButton("Ask Feedback", this);
+    sendButton_->setObjectName("PrimaryAction");
+    sendButton_->setMinimumWidth(132);
+    sendButton_->setToolTip("Ask the tutor about your approach, code, or debugging question.");
     row->addWidget(input_, 1);
-    row->addWidget(hintButton_);
     row->addWidget(sendButton_);
     layout->addLayout(row);
 

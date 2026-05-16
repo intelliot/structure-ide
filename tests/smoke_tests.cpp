@@ -24,9 +24,11 @@
 #include <QDateTime>
 #include <QFontMetrics>
 #include <QKeyEvent>
+#include <QLineEdit>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QPushButton>
 #include <QSet>
 #include <QStandardPaths>
 #include <QString>
@@ -683,6 +685,18 @@ void testCodeEditorSyntaxHighlighting()
 void testTutorPanelMarkdownRendering()
 {
     TutorPanel panel;
+    bool hasAskFeedbackButton = false;
+    bool hasHintButton = false;
+    for (const QPushButton* button : panel.findChildren<QPushButton*>()) {
+        hasAskFeedbackButton = hasAskFeedbackButton || button->text() == "Ask Feedback";
+        hasHintButton = hasHintButton || button->text().startsWith("Hint ");
+    }
+    require(hasAskFeedbackButton, "Tutor composer should use an explicit Ask Feedback button");
+    require(hasHintButton, "Tutor hint button was not available");
+    auto* input = panel.findChild<QLineEdit*>();
+    require(input != nullptr, "Tutor input was not available for inspection");
+    require(input->minimumHeight() >= 40, "Tutor feedback input should be easy to click");
+
     panel.appendAssistant("**Bold Text**\n\n- First point\n- Second point\n\n```cpp\nint x = 1;\n```");
 
     auto* transcript = panel.findChild<QTextBrowser*>();
