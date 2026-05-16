@@ -294,8 +294,8 @@ void MainWindow::buildTopBar(QVBoxLayout* root)
     submitButton_->setObjectName("PrimaryAction");
     nextProblemButton_->setObjectName("SecondaryAction");
     nextProblemButton_->setEnabled(false);
-    runButton_->setToolTip("Compile and run sample tests. Shortcut: Cmd/Ctrl+Return.");
-    submitButton_->setToolTip("Run sample and hidden local tests, then save the attempt. Shortcut: Cmd/Ctrl+Shift+Return.");
+    runButton_->setToolTip("Compile and run sample tests. Shortcut: Cmd+Return.");
+    submitButton_->setToolTip("Run sample and hidden local tests, then save the attempt. Shortcut: Cmd+Shift+Return.");
     nextProblemButton_->setToolTip("Complete this problem to unlock the next recommended problem.");
     timerLabel_ = new QLabel("00:00", this);
     timerLabel_->setMinimumWidth(78);
@@ -341,7 +341,7 @@ void MainWindow::buildShortcutStatusBar()
         "}");
 
     shortcutStatusLabel_ = new QLabel(
-            "Shortcuts: Cmd/Ctrl+/ comment  |  Cmd/Ctrl+Return run  |  Cmd/Ctrl+Shift+Return submit  |  Cmd/Ctrl+Shift+N next  |  Tab indent  |  Shift+Tab outdent",
+            "Shortcuts: Cmd+/ comment  |  Cmd+Return run  |  Cmd+Shift+Return submit  |  Cmd+Shift+N next  |  Tab indent  |  Shift+Tab outdent",
             this);
     shortcutStatusLabel_->setObjectName("ShortcutReference");
     shortcutStatusLabel_->setTextInteractionFlags(Qt::NoTextInteraction);
@@ -443,7 +443,7 @@ void MainWindow::updateNextProblemButton(bool completedCurrentProblem)
     nextProblemButton_->setText("Next: " + compactProblemTitle(next.title));
     nextProblemButton_->setEnabled(currentSolved);
     nextProblemButton_->setToolTip(currentSolved
-            ? "Open the next recommended unsolved problem: " + next.title + ". Shortcut: Cmd/Ctrl+Shift+N."
+            ? "Open the next recommended unsolved problem: " + next.title + ". Shortcut: Cmd+Shift+N."
             : "Complete this problem to unlock the next recommended problem: " + next.title + ".");
 }
 
