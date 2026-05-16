@@ -694,6 +694,13 @@ void testTutorPanelMarkdownRendering()
     require(!html.contains("```cpp"), "Tutor transcript displayed raw markdown code-fence markers");
     require(html.contains("First point"), "Rendered tutor transcript omitted markdown list text");
 
+    panel.appendAssistant("Time is $O(n)$ and space is \\(O(1)\\).");
+    QApplication::processEvents();
+    require(transcript->toPlainText().contains("O(n)"), "Tutor transcript omitted normalized dollar-delimited Big O");
+    require(transcript->toPlainText().contains("O(1)"), "Tutor transcript omitted normalized slash-delimited Big O");
+    require(!transcript->toPlainText().contains("$O(n)$"), "Tutor transcript displayed raw dollar math delimiters");
+    require(!transcript->toPlainText().contains("\\(O(1)\\)"), "Tutor transcript displayed raw slash math delimiters");
+
     panel.beginAssistantStream();
     QApplication::processEvents();
     require(transcript->toPlainText().contains("thinking", Qt::CaseInsensitive), "Tutor stream did not show a loading state");

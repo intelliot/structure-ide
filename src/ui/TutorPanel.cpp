@@ -3,15 +3,49 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QRegularExpression>
 #include <QScrollBar>
 #include <QTextDocument>
 #include <QTextDocumentFragment>
 #include <QVBoxLayout>
 
 namespace {
+bool looksLikeInlineMath(const QString& text)
+{
+    const QString trimmed = text.trimmed();
+    if (trimmed.isEmpty() || trimmed.size() > 80) {
+        return false;
+    }
+
+    static const QRegularExpression mathExpression(QStringLiteral(R"((^O\s*\(|\\|[A-Za-z]\s*[\^_]|[<>=+\-*/]|\b(log|sqrt|max|min)\b))"));
+    return mathExpression.match(trimmed).hasMatch();
+}
+
+QString stripInlineMathDelimiters(const QString& text)
+{
+    QString normalized = text;
+
+    static const QRegularExpression slashDelimited(QStringLiteral(R"(\\\(([^\\\n]{1,80})\\\))"));
+    normalized.replace(slashDelimited, QStringLiteral("\\1"));
+
+    static const QRegularExpression dollarDelimited(QStringLiteral(R"(\$([^$\n]{1,80})\$)"));
+    QString output;
+    int cursor = 0;
+    auto matches = dollarDelimited.globalMatch(normalized);
+    while (matches.hasNext()) {
+        const QRegularExpressionMatch match = matches.next();
+        output += normalized.mid(cursor, match.capturedStart() - cursor);
+        const QString inner = match.captured(1);
+        output += looksLikeInlineMath(inner) ? inner : match.captured(0);
+        cursor = match.capturedEnd();
+    }
+    output += normalized.mid(cursor);
+    return output;
+}
+
 QString markdownHtml(const QString& text)
 {
-    const QString html = QTextDocumentFragment::fromMarkdown(text).toHtml();
+    const QString html = QTextDocumentFragment::fromMarkdown(stripInlineMathDelimiters(text)).toHtml();
     const int bodyStart = html.indexOf("<body");
     if (bodyStart < 0) {
         return html;
