@@ -112,6 +112,8 @@ add_executable(StructureSmokeTests
     src/storage/SolutionRepository.cpp
     src/storage/ReviewRepository.h
     src/storage/ReviewRepository.cpp
+    src/ui/ProblemPanel.h
+    src/ui/ProblemPanel.cpp
     src/ui/CodeEditor.h
     src/ui/CodeEditor.cpp
     src/ui/TestOutputPanel.h

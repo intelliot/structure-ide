@@ -382,6 +382,7 @@ void MainWindow::selectProblem(const Problem& problem)
     ++tutorRequestId_;
     tutorBusy_ = false;
     currentProblem_ = problem;
+    problemPanel_->setCurrentProblem(problem);
     loadStarterForLanguage(languageCombo_->currentText());
     hintLevel_ = 0;
     runCount_ = 0;

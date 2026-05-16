@@ -86,7 +86,9 @@ void ProblemPanel::setCurrentProblem(const Problem& problem)
     currentProblem_ = problem;
     const int index = problemSelector_->findData(problem.id);
     if (index >= 0) {
+        problemSelector_->blockSignals(true);
         problemSelector_->setCurrentIndex(index);
+        problemSelector_->blockSignals(false);
     }
     renderProblem();
 }

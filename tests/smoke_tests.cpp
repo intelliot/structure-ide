@@ -10,11 +10,13 @@
 #include "storage/ReviewRepository.h"
 #include "storage/SolutionRepository.h"
 #include "ui/CodeEditor.h"
+#include "ui/ProblemPanel.h"
 #include "ui/TestOutputPanel.h"
 #include "ui/TutorPanel.h"
 
 #include <QApplication>
 #include <QColor>
+#include <QComboBox>
 #include <QDate>
 #include <QDateTime>
 #include <QKeyEvent>
@@ -24,6 +26,7 @@
 #include <QStandardPaths>
 #include <QString>
 #include <QTemporaryDir>
+#include <QTextBrowser>
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextLayout>
@@ -343,6 +346,31 @@ void testStorage(Database& database, const Problem& problem)
     require(!reviews.dueCards().isEmpty(), "Due review card was not returned");
 }
 
+void testProblemPanelProgrammaticSelection(const QVector<Problem>& problems)
+{
+    require(problems.size() >= 2, "Need at least two problems for ProblemPanel selection test");
+
+    ProblemPanel panel;
+    panel.setProblems({problems.at(0), problems.at(1)});
+
+    int emittedSelections = 0;
+    QObject::connect(&panel, &ProblemPanel::problemSelected, [&emittedSelections](const Problem&) {
+        ++emittedSelections;
+    });
+
+    panel.setCurrentProblem(problems.at(1));
+    require(panel.currentProblem().id == problems.at(1).id, "ProblemPanel current problem did not update programmatically");
+
+    auto* selector = panel.findChild<QComboBox*>();
+    require(selector != nullptr, "ProblemPanel selector was not available for inspection");
+    require(selector->currentData().toString() == problems.at(1).id, "ProblemPanel selector did not move to programmatic problem");
+
+    auto* details = panel.findChild<QTextBrowser*>();
+    require(details != nullptr, "ProblemPanel details were not available for inspection");
+    require(details->toPlainText().contains(problems.at(1).title), "ProblemPanel details did not render programmatic problem");
+    require(emittedSelections == 0, "Programmatic ProblemPanel selection should not re-emit problemSelected");
+}
+
 void testCppRunner(const Problem& problem)
 {
     ExecutionConfig config;
@@ -647,6 +675,7 @@ int main(int argc, char* argv[])
         testPromptAndHintLoading(twoSum);
         testComplexityAndSandbox(twoSum);
         testStorage(database, twoSum);
+        testProblemPanelProgrammaticSelection(problems);
         testCppRunner(twoSum);
         testPythonRunner(twoSum);
         testCodeEditorSmartEditing();
