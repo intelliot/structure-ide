@@ -29,6 +29,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QSet>
 #include <QStandardPaths>
 #include <QString>
@@ -906,6 +907,50 @@ void testTutorPanelMarkdownRendering()
     require(!transcript->toHtml().contains("**streamed**"), "Tutor stream displayed raw markdown after final update");
 }
 
+void testTutorPanelStreamingScrollBehavior()
+{
+    if (QApplication::screens().isEmpty()) {
+        return;
+    }
+
+    TutorPanel panel;
+    panel.resize(360, 220);
+    panel.show();
+
+    auto* transcript = panel.findChild<QTextBrowser*>();
+    require(transcript != nullptr, "Tutor transcript was not available for scroll inspection");
+    QScrollBar* scrollBar = transcript->verticalScrollBar();
+
+    for (int i = 0; i < 40; ++i) {
+        panel.appendAssistant(QStringLiteral("Earlier feedback paragraph %1 with enough text to make the transcript scroll.").arg(i));
+    }
+    QApplication::processEvents();
+    require(scrollBar->maximum() > 0, "Tutor transcript did not become scrollable for scroll behavior test");
+    require(scrollBar->value() == scrollBar->maximum(), "Tutor transcript should auto-scroll while pinned to bottom");
+
+    panel.beginAssistantStream();
+    panel.updateAssistantStream("Streaming line one");
+    QApplication::processEvents();
+    require(scrollBar->value() == scrollBar->maximum(), "Tutor stream should follow new text when already at bottom");
+
+    const int readerPosition = qMax(0, scrollBar->maximum() / 3);
+    scrollBar->setValue(readerPosition);
+    QApplication::processEvents();
+    panel.updateAssistantStream("Streaming line one\n\nStreaming line two\n\nStreaming line three");
+    QApplication::processEvents();
+    require(scrollBar->value() == readerPosition, "Tutor stream should not pull the user back to bottom after scrolling up");
+
+    panel.finishAssistantStream("Final streamed response\n\nWith more text below the reader's viewport.");
+    QApplication::processEvents();
+    require(scrollBar->value() == readerPosition, "Tutor stream finish should preserve manual scroll position");
+
+    scrollBar->setValue(scrollBar->maximum());
+    QApplication::processEvents();
+    panel.appendAssistant("A later assistant message");
+    QApplication::processEvents();
+    require(scrollBar->value() == scrollBar->maximum(), "Tutor transcript should resume auto-scroll after user returns to bottom");
+}
+
 void testTestOutputPanelFailureDetails()
 {
     TestOutputPanel panel;
@@ -1000,6 +1045,7 @@ int main(int argc, char* argv[])
         testCodeEditorCompletionKeyBehavior();
         testCodeEditorSyntaxHighlighting();
         testTutorPanelMarkdownRendering();
+        testTutorPanelStreamingScrollBehavior();
         testTestOutputPanelFailureDetails();
     } catch (const std::exception& error) {
         std::cerr << "Smoke test failed: " << error.what() << '\n';

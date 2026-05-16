@@ -209,13 +209,23 @@ void TutorPanel::appendEntry(const QString& speaker, const QString& text, const 
 
 void TutorPanel::renderTranscript()
 {
+    QScrollBar* scrollBar = transcript_->verticalScrollBar();
+    const int previousValue = scrollBar->value();
+    const int previousMaximum = scrollBar->maximum();
+    const bool wasPinnedToBottom = previousValue >= previousMaximum - 2;
+
     QString html = "<html><body>";
     for (const TranscriptEntry& entry : transcriptEntries_) {
         html += messageHtml(entry.speaker, entry.text, entry.cssClass);
     }
     html += "</body></html>";
     transcript_->setHtml(html);
-    transcript_->verticalScrollBar()->setValue(transcript_->verticalScrollBar()->maximum());
+
+    if (wasPinnedToBottom) {
+        scrollBar->setValue(scrollBar->maximum());
+    } else {
+        scrollBar->setValue(qMin(previousValue, scrollBar->maximum()));
+    }
 }
 
 void TutorPanel::setHintLevel(int level)
