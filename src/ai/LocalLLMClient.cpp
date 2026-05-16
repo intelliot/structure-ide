@@ -15,7 +15,9 @@ namespace {
 struct StreamState {
     QByteArray buffer;
     QString content;
+    QString finishReason;
     bool timedOut = false;
+    bool truncated = false;
 };
 
 QUrl ollamaNativeUrl(const QString& endpointUrl, const QString& path)
@@ -100,7 +102,35 @@ QString openAIChunkFromJson(const QJsonObject& root)
     return chunk;
 }
 
-QString streamChunkFromLine(const QByteArray& rawLine, bool nativeOllama)
+bool isLengthFinishReason(const QString& reason)
+{
+    const QString normalized = reason.trimmed().toLower();
+    return normalized == "length" || normalized == "num_predict" || normalized == "max_tokens";
+}
+
+void captureFinishReason(const QJsonObject& root, bool nativeOllama, const std::shared_ptr<StreamState>& state)
+{
+    QString reason;
+    if (nativeOllama) {
+        reason = root.value("done_reason").toString();
+    } else {
+        const QJsonArray choices = root.value("choices").toArray();
+        if (!choices.isEmpty()) {
+            reason = choices.first().toObject().value("finish_reason").toString();
+        }
+    }
+
+    if (reason.isEmpty()) {
+        return;
+    }
+
+    state->finishReason = reason;
+    if (isLengthFinishReason(reason)) {
+        state->truncated = true;
+    }
+}
+
+QString streamChunkFromLine(const QByteArray& rawLine, bool nativeOllama, const std::shared_ptr<StreamState>& state)
 {
     QByteArray line = rawLine.trimmed();
     if (line.isEmpty()) {
@@ -119,6 +149,7 @@ QString streamChunkFromLine(const QByteArray& rawLine, bool nativeOllama)
 
     const QJsonDocument document = QJsonDocument::fromJson(line);
     const QJsonObject root = document.object();
+    captureFinishReason(root, nativeOllama, state);
     if (nativeOllama) {
         return root.value("message").toObject().value("content").toString();
     }
@@ -134,7 +165,7 @@ void processStreamBuffer(const std::shared_ptr<StreamState>& state,
     while ((newline = state->buffer.indexOf('\n')) >= 0) {
         const QByteArray line = state->buffer.left(newline);
         state->buffer.remove(0, newline + 1);
-        const QString chunk = streamChunkFromLine(line, nativeOllama);
+        const QString chunk = streamChunkFromLine(line, nativeOllama, state);
         if (!chunk.isEmpty()) {
             state->content += chunk;
             if (onPartial) {
@@ -144,7 +175,7 @@ void processStreamBuffer(const std::shared_ptr<StreamState>& state,
     }
 
     if (flushRemainder && !state->buffer.trimmed().isEmpty()) {
-        const QString chunk = streamChunkFromLine(state->buffer, nativeOllama);
+        const QString chunk = streamChunkFromLine(state->buffer, nativeOllama, state);
         state->buffer.clear();
         if (!chunk.isEmpty()) {
             state->content += chunk;
@@ -260,15 +291,19 @@ ChatResponse LocalLLMClient::sendChat(const QString& systemPrompt, const QVector
     const QJsonObject root = document.object();
     if (useNativeOllama) {
         response.content = root.value("message").toObject().value("content").toString().trimmed();
+        response.finishReason = root.value("done_reason").toString();
     } else {
         const QJsonArray choices = root.value("choices").toArray();
         if (choices.isEmpty()) {
             response.error = "Local LLM response did not include choices.";
             return response;
         }
-        response.content = choices.first().toObject().value("message").toObject().value("content").toString().trimmed();
+        const QJsonObject choice = choices.first().toObject();
+        response.content = choice.value("message").toObject().value("content").toString().trimmed();
+        response.finishReason = choice.value("finish_reason").toString();
     }
 
+    response.truncated = isLengthFinishReason(response.finishReason);
     response.ok = !response.content.isEmpty();
     if (!response.ok) {
         response.error = "Local LLM response was empty.";
@@ -327,6 +362,8 @@ void LocalLLMClient::sendChatStream(const QString& systemPrompt,
 
         ChatResponse response;
         response.content = state->content.trimmed();
+        response.finishReason = state->finishReason;
+        response.truncated = state->truncated;
         response.ok = !response.content.isEmpty();
 
         if (state->timedOut) {

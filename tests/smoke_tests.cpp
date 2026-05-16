@@ -619,7 +619,7 @@ int main(int argc, char* argv[])
         require(database.open(), "Could not open test database: " + database.lastError());
         require(database.setting("llm_model") == "gemma4:e2b", "Default local LLM model was not initialized");
         require(database.setting("llm_temperature") == "0.2", "Default local LLM temperature was not initialized");
-        require(database.setting("llm_max_tokens") == "256", "Default local LLM max tokens was not initialized");
+        require(database.setting("llm_max_tokens") == "512", "Default local LLM max tokens was not initialized");
         require(database.setting("llm_timeout_ms") == "10000", "Default local LLM timeout was not initialized");
         require(database.setting("llm_keep_alive") == "1h", "Default local LLM keep alive was not initialized");
         require(database.setting("llm_warmup_on_start") == "true", "Default local LLM warmup was not initialized");

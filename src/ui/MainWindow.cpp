@@ -725,7 +725,7 @@ LLMSettings MainWindow::llmSettings() const
     settings.endpointUrl = database_.setting("llm_endpoint", "http://127.0.0.1:11434/v1/chat/completions");
     settings.modelName = database_.setting("llm_model", "gemma4:e2b");
     settings.temperature = database_.setting("llm_temperature", "0.2").toDouble();
-    settings.maxTokens = database_.setting("llm_max_tokens", "256").toInt();
+    settings.maxTokens = database_.setting("llm_max_tokens", "512").toInt();
     settings.timeoutMs = database_.setting("llm_timeout_ms", "10000").toInt();
     settings.keepAlive = database_.setting("llm_keep_alive", "1h");
     settings.warmupOnStart = database_.setting("llm_warmup_on_start", "true") == "true";

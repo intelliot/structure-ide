@@ -214,7 +214,8 @@ bool Database::ensureSchema()
     const QString currentTemperature = setting("llm_temperature");
     setSetting("llm_temperature", currentTemperature.isEmpty() || currentTemperature == "1.0" || currentTemperature == "0.4" ? QStringLiteral("0.2") : currentTemperature);
     const QString currentMaxTokens = setting("llm_max_tokens");
-    setSetting("llm_max_tokens", currentMaxTokens.isEmpty() || currentMaxTokens.toInt() > 256 ? QStringLiteral("256") : currentMaxTokens);
+    const int maxTokens = currentMaxTokens.toInt();
+    setSetting("llm_max_tokens", currentMaxTokens.isEmpty() || maxTokens == 256 || maxTokens > 512 ? QStringLiteral("512") : currentMaxTokens);
     const QString currentTimeout = setting("llm_timeout_ms");
     setSetting("llm_timeout_ms", currentTimeout.isEmpty() || currentTimeout.toInt() > 10000 ? QStringLiteral("10000") : currentTimeout);
     setSetting("llm_keep_alive", setting("llm_keep_alive", "1h"));

@@ -7,6 +7,17 @@
 #include <QTextStream>
 #include <QtGlobal>
 
+namespace {
+QString responseTextWithNotes(const ChatResponse& response)
+{
+    QString text = response.content;
+    if (response.truncated) {
+        text += "\n\nLocal LLM note: response stopped early because it hit the max-token limit. I raised Structure's default budget; you can also increase Max tokens in Settings if this happens again.";
+    }
+    return text;
+}
+}
+
 TutorEngine::TutorEngine(QObject* parent)
     : QObject(parent)
 {
@@ -49,7 +60,7 @@ QString TutorEngine::chat(const Problem& problem,
 
     const ChatResponse response = client_.sendChat(PromptBuilder::systemPromptForMode(mode), messages);
     if (response.ok) {
-        return response.content;
+        return responseTextWithNotes(response);
     }
 
     return fallbackChat(problem, mode, hintLevel, userMessage) + "\n\nLocal LLM note: " + response.error;
@@ -72,7 +83,7 @@ void TutorEngine::chatStream(const Problem& problem,
                            messages,
                            onPartial,
                            [this, problem, mode, hintLevel, userMessage, onPartial, onFinished](const ChatResponse& response) {
-                               QString finalText = response.content;
+                               QString finalText = responseTextWithNotes(response);
                                if (!response.ok) {
                                    finalText = fallbackChat(problem, mode, hintLevel, userMessage)
                                        + "\n\nLocal LLM note: " + response.error;
@@ -99,7 +110,7 @@ QString TutorEngine::feedback(const Problem& problem,
 
     const ChatResponse response = client_.sendChat(PromptBuilder::systemPromptForMode(mode), messages);
     if (response.ok) {
-        return response.content;
+        return responseTextWithNotes(response);
     }
 
     return fallbackFeedback(problem, result);
@@ -122,7 +133,7 @@ void TutorEngine::feedbackStream(const Problem& problem,
                            messages,
                            onPartial,
                            [problem, result, onPartial, onFinished](const ChatResponse& response) {
-                               QString finalText = response.content;
+                               QString finalText = responseTextWithNotes(response);
                                if (!response.ok) {
                                    finalText = fallbackFeedback(problem, result)
                                        + "\n\nLocal LLM note: " + response.error;
