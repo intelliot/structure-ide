@@ -149,9 +149,32 @@ void MainWindow::buildUi()
 
     auto* centerSplitter = new QSplitter(Qt::Vertical, mainSplitter);
     centerSplitter->setHandleWidth(5);
-    codeEditor_ = new CodeEditor(centerSplitter);
+
+    auto* codePanel = new QWidget(centerSplitter);
+    codePanel->setObjectName("WorkspacePanel");
+    auto* codeLayout = new QVBoxLayout(codePanel);
+    codeLayout->setContentsMargins(0, 0, 0, 0);
+    codeLayout->setSpacing(0);
+
+    auto* codeHeader = new QWidget(codePanel);
+    codeHeader->setObjectName("PanelHeader");
+    auto* codeHeaderLayout = new QHBoxLayout(codeHeader);
+    codeHeaderLayout->setContentsMargins(12, 8, 12, 8);
+    codeHeaderLayout->setSpacing(8);
+    auto* codeTitle = new QLabel("Code", codeHeader);
+    codeTitle->setObjectName("PanelTitle");
+    auto* codeSubtitle = new QLabel("C++20 · stdin/stdout", codeHeader);
+    codeSubtitle->setObjectName("PanelSubtitle");
+    codeHeaderLayout->addWidget(codeTitle);
+    codeHeaderLayout->addStretch(1);
+    codeHeaderLayout->addWidget(codeSubtitle);
+    codeLayout->addWidget(codeHeader);
+
+    codeEditor_ = new CodeEditor(codePanel);
+    codeLayout->addWidget(codeEditor_, 1);
+
     outputPanel_ = new TestOutputPanel(centerSplitter);
-    centerSplitter->addWidget(codeEditor_);
+    centerSplitter->addWidget(codePanel);
     centerSplitter->addWidget(outputPanel_);
     centerSplitter->setStretchFactor(0, 3);
     centerSplitter->setStretchFactor(1, 1);

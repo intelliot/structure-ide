@@ -103,12 +103,12 @@ TutorPanel::TutorPanel(QWidget* parent)
     transcript_ = new QTextBrowser(this);
     transcript_->setOpenExternalLinks(false);
     transcript_->setFrameShape(QFrame::NoFrame);
-    transcript_->setStyleSheet("QTextBrowser { background: #0f141a; border: 1px solid #2a3039; border-radius: 8px; padding: 12px; }");
+    transcript_->setStyleSheet("QTextBrowser { background: #0f141a; border: 1px solid #25303b; border-radius: 6px; padding: 12px; }");
     transcript_->document()->setDefaultStyleSheet(R"CSS(
         body { color: #e8ecf1; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; }
-        .assistant, .user { border: 1px solid #29313b; border-radius: 7px; margin: 0 0 10px 0; padding: 10px; }
+        .assistant, .user { border: 1px solid #29313b; border-radius: 6px; margin: 0 0 10px 0; padding: 10px; }
         .assistant { background: #121a22; }
-        .assistant-streaming { border: 1px solid #49657d; border-radius: 7px; margin: 0 0 10px 0; padding: 10px; background: #121d28; }
+        .assistant-streaming { border: 1px solid #49657d; border-radius: 6px; margin: 0 0 10px 0; padding: 10px; background: #121d28; }
         .assistant-streaming .message-text { color: #aeb9c6; font-style: normal; text-decoration: none; }
         .user { background: #14251e; border-color: #24563b; }
         .speaker { color: #51e192; font-weight: 800; margin-bottom: 4px; }

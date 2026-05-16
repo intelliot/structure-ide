@@ -14,7 +14,7 @@ TestOutputPanel::TestOutputPanel(QWidget* parent)
     layout->setContentsMargins(10, 10, 10, 10);
     layout->setSpacing(8);
 
-    auto* title = new QLabel("Test Output");
+    auto* title = new QLabel("Testcases");
     title->setObjectName("PanelTitle");
     layout->addWidget(title);
 
@@ -26,17 +26,17 @@ TestOutputPanel::TestOutputPanel(QWidget* parent)
     output_->setReadOnly(true);
     output_->setFrameShape(QFrame::NoFrame);
     output_->setLineWrapMode(QPlainTextEdit::NoWrap);
-    output_->setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 1px solid #2a3039; border-radius: 8px; color: #e8ecf1; font-family: 'SF Mono', Menlo, monospace; padding: 10px; selection-background-color: #005f3b; }");
+    output_->setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 0; color: #e8ecf1; font-family: 'SF Mono', Menlo, monospace; padding: 10px; selection-background-color: #005f3b; }");
 
     tests_ = new QPlainTextEdit(this);
     tests_->setObjectName("sample-tests-text");
     tests_->setReadOnly(true);
     tests_->setFrameShape(QFrame::NoFrame);
     tests_->setLineWrapMode(QPlainTextEdit::NoWrap);
-    tests_->setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 1px solid #2a3039; border-radius: 8px; color: #e8ecf1; font-family: 'SF Mono', Menlo, monospace; padding: 10px; selection-background-color: #005f3b; }");
+    tests_->setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 0; color: #e8ecf1; font-family: 'SF Mono', Menlo, monospace; padding: 10px; selection-background-color: #005f3b; }");
 
     tabs_->addTab(output_, "Output");
-    tabs_->addTab(tests_, "Sample Tests");
+    tabs_->addTab(tests_, "Sample Testcases");
     layout->addWidget(tabs_, 1);
 }
 

@@ -281,7 +281,7 @@ CodeEditor::CodeEditor(QWidget* parent)
     setLineWrapMode(QPlainTextEdit::WidgetWidth);
     setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 1px solid #2a3039; border-radius: 8px; color: #e8ecf1; padding: 6px; selection-background-color: #005f3b; }");
+    setStyleSheet("QPlainTextEdit { background: #0a0f14; border: 0; color: #e8ecf1; padding: 8px; selection-background-color: #005f3b; }");
 
     completer_ = new QCompleter(this);
     completer_->setWidget(this);
