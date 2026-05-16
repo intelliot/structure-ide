@@ -802,6 +802,36 @@ int CodeEditor::unmatchedOpenersBeforeCursor(const QString& opener, const QStrin
     return depth;
 }
 
+bool CodeEditor::hasUnmatchedCloserAfterCursor(const QString& opener, const QString& closer) const
+{
+    if (opener.size() != 1 || closer.size() != 1) {
+        return false;
+    }
+
+    const QString text = document()->toPlainText();
+    const int cursorPosition = qMin(textCursor().position(), text.size());
+    const QChar openerChar = opener.at(0);
+    const QChar closerChar = closer.at(0);
+    const int currentIndent = firstNonWhitespaceColumn(textCursor().block().text());
+
+    int depth = 0;
+    for (int i = cursorPosition; i < text.size(); ++i) {
+        const QChar ch = text.at(i);
+        if (ch == openerChar) {
+            ++depth;
+        } else if (ch == closerChar) {
+            if (depth == 0) {
+                const QTextBlock block = document()->findBlock(i);
+                const int closerIndent = block.isValid() ? firstNonWhitespaceColumn(block.text()) : currentIndent;
+                return closerIndent >= currentIndent;
+            }
+            --depth;
+        }
+    }
+
+    return false;
+}
+
 int CodeEditor::consecutiveClosersFromCursor(const QString& closer) const
 {
     if (closer.size() != 1) {
@@ -944,6 +974,12 @@ bool CodeEditor::handleSmartOpener(const QString& text)
                 return false;
             }
         }
+    }
+
+    if (text == "{" && hasUnmatchedCloserAfterCursor(text, closer)) {
+        cursor.insertText(text);
+        setTextCursor(cursor);
+        return true;
     }
 
     cursor.insertText(text + closer);

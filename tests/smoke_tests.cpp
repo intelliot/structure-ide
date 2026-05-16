@@ -571,6 +571,33 @@ void testCodeEditorSmartEditing()
     require(editor.textCursor().position() == 2, "Closing paren did not skip over existing closer");
 
     QTextCursor cursor = editor.textCursor();
+    editor.setPlainText("");
+    sendKey(editor, Qt::Key_BraceLeft, "{");
+    require(editor.toPlainText() == "{}", "Fresh opening brace should insert matching closer");
+    require(editor.textCursor().position() == 1, "Fresh opening brace should leave cursor inside pair");
+
+    editor.setPlainText("int main()\n}\n");
+    cursor = editor.textCursor();
+    cursor.setPosition(QStringLiteral("int main()").size());
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_BraceLeft, "{");
+    require(editor.toPlainText() == "int main(){\n}\n",
+            "Opening brace should not auto-insert a duplicate closer when a matching brace already exists later");
+    require(editor.textCursor().position() == QStringLiteral("int main(){").size(),
+            "Opening brace before an existing closer should leave cursor after the typed brace");
+
+    editor.setPlainText("int main() {\n    vector<int> xs = \n}\n");
+    cursor = editor.textCursor();
+    cursor.setPosition(editor.toPlainText().indexOf('\n'));
+    cursor.movePosition(QTextCursor::NextBlock);
+    cursor.movePosition(QTextCursor::EndOfBlock);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_BraceLeft, "{");
+    require(editor.toPlainText() == "int main() {\n    vector<int> xs = {}\n}\n",
+            "Opening brace should still auto-pair when the later brace closes an outer block");
+    require(editor.textCursor().position() == editor.toPlainText().indexOf("{}") + 1,
+            "Auto-paired inner brace should leave cursor inside the inserted pair");
+
     editor.setPlainText("outer(inner()");
     cursor = editor.textCursor();
     cursor.setPosition(editor.toPlainText().size() - 1);
