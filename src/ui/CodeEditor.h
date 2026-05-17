@@ -52,12 +52,21 @@ private:
     bool hasUnmatchedCloserAfterCursor(const QString& opener, const QString& closer) const;
     int consecutiveClosersFromCursor(const QString& closer) const;
     bool handleCompletionPopupKey(QKeyEvent* event);
+    bool handleLineActionShortcut(QKeyEvent* event);
     bool handleSmartNewline();
     bool handleSmartOpener(const QString& text);
     void indentSelectedLines(bool indent);
+    void moveSelectedLines(bool down);
+    void copySelectedLines(bool down);
+    void deleteSelectedLines();
+    void selectCurrentLine();
     void toggleLineComment();
     QString currentLineIndent() const;
     QPair<int, int> selectedBlockNumbers() const;
+    QString textBetween(int start, int end) const;
+    int blockEndPosition(int blockNumber) const;
+    void selectBlockRange(int firstBlockNumber, int lastBlockNumber);
+    void restoreCursorToBlockColumn(int blockNumber, int column);
     QString textUnderCursor() const;
     void refreshCompleter();
 

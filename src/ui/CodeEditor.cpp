@@ -501,6 +501,10 @@ void CodeEditor::keyPressEvent(QKeyEvent* event)
         return;
     }
 
+    if (handleLineActionShortcut(event)) {
+        return;
+    }
+
     if (hasPrimaryModifier(event) && event->key() == Qt::Key_Slash) {
         toggleLineComment();
         return;
@@ -870,6 +874,18 @@ bool CodeEditor::handleCompletionPopupKey(QKeyEvent* event)
         return false;
     }
 
+    if (event->modifiers().testFlag(Qt::AltModifier)
+        && (event->key() == Qt::Key_Up || event->key() == Qt::Key_Down)) {
+        completer_->popup()->hide();
+        setFocus(Qt::OtherFocusReason);
+        if (event->modifiers().testFlag(Qt::ShiftModifier)) {
+            copySelectedLines(event->key() == Qt::Key_Down);
+        } else {
+            moveSelectedLines(event->key() == Qt::Key_Down);
+        }
+        return true;
+    }
+
     switch (event->key()) {
     case Qt::Key_Escape:
         completer_->popup()->hide();
@@ -906,6 +922,37 @@ bool CodeEditor::handleCompletionPopupKey(QKeyEvent* event)
     default:
         return false;
     }
+}
+
+bool CodeEditor::handleLineActionShortcut(QKeyEvent* event)
+{
+    const bool alt = event->modifiers().testFlag(Qt::AltModifier);
+    const bool shift = event->modifiers().testFlag(Qt::ShiftModifier);
+    const bool primary = hasPrimaryModifier(event);
+
+    if (alt && !primary && (event->key() == Qt::Key_Up || event->key() == Qt::Key_Down)) {
+        completer_->popup()->hide();
+        if (shift) {
+            copySelectedLines(event->key() == Qt::Key_Down);
+        } else {
+            moveSelectedLines(event->key() == Qt::Key_Down);
+        }
+        return true;
+    }
+
+    if (primary && !alt && event->key() == Qt::Key_L) {
+        completer_->popup()->hide();
+        selectCurrentLine();
+        return true;
+    }
+
+    if (primary && shift && !alt && event->key() == Qt::Key_K) {
+        completer_->popup()->hide();
+        deleteSelectedLines();
+        return true;
+    }
+
+    return false;
 }
 
 bool CodeEditor::handleSmartNewline()
@@ -1066,6 +1113,112 @@ void CodeEditor::indentSelectedLines(bool indent)
     }
 }
 
+void CodeEditor::moveSelectedLines(bool down)
+{
+    const QPair<int, int> blocks = selectedBlockNumbers();
+    if ((!down && blocks.first <= 0) || (down && blocks.second >= blockCount() - 1)) {
+        return;
+    }
+
+    const QTextCursor original = textCursor();
+    const bool hadSelection = original.hasSelection();
+    const int originalBlockNumber = original.block().blockNumber();
+    const int originalColumn = original.positionInBlock();
+    const int selectedBlockCount = blocks.second - blocks.first + 1;
+    QStringList lines = toPlainText().split('\n', Qt::KeepEmptyParts);
+    if (blocks.first < 0 || blocks.second >= lines.size()) {
+        return;
+    }
+
+    const QStringList selectedLines = lines.mid(blocks.first, selectedBlockCount);
+    for (int i = 0; i < selectedBlockCount; ++i) {
+        lines.removeAt(blocks.first);
+    }
+
+    const int insertIndex = down ? blocks.first + 1 : blocks.first - 1;
+    for (int i = 0; i < selectedLines.size(); ++i) {
+        lines.insert(insertIndex + i, selectedLines.at(i));
+    }
+
+    QTextCursor edit(document());
+    edit.beginEditBlock();
+    edit.select(QTextCursor::Document);
+    edit.insertText(lines.join('\n'));
+    edit.endEditBlock();
+
+    const int targetFirstBlock = down ? blocks.first + 1 : blocks.first - 1;
+    if (hadSelection) {
+        selectBlockRange(targetFirstBlock, targetFirstBlock + selectedBlockCount - 1);
+    } else {
+        restoreCursorToBlockColumn(down ? originalBlockNumber + 1 : originalBlockNumber - 1, originalColumn);
+    }
+}
+
+void CodeEditor::copySelectedLines(bool down)
+{
+    const QPair<int, int> blocks = selectedBlockNumbers();
+    const QTextCursor original = textCursor();
+    const bool hadSelection = original.hasSelection();
+    const int originalBlockNumber = original.block().blockNumber();
+    const int originalColumn = original.positionInBlock();
+    const int copiedBlockCount = blocks.second - blocks.first + 1;
+    QStringList lines = toPlainText().split('\n', Qt::KeepEmptyParts);
+    if (blocks.first < 0 || blocks.second >= lines.size()) {
+        return;
+    }
+
+    const QStringList copiedLines = lines.mid(blocks.first, copiedBlockCount);
+    const int insertIndex = down ? blocks.second + 1 : blocks.first;
+    for (int i = 0; i < copiedLines.size(); ++i) {
+        lines.insert(insertIndex + i, copiedLines.at(i));
+    }
+
+    QTextCursor edit(document());
+    edit.beginEditBlock();
+    edit.select(QTextCursor::Document);
+    edit.insertText(lines.join('\n'));
+    edit.endEditBlock();
+
+    if (hadSelection) {
+        const int copiedFirstBlock = down ? blocks.first + copiedBlockCount : blocks.first;
+        selectBlockRange(copiedFirstBlock, copiedFirstBlock + copiedBlockCount - 1);
+    } else {
+        restoreCursorToBlockColumn(down ? originalBlockNumber + copiedBlockCount : originalBlockNumber, originalColumn);
+    }
+}
+
+void CodeEditor::deleteSelectedLines()
+{
+    const QPair<int, int> blocks = selectedBlockNumbers();
+    const int removedBlockCount = blocks.second - blocks.first + 1;
+    QStringList lines = toPlainText().split('\n', Qt::KeepEmptyParts);
+    if (blocks.first < 0 || blocks.second >= lines.size()) {
+        return;
+    }
+
+    for (int i = 0; i < removedBlockCount; ++i) {
+        lines.removeAt(blocks.first);
+    }
+
+    QTextCursor edit(document());
+    edit.beginEditBlock();
+    edit.select(QTextCursor::Document);
+    edit.insertText(lines.join('\n'));
+    edit.endEditBlock();
+
+    if (lines.isEmpty() || document()->isEmpty()) {
+        restoreCursorToBlockColumn(0, 0);
+    } else {
+        restoreCursorToBlockColumn(qMin(blocks.first, blockCount() - 1), 0);
+    }
+}
+
+void CodeEditor::selectCurrentLine()
+{
+    const int blockNumber = textCursor().block().blockNumber();
+    selectBlockRange(blockNumber, blockNumber);
+}
+
 void CodeEditor::toggleLineComment()
 {
     const QString prefix = language_ == "Python" ? QStringLiteral("#") : QStringLiteral("//");
@@ -1184,6 +1337,53 @@ QPair<int, int> CodeEditor::selectedBlockNumbers() const
     const QTextBlock firstBlock = document()->findBlock(start);
     const QTextBlock lastBlock = document()->findBlock(end);
     return {firstBlock.blockNumber(), lastBlock.blockNumber()};
+}
+
+QString CodeEditor::textBetween(int start, int end) const
+{
+    QTextCursor cursor(document());
+    cursor.setPosition(qBound(0, start, document()->characterCount() - 1));
+    cursor.setPosition(qBound(0, end, document()->characterCount() - 1), QTextCursor::KeepAnchor);
+    QString text = cursor.selectedText();
+    text.replace(QChar::ParagraphSeparator, '\n');
+    return text;
+}
+
+int CodeEditor::blockEndPosition(int blockNumber) const
+{
+    const QTextBlock block = document()->findBlockByNumber(blockNumber);
+    if (!block.isValid()) {
+        return document()->characterCount() - 1;
+    }
+
+    return qMin(block.position() + block.length(), document()->characterCount() - 1);
+}
+
+void CodeEditor::selectBlockRange(int firstBlockNumber, int lastBlockNumber)
+{
+    const QTextBlock firstBlock = document()->findBlockByNumber(qBound(0, firstBlockNumber, blockCount() - 1));
+    const QTextBlock lastBlock = document()->findBlockByNumber(qBound(0, lastBlockNumber, blockCount() - 1));
+    if (!firstBlock.isValid() || !lastBlock.isValid()) {
+        return;
+    }
+
+    QTextCursor selection(firstBlock);
+    selection.setPosition(firstBlock.position());
+    selection.setPosition(qMax(firstBlock.position(), blockEndPosition(lastBlock.blockNumber())),
+                          QTextCursor::KeepAnchor);
+    setTextCursor(selection);
+}
+
+void CodeEditor::restoreCursorToBlockColumn(int blockNumber, int column)
+{
+    const QTextBlock block = document()->findBlockByNumber(qBound(0, blockNumber, blockCount() - 1));
+    if (!block.isValid()) {
+        return;
+    }
+
+    QTextCursor cursor(block);
+    cursor.setPosition(block.position() + qBound(0, column, block.text().length()));
+    setTextCursor(cursor);
 }
 
 void CodeEditor::insertCompletion(const QString& completion)

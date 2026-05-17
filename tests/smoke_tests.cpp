@@ -801,6 +801,75 @@ void testCodeEditorLineShortcuts()
     require(editor.toPlainText() == "    partial\n    full\n", "Shift-Tab should remove one full indentation level");
 }
 
+void testCodeEditorMoveAndCopyLineShortcuts()
+{
+    CodeEditor editor;
+    editor.setLanguage("C++");
+
+    editor.setPlainText("alpha\nbeta\ngamma");
+    QTextCursor cursor = editor.textCursor();
+    cursor.setPosition(editor.toPlainText().indexOf("beta") + 2);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Down, "", Qt::AltModifier);
+    require(editor.toPlainText() == "alpha\ngamma\nbeta", "Option-Down should move the current line down");
+    require(editor.textCursor().blockNumber() == 2, "Option-Down should keep the cursor on the moved line");
+    sendKey(editor, Qt::Key_Up, "", Qt::AltModifier);
+    require(editor.toPlainText() == "alpha\nbeta\ngamma", "Option-Up should move the current line up");
+    require(editor.textCursor().blockNumber() == 1, "Option-Up should keep the cursor on the moved line");
+
+    editor.setPlainText("one\ntwo\nthree\nfour");
+    cursor = editor.textCursor();
+    const int twoStart = editor.toPlainText().indexOf("two");
+    const int threeEnd = editor.toPlainText().indexOf("three") + QString("three").size();
+    cursor.setPosition(twoStart);
+    cursor.setPosition(threeEnd, QTextCursor::KeepAnchor);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Up, "", Qt::AltModifier);
+    require(editor.toPlainText() == "two\nthree\none\nfour", "Option-Up should move selected lines up together");
+    require(editor.textCursor().selectedText().contains("two"), "Moved multi-line selection should stay selected");
+    sendKey(editor, Qt::Key_Down, "", Qt::AltModifier);
+    require(editor.toPlainText() == "one\ntwo\nthree\nfour", "Option-Down should move selected lines down together");
+
+    editor.setPlainText("alpha\nbeta\ngamma");
+    cursor = editor.textCursor();
+    cursor.setPosition(editor.toPlainText().indexOf("beta") + 1);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Down, "", Qt::AltModifier | Qt::ShiftModifier);
+    require(editor.toPlainText() == "alpha\nbeta\nbeta\ngamma", "Shift-Option-Down should copy the current line down");
+    require(editor.textCursor().blockNumber() == 2, "Shift-Option-Down should move the cursor to the copied line");
+
+    editor.setPlainText("one\ntwo\nthree\nfour");
+    cursor = editor.textCursor();
+    cursor.setPosition(editor.toPlainText().indexOf("two"));
+    cursor.setPosition(editor.toPlainText().indexOf("three") + QString("three").size(), QTextCursor::KeepAnchor);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Up, "", Qt::AltModifier | Qt::ShiftModifier);
+    require(editor.toPlainText() == "one\ntwo\nthree\ntwo\nthree\nfour", "Shift-Option-Up should copy selected lines above the selection");
+    require(editor.textCursor().selectedText().contains("two"), "Copied multi-line selection should stay selected");
+
+    editor.setPlainText("alpha\nbeta\ngamma");
+    cursor = editor.textCursor();
+    cursor.setPosition(editor.toPlainText().indexOf("beta") + 1);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_K, "k", Qt::MetaModifier | Qt::ShiftModifier);
+    require(editor.toPlainText() == "alpha\ngamma", "Cmd-Shift-K should delete the current line");
+
+    editor.setPlainText("one\ntwo\nthree\nfour");
+    cursor = editor.textCursor();
+    cursor.setPosition(editor.toPlainText().indexOf("two"));
+    cursor.setPosition(editor.toPlainText().indexOf("three") + QString("three").size(), QTextCursor::KeepAnchor);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_K, "k", Qt::MetaModifier | Qt::ShiftModifier);
+    require(editor.toPlainText() == "one\nfour", "Cmd-Shift-K should delete selected lines");
+
+    editor.setPlainText("alpha\nbeta\ngamma");
+    cursor = editor.textCursor();
+    cursor.setPosition(editor.toPlainText().indexOf("beta") + 1);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_L, "l", Qt::MetaModifier);
+    require(editor.textCursor().selectedText().contains("beta"), "Cmd-L should select the current line");
+}
+
 void testCodeEditorCompletionKeyBehavior()
 {
     if (QApplication::screens().isEmpty()) {
@@ -1074,6 +1143,7 @@ int main(int argc, char* argv[])
         testPythonRunner(twoSum);
         testCodeEditorSmartEditing();
         testCodeEditorLineShortcuts();
+        testCodeEditorMoveAndCopyLineShortcuts();
         testCodeEditorCompletionKeyBehavior();
         testCodeEditorSyntaxHighlighting();
         testTutorPanelMarkdownRendering();
