@@ -10,7 +10,7 @@
 #include <QVBoxLayout>
 
 namespace {
-bool looksLikeInlineMath(const QString& text)
+bool shouldStripInlineDelimiters(const QString& text)
 {
     const QString trimmed = text.trimmed();
     if (trimmed.isEmpty() || trimmed.size() > 80) {
@@ -18,7 +18,13 @@ bool looksLikeInlineMath(const QString& text)
     }
 
     static const QRegularExpression mathExpression(QStringLiteral(R"((^O\s*\(|\\|[A-Za-z]\s*[\^_]|[<>=+\-*/]|\b(log|sqrt|max|min)\b))"));
-    return mathExpression.match(trimmed).hasMatch();
+    if (mathExpression.match(trimmed).hasMatch()) {
+        return true;
+    }
+
+    static const QRegularExpression codeExpression(QStringLiteral(
+        R"((^[A-Za-z_][A-Za-z0-9_:.\[\]<>]*(\([^)]*\))?$|^\([A-Za-z0-9_:\s,.\[\]<>+\-*/=]+\)$|^[A-Za-z_][A-Za-z0-9_]*(\s*,\s*[A-Za-z_][A-Za-z0-9_]*)+$))"));
+    return codeExpression.match(trimmed).hasMatch();
 }
 
 QString stripInlineMathDelimiters(const QString& text)
@@ -36,7 +42,7 @@ QString stripInlineMathDelimiters(const QString& text)
         const QRegularExpressionMatch match = matches.next();
         output += normalized.mid(cursor, match.capturedStart() - cursor);
         const QString inner = match.captured(1);
-        output += looksLikeInlineMath(inner) ? inner : match.captured(0);
+        output += shouldStripInlineDelimiters(inner) ? inner : match.captured(0);
         cursor = match.capturedEnd();
     }
     output += normalized.mid(cursor);

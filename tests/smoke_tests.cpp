@@ -305,6 +305,8 @@ void testPromptAndHintLoading(const Problem& problem)
             "Problem context omitted visible sample tests");
     require(problemContext.contains("C++ craft note"),
             "Problem context omitted C++ craft guidance");
+    require(problemContext.contains("Do not use LaTeX"),
+            "Problem context did not discourage LaTeX delimiters");
     const QString feedbackContext = PromptBuilder::feedbackContext(problem,
                                                                    "int main() {}",
                                                                    "C++",
@@ -323,6 +325,7 @@ void testPromptAndHintLoading(const Problem& problem)
     require(feedbackContext.contains("Do not use generic Big O checklist"), "Feedback context did not ban generic complexity checklist feedback");
     require(feedbackContext.contains("STL API choice"), "Feedback context omitted STL/API guidance");
     require(feedbackContext.contains("TypeScript mental model"), "Feedback context omitted TypeScript comparison guidance");
+    require(feedbackContext.contains("Do not use LaTeX"), "Feedback context did not discourage LaTeX delimiters");
     require(HintLadder::hintFor(problem, "Interview", 6).contains("high dependency"),
             "Interview full-solution hint did not warn about dependency");
 }
@@ -891,6 +894,17 @@ void testTutorPanelMarkdownRendering()
     require(transcript->toPlainText().contains("O(1)"), "Tutor transcript omitted normalized slash-delimited Big O");
     require(!transcript->toPlainText().contains("$O(n)$"), "Tutor transcript displayed raw dollar math delimiters");
     require(!transcript->toPlainText().contains("\\(O(1)\\)"), "Tutor transcript displayed raw slash math delimiters");
+
+    panel.appendAssistant("Tuple $(a, b, c)$, variable $n$, index $nums[i]$, but cash $5$ stays literal.");
+    QApplication::processEvents();
+    const QString normalizedMathText = transcript->toPlainText();
+    require(normalizedMathText.contains("(a, b, c)"), "Tutor transcript omitted normalized tuple-like inline notation");
+    require(normalizedMathText.contains(" n,"), "Tutor transcript omitted normalized variable inline notation");
+    require(normalizedMathText.contains("nums[i]"), "Tutor transcript omitted normalized indexed variable notation");
+    require(!normalizedMathText.contains("$(a, b, c)$"), "Tutor transcript displayed raw dollar delimiters around tuple-like notation");
+    require(!normalizedMathText.contains("$n$"), "Tutor transcript displayed raw dollar delimiters around variable notation");
+    require(!normalizedMathText.contains("$nums[i]$"), "Tutor transcript displayed raw dollar delimiters around indexed notation");
+    require(normalizedMathText.contains("$5$"), "Tutor transcript should not strip dollar delimiters around plain numbers");
 
     panel.beginAssistantStream();
     QApplication::processEvents();

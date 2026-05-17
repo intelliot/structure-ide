@@ -63,7 +63,8 @@ QString PromptBuilder::problemContext(const Problem& problem, const QString& mod
     stream << "- Do not provide a full solution unless explicitly unlocked or after a serious attempt.\n";
     stream << "- Prefer questions and targeted hints, but include concrete C++ syntax when it removes friction.\n";
     stream << "- Include one C++ craft note when useful: STL API, type choice, reference/const, iterator validity, comparator syntax, or idiomatic container choice.\n";
-    stream << "- When helpful, compare the C++ idea to the user's TypeScript mental model.";
+    stream << "- When helpful, compare the C++ idea to the user's TypeScript mental model.\n";
+    stream << "- Do not use LaTeX/math delimiters like $...$ or slash-parentheses; use plain text O(n) and Markdown backticks for code tokens.";
     return context;
 }
 
@@ -116,6 +117,7 @@ QString PromptBuilder::feedbackContext(const Problem& problem,
     stream << "- Always consider whether there is a useful C++ craft note: STL API choice, type width, const reference, copying, iterator invalidation, comparator syntax, structured bindings, or idiomatic container use.\n";
     stream << "- If the user used C++ non-idiomatically, give the exact idiomatic syntax and why it matters.\n";
     stream << "- If a TypeScript mental model could mislead them, name the translation briefly.\n";
+    stream << "- Do not use LaTeX/math delimiters like $...$ or slash-parentheses; use plain text O(n) and Markdown backticks for code tokens.\n";
     stream << "- Keep each bullet short. Skip categories with nothing useful to say.\n";
     stream << "- Give at most 5 bullets on correctness, failed cases, Big O, C++ syntax/types/idioms, and next practice focus. Avoid rewriting the full solution unless it is already solved.";
     return context;
