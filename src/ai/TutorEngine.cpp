@@ -1,5 +1,6 @@
 #include "ai/TutorEngine.h"
 
+#include "ai/ComplexityAnalyzer.h"
 #include "ai/HintLadder.h"
 #include "ai/PromptBuilder.h"
 #include "execution/Sandbox.h"
@@ -15,6 +16,21 @@ QString responseTextWithNotes(const ChatResponse& response)
         text += "\n\nLocal LLM note: response stopped early because it hit the max-token limit. I raised Structure's default budget; you can also increase Max tokens in Settings if this happens again.";
     }
     return text;
+}
+
+QString complexityVerdict(const Problem& problem,
+                          const QString& userTimeComplexity,
+                          const QString& userSpaceComplexity)
+{
+    const QString submittedTime = userTimeComplexity.trimmed().isEmpty() ? QStringLiteral("<missing>") : userTimeComplexity.trimmed();
+    const QString submittedSpace = userSpaceComplexity.trimmed().isEmpty() ? QStringLiteral("<missing>") : userSpaceComplexity.trimmed();
+    const ComplexityReport report = ComplexityAnalyzer::analyze(problem, userTimeComplexity, userSpaceComplexity);
+    const QString timeVerdict = report.isTimeCorrect ? QStringLiteral("correct") : QStringLiteral("not correct");
+    const QString spaceVerdict = report.isSpaceCorrect ? QStringLiteral("correct") : QStringLiteral("not correct");
+    return QStringLiteral("Complexity: You submitted time ") + submittedTime + " and space " + submittedSpace
+        + ". Time: " + timeVerdict + ". Space: " + spaceVerdict
+        + ". Expected: " + problem.expectedTimeComplexity + " time, "
+        + problem.expectedSpaceComplexity + " space.";
 }
 }
 
@@ -167,17 +183,16 @@ QString TutorEngine::fallbackFeedback(const Problem& problem,
                                       const QString& userSpaceComplexity)
 {
     if (!result.compiled) {
-        return "Compiler focus: read the first compiler error first, then fix that one before chasing follow-on errors.\n\n" + Sandbox::preview(result.compilerStderr);
+        return QStringLiteral("Compiler focus: read the first compiler error first, then fix that one before chasing follow-on errors.\n")
+            + complexityVerdict(problem, userTimeComplexity, userSpaceComplexity)
+            + "\n\n" + Sandbox::preview(result.compilerStderr);
     }
     if (!result.passed) {
-        return "Debug focus: at least one test failed. Start with the smallest failing case, dry-run the invariant, and identify whether this is an edge case, bounds, data structure, or update-order bug.";
+        return QStringLiteral("Debug focus: at least one test failed. Start with the smallest failing case, dry-run the invariant, and identify whether this is an edge case, bounds, data structure, or update-order bug.\n")
+            + complexityVerdict(problem, userTimeComplexity, userSpaceComplexity);
     }
-    const QString submittedTime = userTimeComplexity.trimmed().isEmpty() ? QStringLiteral("<missing>") : userTimeComplexity.trimmed();
-    const QString submittedSpace = userSpaceComplexity.trimmed().isEmpty() ? QStringLiteral("<missing>") : userSpaceComplexity.trimmed();
-    return "Correctness: All logic is correct.\n"
-        "Big O: Submitted " + submittedTime + " time and " + submittedSpace
-        + " space; target is " + problem.expectedTimeComplexity + " time and "
-        + problem.expectedSpaceComplexity + " space, so justify the concrete dominating operations in your code.";
+    return QStringLiteral("Correctness: All logic is correct.\n")
+        + complexityVerdict(problem, userTimeComplexity, userSpaceComplexity);
 }
 
 QString TutorEngine::fallbackChat(const Problem& problem, const QString& mode, int hintLevel, const QString& userMessage) const

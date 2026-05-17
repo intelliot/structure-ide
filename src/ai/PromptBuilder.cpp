@@ -104,6 +104,9 @@ QString PromptBuilder::feedbackContext(const Problem& problem,
     stream << "Expected complexity: " << problem.expectedTimeComplexity << " time, "
            << problem.expectedSpaceComplexity << " space.\n";
     stream << "Submitted complexity: " << submittedTime << " time, " << submittedSpace << " space.\n";
+    stream << "Complexity verdict format: Always include one short bullet that echoes both submitted values and clearly says whether each is correct.\n";
+    stream << "Use this exact shape, replacing the verdict words: Complexity: You submitted time <submitted time> and space <submitted space>. Time: correct or not correct. Space: correct or not correct. Expected: "
+           << problem.expectedTimeComplexity << " time, " << problem.expectedSpaceComplexity << " space.\n";
     stream << "Run summary:\n" << runSummary << "\n\n";
     stream << "User code:\n```" << language.toLower() << "\n" << code << "\n```\n";
     stream << "Feedback rules:\n";
@@ -115,6 +118,8 @@ QString PromptBuilder::feedbackContext(const Problem& problem,
     stream << "- Do not speculate about input stream endings, interrupted flow, or hidden constraints unless stderr or expected/actual output proves it.\n";
     stream << "- If all tests passed, do not invent a correctness bug.\n";
     stream << "- Infer the submitted code's actual asymptotic time and space from its loops, sorts, recursion, and containers.\n";
+    stream << "- Always echo the submitted time and submitted space back to the user before judging them.\n";
+    stream << "- Always state plainly whether submitted time is correct and whether submitted space is correct.\n";
     stream << "- When the submitted Big O is missing or wrong, say what the code actually does and name the concrete operation that changes the bound.\n";
     stream << "- Do not use generic Big O checklist language.\n";
     stream << "- Always consider whether there is a useful C++ craft note: STL API choice, type width, const reference, copying, iterator invalidation, comparator syntax, structured bindings, or idiomatic container use.\n";

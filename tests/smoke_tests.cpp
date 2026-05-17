@@ -335,6 +335,13 @@ void testPromptAndHintLoading(const Problem& problem)
     require(feedbackContext.contains("All logic is correct"), "Feedback context did not force concise passing correctness feedback");
     require(feedbackContext.contains("Do not restate"), "Feedback context did not discourage repetitive algorithm restatement");
     require(feedbackContext.contains("Submitted complexity"), "Feedback context omitted submitted complexity");
+    require(feedbackContext.contains("Complexity verdict format"), "Feedback context omitted required complexity verdict format");
+    require(feedbackContext.contains("Time: correct or not correct. Space: correct or not correct"),
+            "Feedback context did not require clear time/space correctness wording");
+    require(feedbackContext.contains("Always echo the submitted time and submitted space"),
+            "Feedback context did not require echoing submitted complexity");
+    require(feedbackContext.contains("Always state plainly whether submitted time is correct"),
+            "Feedback context did not require plain time/space verdicts");
     require(feedbackContext.contains("actual asymptotic"), "Feedback context did not request code-aware complexity feedback");
     require(feedbackContext.contains("Do not use generic Big O checklist"), "Feedback context did not ban generic complexity checklist feedback");
     require(feedbackContext.contains("STL API choice"), "Feedback context omitted STL/API guidance");
