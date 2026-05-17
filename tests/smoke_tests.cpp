@@ -59,6 +59,15 @@ void sendKey(CodeEditor& editor,
     QApplication::sendEvent(&editor, &event);
 }
 
+void sendWidgetKey(QWidget& widget,
+                   int key,
+                   const QString& text = QString(),
+                   Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+{
+    QKeyEvent event(QEvent::KeyPress, key, modifiers, text);
+    QApplication::sendEvent(&widget, &event);
+}
+
 QCompleter* editorCompleter(CodeEditor& editor)
 {
     auto* completer = editor.findChild<QCompleter*>();
@@ -811,6 +820,15 @@ void testCodeEditorCompletionKeyBehavior()
     sendKey(editor, Qt::Key_Up);
     require(!editorCompleter(editor)->popup()->isVisible(), "Up arrow should dismiss completion popup");
     require(editor.textCursor().blockNumber() == 0, "Up arrow should move editor cursor to the previous line");
+
+    editor.setPlainText("ve\nomega");
+    cursor = editor.textCursor();
+    cursor.setPosition(2);
+    editor.setTextCursor(cursor);
+    showCompletionPopup(editor, "ve");
+    sendWidgetKey(*editorCompleter(editor)->popup(), Qt::Key_Down);
+    require(!editorCompleter(editor)->popup()->isVisible(), "Down arrow handled by completion popup should dismiss it");
+    require(editor.textCursor().blockNumber() == 1, "Down arrow handled by completion popup should move editor cursor to the next line");
 
     editor.setPlainText("ve");
     cursor = editor.textCursor();

@@ -24,6 +24,7 @@ public:
     void lineNumberAreaPaintEvent(QPaintEvent* event);
 
 protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
 

@@ -306,6 +306,8 @@ CodeEditor::CodeEditor(QWidget* parent)
     completer_->setCompletionMode(QCompleter::PopupCompletion);
     completer_->setCaseSensitivity(Qt::CaseInsensitive);
     completer_->popup()->setStyleSheet("background: #151a21; color: #e8ecf1;");
+    completer_->popup()->installEventFilter(this);
+    completer_->popup()->viewport()->installEventFilter(this);
     connect(completer_, QOverload<const QString&>::of(&QCompleter::activated), this, &CodeEditor::insertCompletion);
 
     connect(this, &CodeEditor::blockCountChanged, this, &CodeEditor::updateLineNumberAreaWidth);
@@ -324,6 +326,20 @@ CodeEditor::CodeEditor(QWidget* parent)
     setLanguage("C++");
     updateLineNumberAreaWidth(0);
     updateExtraSelections();
+}
+
+bool CodeEditor::eventFilter(QObject* watched, QEvent* event)
+{
+    if (completer_ != nullptr
+        && (watched == completer_->popup() || watched == completer_->popup()->viewport())
+        && event->type() == QEvent::KeyPress) {
+        auto* keyEvent = static_cast<QKeyEvent*>(event);
+        if (handleCompletionPopupKey(keyEvent)) {
+            return true;
+        }
+    }
+
+    return QPlainTextEdit::eventFilter(watched, event);
 }
 
 void CodeEditor::setLanguage(const QString& language)
@@ -884,6 +900,7 @@ bool CodeEditor::handleCompletionPopupKey(QKeyEvent* event)
     case Qt::Key_PageUp:
     case Qt::Key_PageDown:
         completer_->popup()->hide();
+        setFocus(Qt::OtherFocusReason);
         QPlainTextEdit::keyPressEvent(event);
         return true;
     default:
