@@ -130,6 +130,26 @@ void StructureApp::applyDefaultStyle()
             font-weight: 700;
             min-width: 78px;
         }
+        QPushButton#SendAction {
+            background: #00c853;
+            border-color: #00c853;
+            color: #06120b;
+            font-size: 18px;
+            font-weight: 900;
+            min-width: 42px;
+            max-width: 42px;
+            min-height: 38px;
+            max-height: 38px;
+            padding: 0;
+        }
+        QPushButton#SendAction:hover {
+            background: #20dd72;
+            border-color: #20dd72;
+        }
+        QPushButton#SendAction:pressed {
+            background: #00ad49;
+            border-color: #00ad49;
+        }
         QPushButton#CompactAction {
             min-width: 64px;
         }

@@ -301,6 +301,8 @@ void testPromptAndHintLoading(const Problem& problem)
             "Interview system prompt did not load from resources");
     require(PromptBuilder::systemPromptForMode("Interview").contains("expert TypeScript developer"),
             "Interview system prompt did not include the TypeScript-to-C++ learner profile");
+    require(PromptBuilder::systemPromptForMode("Interview").contains("answer directly first"),
+            "Interview system prompt should answer concrete code questions directly");
     require(PromptBuilder::systemPromptForMode("Learn").contains("STL syntax, types, and language features"),
             "Learn system prompt did not emphasize concrete C++ syntax and types");
     require(PromptBuilder::systemPromptForMode("Learn").contains("DSA tutor"),
@@ -314,6 +316,8 @@ void testPromptAndHintLoading(const Problem& problem)
             "Problem context omitted visible sample tests");
     require(problemContext.contains("C++ craft note"),
             "Problem context omitted C++ craft guidance");
+    require(problemContext.contains("answer it directly first"),
+            "Problem context did not require direct answers for concrete code questions");
     require(problemContext.contains("Do not use LaTeX"),
             "Problem context did not discourage LaTeX delimiters");
     const QString feedbackContext = PromptBuilder::feedbackContext(problem,
@@ -326,6 +330,7 @@ void testPromptAndHintLoading(const Problem& problem)
     require(feedbackContext.contains("stdin/stdout"), "Feedback context did not clarify local input format");
     require(feedbackContext.contains("Do not criticize"), "Feedback context did not guard against LeetCode format confusion");
     require(feedbackContext.contains("Ground every correctness claim"), "Feedback context did not require grounded correctness feedback");
+    require(feedbackContext.contains("Give real explanations"), "Feedback context did not request concrete explanations");
     require(feedbackContext.contains("early return"), "Feedback context did not protect valid early-exit logic");
     require(feedbackContext.contains("All logic is correct"), "Feedback context did not force concise passing correctness feedback");
     require(feedbackContext.contains("Do not restate"), "Feedback context did not discourage repetitive algorithm restatement");
@@ -952,13 +957,15 @@ void testCodeEditorSyntaxHighlighting()
 void testTutorPanelMarkdownRendering()
 {
     TutorPanel panel;
-    bool hasAskFeedbackButton = false;
+    bool hasSendButton = false;
     bool hasHintButton = false;
     for (const QPushButton* button : panel.findChildren<QPushButton*>()) {
-        hasAskFeedbackButton = hasAskFeedbackButton || button->text() == "Ask Feedback";
+        hasSendButton = hasSendButton || (button->objectName() == "SendAction"
+            && button->accessibleName() == "Send message"
+            && button->text() == QStringLiteral("↑"));
         hasHintButton = hasHintButton || button->text().startsWith("Hint ");
     }
-    require(hasAskFeedbackButton, "Tutor composer should use an explicit Ask Feedback button");
+    require(hasSendButton, "Tutor composer should use an icon-only send button");
     require(hasHintButton, "Tutor hint button was not available");
     auto* input = panel.findChild<QLineEdit*>();
     require(input != nullptr, "Tutor input was not available for inspection");

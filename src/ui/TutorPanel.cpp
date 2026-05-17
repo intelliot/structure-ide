@@ -132,10 +132,10 @@ TutorPanel::TutorPanel(QWidget* parent)
     input_ = new QLineEdit(this);
     input_->setPlaceholderText("Ask feedback...");
     input_->setMinimumHeight(40);
-    sendButton_ = new QPushButton("Ask Feedback", this);
-    sendButton_->setObjectName("PrimaryAction");
-    sendButton_->setMinimumWidth(132);
-    sendButton_->setToolTip("Ask the tutor about your approach, code, or debugging question.");
+    sendButton_ = new QPushButton(QStringLiteral("↑"), this);
+    sendButton_->setObjectName("SendAction");
+    sendButton_->setAccessibleName("Send message");
+    sendButton_->setToolTip("Send your question or feedback request to the tutor.");
     row->addWidget(input_, 1);
     row->addWidget(sendButton_);
     layout->addLayout(row);

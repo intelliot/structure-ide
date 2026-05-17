@@ -60,8 +60,10 @@ QString PromptBuilder::problemContext(const Problem& problem, const QString& mod
     stream << "Constraints:\n- " << problem.constraints.join("\n- ") << "\n\n";
     stream << "Tutor response contract:\n";
     stream << "- Respond in 5 concise bullets or fewer unless the user asks for a deeper explanation.\n";
+    stream << "- If the user asks a concrete why/how/debugging question about their code, answer it directly first with the exact reason, then ask at most one follow-up.\n";
     stream << "- Do not provide a full solution unless explicitly unlocked or after a serious attempt.\n";
-    stream << "- Prefer questions and targeted hints, but include concrete C++ syntax when it removes friction.\n";
+    stream << "- Use Socratic questions for early problem-solving, but do not withhold real answers for specific code, syntax, or runtime questions.\n";
+    stream << "- Include concrete C++ syntax when it removes friction.\n";
     stream << "- Include one C++ craft note when useful: STL API, type choice, reference/const, iterator validity, comparator syntax, or idiomatic container choice.\n";
     stream << "- When helpful, compare the C++ idea to the user's TypeScript mental model.\n";
     stream << "- Do not use LaTeX/math delimiters like $...$ or slash-parentheses; use plain text O(n) and Markdown backticks for code tokens.";
@@ -106,6 +108,7 @@ QString PromptBuilder::feedbackContext(const Problem& problem,
     stream << "User code:\n```" << language.toLower() << "\n" << code << "\n```\n";
     stream << "Feedback rules:\n";
     stream << "- Be terse. Do not restate the user's algorithm, containers, or loop mechanics when they are already correct.\n";
+    stream << "- Give real explanations: name the exact line/pattern causing the issue, explain why it happens, and include a minimal corrective snippet when useful.\n";
     stream << "- If the run passed and the logic is correct, say exactly: Correctness: All logic is correct.\n";
     stream << "- Ground every correctness claim in the run summary. Name the failed test and compare expected vs actual output.\n";
     stream << "- If an early return is valid for the stated condition, do not call it a bug.\n";

@@ -365,19 +365,23 @@ void MainWindow::buildShortcutStatusBar()
         " background: #0f141a;"
         " border-top: 1px solid #2a3039;"
         " color: #8f9aaa;"
-        " padding: 0 8px;"
+        " min-height: 48px;"
+        " padding: 4px 10px;"
         "}"
         "QLabel#ShortcutReference {"
         " color: #9aa6b6;"
         " font-family: 'SF Mono', Menlo, monospace;"
         " font-size: 12px;"
-        " padding: 3px 2px;"
+        " padding: 2px;"
         "}");
 
+    bar->setMinimumHeight(52);
     shortcutStatusLabel_ = new QLabel(
-            "Shortcuts: Cmd+/ comment  |  Opt+Up/Down move line  |  Shift+Opt+Up/Down copy line  |  Cmd+Shift+K delete line  |  Cmd+L select line  |  Cmd+Return run",
+            "Run Cmd+Return  |  Submit Cmd+Shift+Return  |  Next Cmd+Shift+N  |  Comment Cmd+/  |  Indent Tab  |  Outdent Shift+Tab\n"
+            "Move Line Opt+Up/Down  |  Copy Line Shift+Opt+Up/Down  |  Delete Line Cmd+Shift+K  |  Select Line Cmd+L  |  Suggestions Ctrl+Space",
             this);
     shortcutStatusLabel_->setObjectName("ShortcutReference");
+    shortcutStatusLabel_->setMinimumHeight(42);
     shortcutStatusLabel_->setTextInteractionFlags(Qt::NoTextInteraction);
     bar->addWidget(shortcutStatusLabel_, 1);
 }
