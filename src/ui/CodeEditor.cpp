@@ -552,7 +552,10 @@ void CodeEditor::keyPressEvent(QKeyEvent* event)
         return;
     }
 
-    const bool shortcut = (event->modifiers() & Qt::ControlModifier) && event->key() == Qt::Key_Space;
+    const Qt::KeyboardModifiers modifiers = event->modifiers();
+    const bool shortcut = ((modifiers & Qt::ControlModifier) && event->key() == Qt::Key_Space)
+        || ((modifiers & Qt::MetaModifier) && event->key() == Qt::Key_I)
+        || ((modifiers & Qt::AltModifier) && event->key() == Qt::Key_Escape);
     if (!shortcut) {
         QPlainTextEdit::keyPressEvent(event);
     }

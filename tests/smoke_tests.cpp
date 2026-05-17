@@ -915,6 +915,24 @@ void testCodeEditorCompletionKeyBehavior()
     cursor = editor.textCursor();
     cursor.movePosition(QTextCursor::End);
     editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_I, "i", Qt::MetaModifier);
+    QApplication::processEvents();
+    require(editorCompleter(editor)->popup()->isVisible(), "Cmd-I should trigger autocomplete suggestions");
+    editorCompleter(editor)->popup()->hide();
+
+    editor.setPlainText("ve");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
+    sendKey(editor, Qt::Key_Space, " ", Qt::ControlModifier);
+    QApplication::processEvents();
+    require(editorCompleter(editor)->popup()->isVisible(), "Ctrl-Space should still trigger autocomplete suggestions when macOS delivers it");
+    editorCompleter(editor)->popup()->hide();
+
+    editor.setPlainText("ve");
+    cursor = editor.textCursor();
+    cursor.movePosition(QTextCursor::End);
+    editor.setTextCursor(cursor);
     showCompletionPopup(editor, "ve");
     sendKey(editor, Qt::Key_Return);
     require(!editorCompleter(editor)->popup()->isVisible(), "Return should dismiss completion popup after accepting");

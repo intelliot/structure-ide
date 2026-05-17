@@ -378,7 +378,7 @@ void MainWindow::buildShortcutStatusBar()
     bar->setMinimumHeight(52);
     shortcutStatusLabel_ = new QLabel(
             "Run Cmd+Return  |  Submit Cmd+Shift+Return  |  Next Cmd+Shift+N  |  Comment Cmd+/  |  Indent Tab  |  Outdent Shift+Tab\n"
-            "Move Line Opt+Up/Down  |  Copy Line Shift+Opt+Up/Down  |  Delete Line Cmd+Shift+K  |  Select Line Cmd+L  |  Suggestions Ctrl+Space",
+            "Move Line Opt+Up/Down  |  Copy Line Shift+Opt+Up/Down  |  Delete Line Cmd+Shift+K  |  Select Line Cmd+L  |  Suggest Cmd+I",
             this);
     shortcutStatusLabel_->setObjectName("ShortcutReference");
     shortcutStatusLabel_->setMinimumHeight(42);
