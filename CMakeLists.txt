@@ -61,6 +61,8 @@ add_executable(Structure MACOSX_BUNDLE
     src/analysis/TreeSitterAnalyzer.cpp
     src/ui/MainWindow.h
     src/ui/MainWindow.cpp
+    src/ui/CustomProblemDialog.h
+    src/ui/CustomProblemDialog.cpp
     src/ui/ProblemPanel.h
     src/ui/ProblemPanel.cpp
     src/ui/CodeEditor.h

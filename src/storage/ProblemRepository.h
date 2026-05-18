@@ -12,9 +12,8 @@ public:
     bool seedIfEmpty();
     QVector<Problem> allProblems() const;
     Problem problemById(const QString& id) const;
-
-private:
     bool saveProblem(const Problem& problem);
 
+private:
     Database& database_;
 };

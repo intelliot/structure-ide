@@ -36,7 +36,7 @@ private:
     void buildTopBar(QVBoxLayout* root);
     void buildShortcutStatusBar();
     void loadSettings();
-    void refreshProblems();
+    void refreshProblems(const QString& preferredProblemId = {});
     void selectProblem(const Problem& problem);
     void resetTimer();
     void updateTimerLabel();
@@ -45,6 +45,7 @@ private:
     void runCurrentCode(bool includeHiddenTests);
     void submitAttempt();
     QPair<QString, QString> promptForComplexities(bool* accepted);
+    void createCustomProblem();
     void openSettings();
     void onLanguageChanged();
     void scheduleAutosave();
@@ -81,6 +82,7 @@ private:
     QPushButton* runButton_ = nullptr;
     QPushButton* submitButton_ = nullptr;
     QPushButton* nextProblemButton_ = nullptr;
+    QPushButton* newProblemButton_ = nullptr;
     QLabel* shortcutStatusLabel_ = nullptr;
 
     QTimer timer_;

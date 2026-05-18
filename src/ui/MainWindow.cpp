@@ -1,6 +1,7 @@
 #include "ui/MainWindow.h"
 
 #include "ui/CodeEditor.h"
+#include "ui/CustomProblemDialog.h"
 #include "ui/DashboardPanel.h"
 #include "ui/ProblemPanel.h"
 #include "ui/SettingsDialog.h"
@@ -144,6 +145,9 @@ void MainWindow::buildUi()
     setWindowTitle("Structure");
 
     auto* fileMenu = menuBar()->addMenu("Structure");
+    auto* newProblemAction = fileMenu->addAction("New Problem...");
+    newProblemAction->setShortcut(QKeySequence::New);
+    connect(newProblemAction, &QAction::triggered, this, &MainWindow::createCustomProblem);
     auto* settingsAction = fileMenu->addAction("Settings...");
     connect(settingsAction, &QAction::triggered, this, &MainWindow::openSettings);
 
@@ -324,13 +328,17 @@ void MainWindow::buildTopBar(QVBoxLayout* root)
     runButton_ = new QPushButton("Run Code", this);
     submitButton_ = new QPushButton("Submit Code", this);
     nextProblemButton_ = new QPushButton("Next Problem", this);
+    newProblemButton_ = new QPushButton("New Problem", this);
     runButton_->setObjectName("SecondaryAction");
     submitButton_->setObjectName("PrimaryAction");
     nextProblemButton_->setObjectName("SecondaryAction");
+    newProblemButton_->setObjectName("SecondaryAction");
     nextProblemButton_->setEnabled(false);
     runButton_->setToolTip("Compile and run sample tests. Shortcut: Cmd+Return.");
     submitButton_->setToolTip("Run sample and hidden local tests, then save the attempt. Shortcut: Cmd+Shift+Return.");
     nextProblemButton_->setToolTip("Complete this problem to unlock the next recommended problem.");
+    newProblemButton_->setToolTip("Create a new local stdin/stdout problem. Shortcut: Cmd+N.");
+    connect(newProblemButton_, &QPushButton::clicked, this, &MainWindow::createCustomProblem);
     timerLabel_ = new QLabel("00:00", this);
     timerLabel_->setMinimumWidth(78);
     timerLabel_->setAlignment(Qt::AlignCenter);
@@ -349,6 +357,7 @@ void MainWindow::buildTopBar(QVBoxLayout* root)
     top->addWidget(runButton_);
     top->addWidget(submitButton_);
     top->addWidget(nextProblemButton_);
+    top->addWidget(newProblemButton_);
     top->addStretch(1);
     top->addWidget(timerLabel_);
     top->addWidget(settingsButton);
@@ -377,7 +386,7 @@ void MainWindow::buildShortcutStatusBar()
 
     bar->setMinimumHeight(52);
     shortcutStatusLabel_ = new QLabel(
-            "Run Cmd+Return  |  Submit Cmd+Shift+Return  |  Next Cmd+Shift+N  |  Comment Cmd+/  |  Indent Tab  |  Outdent Shift+Tab\n"
+            "Run Cmd+Return  |  Submit Cmd+Shift+Return  |  New Problem Cmd+N  |  Next Cmd+Shift+N  |  Comment Cmd+/  |  Indent Tab  |  Outdent Shift+Tab\n"
             "Move Line Opt+Up/Down  |  Copy Line Shift+Opt+Up/Down  |  Delete Line Cmd+Shift+K  |  Select Line Cmd+L  |  Suggest Cmd+I",
             this);
     shortcutStatusLabel_->setObjectName("ShortcutReference");
@@ -398,7 +407,7 @@ void MainWindow::loadSettings()
     }
 }
 
-void MainWindow::refreshProblems()
+void MainWindow::refreshProblems(const QString& preferredProblemId)
 {
     if (!problemRepository_->seedIfEmpty()) {
         outputPanel_->showMessage("Could not seed built-in problems. Check the resource bundle.");
@@ -408,7 +417,18 @@ void MainWindow::refreshProblems()
     problemPanel_->setProblems(problems_);
     const QSet<QString> solvedIds = attemptRepository_ ? attemptRepository_->solvedProblemIds() : QSet<QString> {};
     problemPanel_->setSolvedProblemIds(solvedIds);
-    const Problem initialProblem = firstUnsolvedProblem(problems_, solvedIds);
+    Problem initialProblem;
+    if (!preferredProblemId.isEmpty()) {
+        for (const Problem& problem : problems_) {
+            if (problem.id == preferredProblemId) {
+                initialProblem = problem;
+                break;
+            }
+        }
+    }
+    if (initialProblem.id.isEmpty()) {
+        initialProblem = firstUnsolvedProblem(problems_, solvedIds);
+    }
     if (!initialProblem.id.isEmpty()) {
         selectProblem(initialProblem);
     }
@@ -656,6 +676,29 @@ QPair<QString, QString> MainWindow::promptForComplexities(bool* accepted)
         *accepted = ok;
     }
     return {timeInput->text().trimmed(), spaceInput->text().trimmed()};
+}
+
+void MainWindow::createCustomProblem()
+{
+    autosaveCurrentSolution("before_custom_problem");
+
+    CustomProblemDialog dialog(this);
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+
+    const Problem problem = dialog.problem();
+    if (problem.id.isEmpty()) {
+        return;
+    }
+
+    if (!problemRepository_->saveProblem(problem)) {
+        QMessageBox::critical(this, "New Custom Problem", "Could not save the custom problem.");
+        return;
+    }
+
+    refreshProblems(problem.id);
+    statusBar()->showMessage("Custom problem saved locally.", 4000);
 }
 
 void MainWindow::openSettings()

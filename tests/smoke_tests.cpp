@@ -367,9 +367,34 @@ void testComplexityAndSandbox(const Problem& problem)
 
 void testStorage(Database& database, const Problem& problem)
 {
+    ProblemRepository problemRepository(database);
     AttemptRepository attempts(database);
     ReviewRepository reviews(database);
     SolutionRepository solutions(database);
+
+    Problem custom;
+    custom.id = "custom-smoke-problem";
+    custom.title = "Custom Smoke Problem";
+    custom.difficulty = "Medium";
+    custom.tags = {"Custom", "Array"};
+    custom.statement = "Read n and print n.";
+    custom.examples = {"Input:\n7\nOutput:\n7"};
+    custom.constraints = {"0 <= n <= 100"};
+    custom.cppStarterCode = "int main() {\n    return 0;\n}\n";
+    custom.pythonStarterCode = "print(0)\n";
+    custom.sampleTests = {TestCase {"sample", "7\n", "7\n", false}};
+    custom.hiddenTests = {TestCase {"hidden", "0\n", "0\n", true}};
+    custom.expectedTimeComplexity = "O(1)";
+    custom.expectedSpaceComplexity = "O(1)";
+    custom.primaryPattern = "Custom parsing";
+    custom.teachingNotes = {"Custom local problem"};
+    require(problemRepository.saveProblem(custom), "Could not save custom problem");
+    const Problem loadedCustom = problemRepository.problemById(custom.id);
+    require(loadedCustom.id == custom.id, "Custom problem was not returned by id");
+    require(loadedCustom.sampleTests.size() == 1, "Custom problem sample tests were not preserved");
+    require(loadedCustom.hiddenTests.size() == 1 && loadedCustom.hiddenTests.first().hidden,
+            "Custom problem hidden tests were not preserved");
+    require(loadedCustom.cppStarterCode.contains('\n'), "Custom problem starter code newlines were not preserved");
 
     Attempt attempt;
     attempt.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
