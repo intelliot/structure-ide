@@ -154,6 +154,24 @@ private:
 };
 
 class StructureHighlighter final : public QSyntaxHighlighter {
+    enum BlockState {
+        NormalState = 0,
+        CppBlockCommentState,
+        PythonTripleSingleState,
+        PythonTripleDoubleState,
+    };
+
+    enum class SpanKind {
+        String,
+        Comment,
+    };
+
+    struct HighlightSpan {
+        int start = 0;
+        int length = 0;
+        SpanKind kind = SpanKind::String;
+    };
+
 public:
     explicit StructureHighlighter(QTextDocument* parent, QString language)
         : QSyntaxHighlighter(parent)
@@ -178,15 +196,19 @@ public:
             };
         } else {
             keywords_ = {
-                "alignas", "auto", "bool", "break", "case", "catch", "class", "const", "constexpr", "continue",
-                "default", "delete", "do", "double", "else", "enum", "explicit", "false", "float", "for", "if",
-                "int", "long", "namespace", "new", "noexcept", "private", "protected", "public", "return",
-                "short", "signed", "sizeof", "static", "struct", "switch", "template", "this", "throw", "true",
-                "try", "typename", "using", "void", "while",
+                "alignas", "alignof", "asm", "auto", "break", "case", "catch", "class", "concept", "const",
+                "consteval", "constexpr", "constinit", "continue", "co_await", "co_return", "co_yield", "decltype",
+                "default", "delete", "do", "else", "enum", "explicit", "export", "extern", "false", "for", "friend",
+                "if", "inline", "mutable", "namespace", "new", "noexcept", "nullptr", "operator", "private",
+                "protected", "public", "requires", "return", "sizeof", "static", "static_assert", "struct", "switch",
+                "template", "this", "thread_local", "throw", "true", "try", "typedef", "typename", "using", "virtual",
+                "volatile", "while",
             };
             types_ = {
-                "vector", "string", "unordered_map", "unordered_set", "map", "set", "queue", "stack", "deque",
-                "priority_queue", "pair", "tuple", "optional", "size_t",
+                "bool", "char", "char8_t", "char16_t", "char32_t", "double", "float", "int", "long", "short",
+                "signed", "unsigned", "void", "wchar_t", "array", "deque", "list", "map", "optional", "pair",
+                "priority_queue", "queue", "set", "size_t", "stack", "string", "tuple", "unordered_map",
+                "unordered_set", "vector",
             };
         }
     }
@@ -194,49 +216,191 @@ public:
 protected:
     void highlightBlock(const QString& text) override
     {
+        setCurrentBlockState(NormalState);
+
+        const QVector<HighlightSpan> spans = language_ == "Python" ? pythonSpans(text) : cppSpans(text);
+        highlightCodeRanges(text, spans);
+
+        for (const HighlightSpan& span : spans) {
+            if (span.kind == SpanKind::String) {
+                setFormat(span.start, span.length, stringFormat_);
+            }
+        }
+
+        if (language_ != "Python" && previousBlockState() != CppBlockCommentState) {
+            highlightPreprocessor(text);
+        }
+
+        for (const HighlightSpan& span : spans) {
+            if (span.kind == SpanKind::Comment) {
+                setFormat(span.start, span.length, commentFormat_);
+            }
+        }
+    }
+
+private:
+    QVector<HighlightSpan> cppSpans(const QString& text)
+    {
+        QVector<HighlightSpan> spans;
+        int index = 0;
+
+        if (previousBlockState() == CppBlockCommentState) {
+            const int end = text.indexOf(QStringLiteral("*/"));
+            if (end < 0) {
+                appendSpan(spans, 0, text.size(), SpanKind::Comment);
+                setCurrentBlockState(CppBlockCommentState);
+                return spans;
+            }
+
+            appendSpan(spans, 0, end + 2, SpanKind::Comment);
+            index = end + 2;
+        }
+
+        while (index < text.size()) {
+            if (startsWithAt(text, index, QStringLiteral("/*"))) {
+                const int end = text.indexOf(QStringLiteral("*/"), index + 2);
+                if (end < 0) {
+                    appendSpan(spans, index, text.size() - index, SpanKind::Comment);
+                    setCurrentBlockState(CppBlockCommentState);
+                    return spans;
+                }
+
+                appendSpan(spans, index, end + 2 - index, SpanKind::Comment);
+                index = end + 2;
+                continue;
+            }
+
+            if (startsWithAt(text, index, QStringLiteral("//"))) {
+                appendSpan(spans, index, text.size() - index, SpanKind::Comment);
+                return spans;
+            }
+
+            const QChar ch = text.at(index);
+            if (ch == '"' || ch == '\'') {
+                const int length = quotedStringLength(text, index);
+                appendSpan(spans, index, length, SpanKind::String);
+                index += length;
+                continue;
+            }
+
+            ++index;
+        }
+
+        return spans;
+    }
+
+    QVector<HighlightSpan> pythonSpans(const QString& text)
+    {
+        QVector<HighlightSpan> spans;
+        int index = 0;
+
+        if (previousBlockState() == PythonTripleSingleState || previousBlockState() == PythonTripleDoubleState) {
+            const QString marker = previousBlockState() == PythonTripleSingleState
+                ? QStringLiteral("'''")
+                : QStringLiteral("\"\"\"");
+            const int end = text.indexOf(marker);
+            if (end < 0) {
+                appendSpan(spans, 0, text.size(), SpanKind::String);
+                setCurrentBlockState(previousBlockState());
+                return spans;
+            }
+
+            appendSpan(spans, 0, end + marker.size(), SpanKind::String);
+            index = end + marker.size();
+        }
+
+        while (index < text.size()) {
+            if (text.at(index) == '#') {
+                appendSpan(spans, index, text.size() - index, SpanKind::Comment);
+                return spans;
+            }
+
+            if (startsWithAt(text, index, QStringLiteral("'''"))
+                || startsWithAt(text, index, QStringLiteral("\"\"\""))) {
+                const QString marker = text.mid(index, 3);
+                const int end = text.indexOf(marker, index + marker.size());
+                if (end < 0) {
+                    appendSpan(spans, index, text.size() - index, SpanKind::String);
+                    setCurrentBlockState(marker == QStringLiteral("'''")
+                            ? PythonTripleSingleState
+                            : PythonTripleDoubleState);
+                    return spans;
+                }
+
+                appendSpan(spans, index, end + marker.size() - index, SpanKind::String);
+                index = end + marker.size();
+                continue;
+            }
+
+            const QChar ch = text.at(index);
+            if (ch == '"' || ch == '\'') {
+                const int length = quotedStringLength(text, index);
+                appendSpan(spans, index, length, SpanKind::String);
+                index += length;
+                continue;
+            }
+
+            ++index;
+        }
+
+        return spans;
+    }
+
+    void highlightCodeRanges(const QString& text, const QVector<HighlightSpan>& protectedSpans)
+    {
+        int start = 0;
+        for (const HighlightSpan& span : protectedSpans) {
+            if (start < span.start) {
+                highlightCodeRange(text, start, span.start);
+            }
+            start = qMax(start, span.start + span.length);
+        }
+
+        if (start < text.size()) {
+            highlightCodeRange(text, start, text.size());
+        }
+    }
+
+    void highlightCodeRange(const QString& text, int start, int end)
+    {
         for (const QString& keyword : keywords_) {
-            highlightWord(text, keyword, keywordFormat_);
+            highlightWord(text, keyword, keywordFormat_, start, end);
         }
         for (const QString& type : types_) {
-            highlightWord(text, type, typeFormat_);
+            highlightWord(text, type, typeFormat_, start, end);
         }
 
-        QRegularExpression stringPattern(R"("([^"\\]|\\.)*"|'([^'\\]|\\.)*')");
-        auto stringIt = stringPattern.globalMatch(text);
-        while (stringIt.hasNext()) {
-            const auto match = stringIt.next();
-            setFormat(match.capturedStart(), match.capturedLength(), stringFormat_);
-        }
-
-        QRegularExpression numberPattern(R"(\b\d+(\.\d+)?\b)");
-        auto numberIt = numberPattern.globalMatch(text);
+        static const QRegularExpression numberPattern(QStringLiteral(R"(\b(?:0[xX][0-9A-Fa-f]+|\d+(?:\.\d+)?)\b)"));
+        auto numberIt = numberPattern.globalMatch(text, start);
         while (numberIt.hasNext()) {
             const auto match = numberIt.next();
-            setFormat(match.capturedStart(), match.capturedLength(), numberFormat_);
+            if (match.capturedStart() >= end) {
+                break;
+            }
+            if (match.capturedEnd() <= end) {
+                setFormat(match.capturedStart(), match.capturedLength(), numberFormat_);
+            }
         }
 
-        QRegularExpression functionPattern(R"(\b[A-Za-z_][A-Za-z0-9_]*(?=\())");
-        auto functionIt = functionPattern.globalMatch(text);
+        static const QRegularExpression functionPattern(QStringLiteral(R"(\b[A-Za-z_][A-Za-z0-9_]*(?=\())"));
+        auto functionIt = functionPattern.globalMatch(text, start);
         while (functionIt.hasNext()) {
             const auto match = functionIt.next();
+            if (match.capturedStart() >= end) {
+                break;
+            }
+            if (match.capturedEnd() > end) {
+                continue;
+            }
+
             const QString functionName = match.captured(0);
             if (keywords_.contains(functionName) || types_.contains(functionName)) {
                 continue;
             }
             setFormat(match.capturedStart(), match.capturedLength(), functionFormat_);
         }
-
-        if (language_ != "Python") {
-            highlightPreprocessor(text);
-        }
-
-        const int commentIndex = language_ == "Python" ? text.indexOf('#') : text.indexOf("//");
-        if (commentIndex >= 0) {
-            setFormat(commentIndex, text.size() - commentIndex, commentFormat_);
-        }
     }
 
-private:
     void highlightPreprocessor(const QString& text)
     {
         static const QRegularExpression includePattern(R"(^(\s*#\s*include)\s*([<"][^>"]+[>"]))");
@@ -254,14 +418,54 @@ private:
         }
     }
 
-    void highlightWord(const QString& text, const QString& word, const QTextCharFormat& format)
+    void highlightWord(const QString& text, const QString& word, const QTextCharFormat& format, int start, int end)
     {
         QRegularExpression pattern("\\b" + QRegularExpression::escape(word) + "\\b");
-        auto it = pattern.globalMatch(text);
+        auto it = pattern.globalMatch(text, start);
         while (it.hasNext()) {
             const auto match = it.next();
-            setFormat(match.capturedStart(), match.capturedLength(), format);
+            if (match.capturedStart() >= end) {
+                break;
+            }
+            if (match.capturedEnd() <= end) {
+                setFormat(match.capturedStart(), match.capturedLength(), format);
+            }
         }
+    }
+
+    static void appendSpan(QVector<HighlightSpan>& spans, int start, int length, SpanKind kind)
+    {
+        if (length <= 0) {
+            return;
+        }
+        spans.append(HighlightSpan {start, length, kind});
+    }
+
+    static bool startsWithAt(const QString& text, int index, const QString& needle)
+    {
+        return index >= 0
+            && index + needle.size() <= text.size()
+            && text.mid(index, needle.size()) == needle;
+    }
+
+    static int quotedStringLength(const QString& text, int start)
+    {
+        const QChar quote = text.at(start);
+        bool escaped = false;
+        int index = start + 1;
+        while (index < text.size()) {
+            const QChar ch = text.at(index);
+            if (escaped) {
+                escaped = false;
+            } else if (ch == '\\') {
+                escaped = true;
+            } else if (ch == quote) {
+                ++index;
+                break;
+            }
+            ++index;
+        }
+        return index - start;
     }
 
     QString language_;

@@ -1002,6 +1002,51 @@ void testCodeEditorSyntaxHighlighting()
     const QColor countFunction = explicitColorAt(editor, 2, controlLine.indexOf("count"));
     require(ifKeyword.isValid() && countFunction.isValid(), "Control flow/function tokens were not highlighted");
     require(ifKeyword != countFunction, "Control-flow keywords should not be colored as function calls");
+
+    const QString blockCommentCode = "int value = 1; /* start\n"
+                                     "vector<int> ignored = {1};\n"
+                                     "end */\n"
+                                     "int after = 2;\n";
+    editor.setPlainText(blockCommentCode);
+
+    const QString blockCommentStartLine = "int value = 1; /* start";
+    const QString commentedVectorLine = "vector<int> ignored = {1};";
+    const QString afterCommentLine = "int after = 2;";
+    const QColor blockCommentStart = explicitColorAt(editor, 0, blockCommentStartLine.indexOf("start"));
+    const QColor commentedVector = explicitColorAt(editor, 1, commentedVectorLine.indexOf("vector"));
+    const QColor afterCommentType = explicitColorAt(editor, 3, afterCommentLine.indexOf("int"));
+    require(blockCommentStart.isValid() && commentedVector.isValid(), "Multiline C++ block comments were not highlighted");
+    require(commentedVector == blockCommentStart, "C++ block comment formatting should carry across lines");
+    require(afterCommentType.isValid() && afterCommentType != blockCommentStart, "C++ highlighting should resume after a block comment closes");
+
+    const QString urlLine = "string url = \"https://example.com\"; // real comment";
+    editor.setPlainText(urlLine);
+    const QColor urlString = explicitColorAt(editor, 0, urlLine.indexOf("https"));
+    const QColor lineComment = explicitColorAt(editor, 0, urlLine.indexOf("// real"));
+    require(urlString.isValid() && lineComment.isValid(), "C++ strings and line comments were not highlighted");
+    require(urlString != lineComment, "Double slashes inside a C++ string should not start a comment");
+
+    editor.setLanguage("Python");
+    const QString pythonCode = "value = \"# not a comment\"\n"
+                               "doc = \"\"\"first line\n"
+                               "# still a string\n"
+                               "done\"\"\"\n"
+                               "# real comment\n"
+                               "if value:\n"
+                               "    print(value)\n";
+    editor.setPlainText(pythonCode);
+
+    const QString pythonStringLine = "value = \"# not a comment\"";
+    const QString pythonTripleLine = "# still a string";
+    const QColor pythonStringHash = explicitColorAt(editor, 0, pythonStringLine.indexOf("# not"));
+    const QColor pythonTripleHash = explicitColorAt(editor, 2, pythonTripleLine.indexOf("# still"));
+    const QColor pythonCommentHash = explicitColorAt(editor, 4, 0);
+    const QColor pythonIfKeyword = explicitColorAt(editor, 5, 0);
+    require(pythonStringHash.isValid() && pythonTripleHash.isValid() && pythonCommentHash.isValid(),
+            "Python strings and comments were not highlighted");
+    require(pythonStringHash == pythonTripleHash, "Python triple-quoted strings should keep string coloring across lines");
+    require(pythonStringHash != pythonCommentHash, "Hash marks inside Python strings should not start comments");
+    require(pythonIfKeyword.isValid() && pythonIfKeyword != pythonCommentHash, "Python highlighting should resume after a triple-quoted string closes");
 }
 
 void testTutorPanelMarkdownRendering()
