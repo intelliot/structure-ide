@@ -81,7 +81,7 @@ configure_structure_database() {
         "INSERT INTO settings(key, value) VALUES('llm_endpoint', '${OPENAI_ENDPOINT}') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
         "INSERT INTO settings(key, value) VALUES('llm_model', '${model}') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
         "INSERT INTO settings(key, value) VALUES('llm_temperature', '0.2') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
-        "INSERT INTO settings(key, value) VALUES('llm_max_tokens', '256') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
+        "INSERT INTO settings(key, value) VALUES('llm_max_tokens', '512') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
         "INSERT INTO settings(key, value) VALUES('llm_timeout_ms', '10000') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
         "INSERT INTO settings(key, value) VALUES('llm_keep_alive', '${KEEP_ALIVE}') ON CONFLICT(key) DO UPDATE SET value=excluded.value;" \
         "INSERT INTO settings(key, value) VALUES('llm_warmup_on_start', 'true') ON CONFLICT(key) DO UPDATE SET value=excluded.value;"

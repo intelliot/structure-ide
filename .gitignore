@@ -1,8 +1,15 @@
 build/
 .structure/
 cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
 *.user
 *.sqlite
 *.db
+*.log
+*.pid
 .DS_Store
 Structure.app/
+*.app/
+.vscode/

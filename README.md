@@ -127,7 +127,7 @@ Example endpoint:
 http://127.0.0.1:11434/v1/chat/completions
 ```
 
-You may run a local model using Ollama, llama.cpp, llama-cpp-python, MLX-backed tools, or another compatible server. Configure the endpoint and model name in Settings. The default model name is `gemma4:e2b`, the default endpoint is `http://127.0.0.1:11434/v1/chat/completions`, the default max response budget is 256 tokens, and the default timeout is 10 seconds.
+You may run a local model using Ollama, llama.cpp, llama-cpp-python, MLX-backed tools, or another compatible server. Configure the endpoint and model name in Settings. The default model name is `gemma4:e2b`, the default endpoint is `http://127.0.0.1:11434/v1/chat/completions`, the default max response budget is 512 tokens, and the default timeout is 10 seconds.
 
 Example llama.cpp-style server shape:
 
@@ -180,6 +180,10 @@ Code execution is intentionally local. C++ attempts are written to a temporary d
 ## Privacy
 
 Structure is local-first. Your code, attempts, review cards, and interview practice history are stored locally on your machine. The app is designed to work with local LLMs and does not require cloud inference.
+
+## License
+
+Structure is available under the MIT License. See [LICENSE](LICENSE).
 
 ## Non-Goals
 
