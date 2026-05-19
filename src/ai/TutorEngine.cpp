@@ -18,6 +18,21 @@ QString responseTextWithNotes(const ChatResponse& response)
     return text;
 }
 
+QString codeForPrompt(const QString& code)
+{
+    constexpr int promptCodeContextLimit = 8000;
+
+    if (code.size() <= promptCodeContextLimit) {
+        return code;
+    }
+
+    constexpr int promptCodeHeadLimit = promptCodeContextLimit / 2;
+    constexpr int promptCodeTailLimit = promptCodeContextLimit - promptCodeHeadLimit;
+    return code.left(promptCodeHeadLimit)
+        + "\n\n// ... Structure omitted the middle of this long file so both the setup and final implementation stay visible ...\n\n"
+        + code.right(promptCodeTailLimit);
+}
+
 QString complexityVerdict(const Problem& problem,
                           const QString& userTimeComplexity,
                           const QString& userSpaceComplexity)
@@ -71,7 +86,7 @@ QString TutorEngine::chat(const Problem& problem,
 {
     QVector<ChatMessage> messages = {
         {"user", PromptBuilder::problemContext(problem, mode, hintLevel)},
-        {"user", "Current code excerpt:\n```cpp\n" + code.left(2000) + "\n```\n\nUser says: " + userMessage},
+        {"user", "Current editor code, as the source of truth for this question:\n```cpp\n" + codeForPrompt(code) + "\n```\n\nUser says: " + userMessage},
     };
 
     const ChatResponse response = client_.sendChat(PromptBuilder::systemPromptForMode(mode), messages);
@@ -92,7 +107,7 @@ void TutorEngine::chatStream(const Problem& problem,
 {
     QVector<ChatMessage> messages = {
         {"user", PromptBuilder::problemContext(problem, mode, hintLevel)},
-        {"user", "Current code excerpt:\n```cpp\n" + code.left(2000) + "\n```\n\nUser says: " + userMessage},
+        {"user", "Current editor code, as the source of truth for this question:\n```cpp\n" + codeForPrompt(code) + "\n```\n\nUser says: " + userMessage},
     };
 
     client_.sendChatStream(PromptBuilder::systemPromptForMode(mode),
@@ -124,7 +139,7 @@ QString TutorEngine::feedback(const Problem& problem,
     const QString runSummary = summarizeResult(result);
     QVector<ChatMessage> messages = {
         {"user", PromptBuilder::feedbackContext(problem,
-                                                code.left(3000),
+                                                codeForPrompt(code),
                                                 language,
                                                 runSummary,
                                                 userTimeComplexity,
@@ -152,7 +167,7 @@ void TutorEngine::feedbackStream(const Problem& problem,
     const QString runSummary = summarizeResult(result);
     QVector<ChatMessage> messages = {
         {"user", PromptBuilder::feedbackContext(problem,
-                                                code.left(3000),
+                                                codeForPrompt(code),
                                                 language,
                                                 runSummary,
                                                 userTimeComplexity,
